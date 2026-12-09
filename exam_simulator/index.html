@@ -47,7 +47,7 @@
             <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
           </svg>
           <span class="nav-label">PBQ Lab</span>
-          <span class="nav-counter-pill">15</span>
+          <span id="sidebar-pbq-count" class="nav-counter-pill">18</span>
         </button>
       </div>
 
@@ -64,7 +64,7 @@
             <rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>
           </svg>
           <span class="nav-label">Acronyms</span>
-          <span class="nav-counter-pill">316</span>
+          <span id="sidebar-acro-count" class="nav-counter-pill">314</span>
         </button>
         <button class="nav-item-btn" data-tab="cheatsheet">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -94,6 +94,11 @@
             <span class="status-name">SY0-701 Candidate</span>
             <span class="status-sub" id="sidebar-readiness-label">Readiness: 0%</span>
           </div>
+        </div>
+        <div class="sidebar-backup-actions">
+          <button class="btn-backup-sm" onclick="app.exportProgressBackup()" title="Download JSON backup of all study & exam progress">⬇ Export Backup</button>
+          <button class="btn-backup-sm" onclick="document.getElementById('backup-import-input').click()" title="Restore progress from a .json backup file">⬆ Import</button>
+          <input type="file" id="backup-import-input" accept=".json,application/json" style="display:none" onchange="app.importProgressBackup(this)">
         </div>
       </div>
     </aside>
@@ -171,8 +176,8 @@
               <span class="hero-tag">Official SY0-701 Standard</span>
               <h1 class="hero-heading">Security+ Exam Simulation Suite</h1>
               <p class="hero-desc">
-                An open-source, Pearson VUE-styled examination platform featuring <strong>508 questions</strong>, 
-                <strong>15 interactive PBQs</strong>, <strong>316 official acronyms</strong>, and complete domain revision guides.
+                An open-source, Pearson VUE-styled examination platform featuring <strong id="hero-total-questions">547 questions</strong>, 
+                <strong id="hero-total-pbqs">18 interactive PBQs</strong>, <strong id="hero-total-acronyms">314 official acronyms</strong>, and complete domain revision guides.
               </p>
               <div class="hero-actions">
                 <button class="hero-btn primary" onclick="app.startRandomExam(90)">
@@ -210,12 +215,22 @@
                   <span class="stat-val" id="total-attempted-stat">0 Qs</span>
                 </div>
                 <div class="stat-item">
+                  <span class="stat-label">Unique Qs Seen:</span>
+                  <span class="stat-val" id="total-seen-stat">0 / 529 Qs</span>
+                </div>
+                <div class="stat-item">
                   <span class="stat-label">Missed Bank:</span>
                   <span class="stat-val danger-text" id="total-missed-stat">0 Qs</span>
                 </div>
               </div>
             </div>
           </div>
+
+          <!-- Resume & Continue Studying Strip -->
+          <div id="dashboard-resume-strip" class="dashboard-resume-strip"></div>
+
+          <!-- Honest 5-Point Exam-Ready Gate -->
+          <div id="exam-ready-gate-card" class="exam-ready-gate-card"></div>
 
           <!-- Domain Proficiency Grid -->
           <div class="section-container">
@@ -366,6 +381,20 @@
 
               <div class="exam-card">
                 <div class="exam-card-top">
+                  <span class="status-pill emerald">Diagnostic 49</span>
+                  <span class="exam-duration">50 Mins</span>
+                </div>
+                <h3 class="exam-card-title">Pre-Assessment Readiness Diagnostic</h3>
+                <p class="exam-card-desc">49 Questions | Fast baseline diagnostic across all 5 CompTIA SY0-701 domains to identify weak areas early.</p>
+                <div class="exam-card-meta">
+                  <span>Passing: 750 / 900</span>
+                  <span id="exam-gibson-pre-best">Best: --</span>
+                </div>
+                <button class="btn-card-action" onclick="app.startExam('exam_gibson_pre')">Launch Pre-Assessment</button>
+              </div>
+
+              <div class="exam-card">
+                <div class="exam-card-top">
                   <span class="status-pill emerald">Master Exam</span>
                   <span class="exam-duration">90 Mins</span>
                 </div>
@@ -408,6 +437,10 @@
                     <option value="15">15 Questions (Sprint - 15 Min)</option>
                   </select>
                 </div>
+                <label class="unseen-toggle-label">
+                  <input type="checkbox" id="random-unseen-only" checked>
+                  <span>Unseen Questions First (Anti-Memorization)</span>
+                </label>
                 <button class="btn-card-action primary" onclick="app.startRandomExam(parseInt(document.getElementById('random-exam-size').value))">Generate & Launch</button>
               </div>
             </div>
@@ -611,6 +644,9 @@
               </div>
             </div>
 
+            <!-- 28-Objective Syllabus Progress Map & Continue Reading Banner -->
+            <div id="notes-syllabus-tracker"></div>
+
             <div class="notes-domain-tabs">
               <button class="notes-domain-btn active" data-d="1" onclick="app.selectDomainNotes(1)">
                 <span class="nd-badge d1">12%</span>
@@ -681,6 +717,11 @@
                     <option value="test">Test Mode (Grade at End)</option>
                   </select>
                 </div>
+
+                <label class="unseen-toggle-label">
+                  <input type="checkbox" id="drill-unseen-only" checked>
+                  <span>Prioritize Unseen Questions First (prevent repeating memorized questions)</span>
+                </label>
               </div>
 
               <button class="btn-primary-action drill-launch-btn" onclick="app.launchCustomDrill()">
@@ -698,7 +739,7 @@
             <div class="section-header">
               <div>
                 <h2 class="section-title">Performance-Based Questions (PBQ) Lab</h2>
-                <span class="section-sub">Master 15 realistic simulations including Firewall ACLs, Incident Response, and PKI</span>
+                <span class="section-sub">Master 18 realistic simulations including Firewall ACLs, Log Triage, Email SPF/DKIM/DMARC, Governance & PKI</span>
               </div>
             </div>
             <div class="pbq-cards-grid" id="pbq-catalog-grid"></div>

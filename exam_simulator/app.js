@@ -32,8 +32,14 @@ class SecPlusSimulator {
     this.acroQuizCurrent = null;
     this.acroQuizScore = { correct: 0, total: 0 };
 
-    // Notes state
+    // Notes & Study Track state
     this.currentDomainNote = 1;
+    this.studiedObjectives = new Set(JSON.parse(localStorage.getItem("secplus_studied_objectives") || "[]"));
+    this.checkedSubtopics = new Set(JSON.parse(localStorage.getItem("secplus_checked_subtopics") || "[]"));
+    this.objectiveQuizzes = JSON.parse(localStorage.getItem("secplus_objective_quizzes") || "{}");
+    this.studyBookmark = JSON.parse(localStorage.getItem("secplus_study_bookmark") || "null");
+    this.seenMcqs = new Set(JSON.parse(localStorage.getItem("secplus_seen_mcqs") || "[]"));
+    this.currentObjectiveQuizCode = null;
     this.cachedGradedResults = null;
 
     this.init();
@@ -45,12 +51,15 @@ class SecPlusSimulator {
     this.setupKeyboardShortcuts();
     await this.loadDatabase();
     await this.loadStudyGuides();
+    if (this.studyBookmark && this.studyBookmark.domain) {
+      this.currentDomainNote = this.studyBookmark.domain;
+    }
     this.renderDashboardStats();
     this.renderPBQLab();
     this.renderAcronymFlashcard();
     this.renderMissedBank();
     this.showCheatTab("ports");
-    this.selectDomainNotes(1);
+    this.selectDomainNotes(this.currentDomainNote, this.studyBookmark ? this.studyBookmark.code : null);
   }
 
   // --- DATABASE & STUDY GUIDES LOADING ---
@@ -60,11 +69,35 @@ class SecPlusSimulator {
       this.db = await res.json();
       this.acronyms = this.db.acronyms || [];
       this.applySavedAcronymState();
+      this.syncDynamicDatabaseCounts();
       console.log(`Database loaded: ${this.db.all_mcqs.length} MCQs, ${this.db.pbqs.length} PBQs, ${this.acronyms.length} Acronyms`);
     } catch (err) {
       console.error("Failed to load question database:", err);
       alert("Failed to load question database. Please verify data/questions_db.json.");
     }
+  }
+
+  syncDynamicDatabaseCounts() {
+    if (!this.db) return;
+    const totalMcqs = (this.db.all_mcqs || []).length;
+    const totalPbqs = (this.db.pbqs || []).length;
+    const totalAcros = (this.acronyms || []).length;
+    const totalQuestions = totalMcqs + totalPbqs;
+
+    const pbqPill = document.getElementById("sidebar-pbq-count");
+    if (pbqPill) pbqPill.innerText = totalPbqs;
+
+    const acroPill = document.getElementById("sidebar-acro-count");
+    if (acroPill) acroPill.innerText = totalAcros;
+
+    const heroQ = document.getElementById("hero-total-questions");
+    if (heroQ) heroQ.innerText = `${totalQuestions} questions`;
+
+    const heroPbq = document.getElementById("hero-total-pbqs");
+    if (heroPbq) heroPbq.innerText = `${totalPbqs} interactive PBQs`;
+
+    const heroAcro = document.getElementById("hero-total-acronyms");
+    if (heroAcro) heroAcro.innerText = `${totalAcros} official acronyms`;
   }
 
   async loadStudyGuides() {
@@ -264,7 +297,10 @@ class SecPlusSimulator {
     } else if (tabId === "missed") {
       this.renderMissedBank();
     } else if (tabId === "notes") {
-      this.selectDomainNotes(this.currentDomainNote);
+      const targetObj = (this.studyBookmark && this.studyBookmark.domain === this.currentDomainNote)
+        ? this.studyBookmark.code
+        : null;
+      this.selectDomainNotes(this.currentDomainNote, targetObj);
     } else if (tabId === "acronyms") {
       this.renderAcronymFlashcard();
     }
@@ -293,7 +329,10 @@ class SecPlusSimulator {
     // 1. Search Acronyms
     if (this.acronyms) {
       for (const a of this.acronyms) {
-        if (a.term.toLowerCase().includes(query) || (a.definition && a.definition.toLowerCase().includes(query))) {
+        const term = (a.acronym || "").toLowerCase();
+        const exp = (a.expansion || a.definition || "").toLowerCase();
+        const plain = (a.explanation || "").toLowerCase();
+        if (term.includes(query) || exp.includes(query) || plain.includes(query)) {
           matches.acronyms.push(a);
           if (matches.acronyms.length >= 4) break;
         }
@@ -309,7 +348,9 @@ class SecPlusSimulator {
             const matchTitle = obj.code.toLowerCase().includes(query) || obj.title.toLowerCase().includes(query);
             const matchOverview = obj.overview && obj.overview.toLowerCase().includes(query);
             const matchSub = (obj.subtopics || []).some(s => s.title.toLowerCase().includes(query) || s.items.some(it => it.toLowerCase().includes(query)));
-            if (matchTitle || matchOverview || matchSub) {
+            const matchMnemonic = (obj.mnemonics || []).some(m => m.acronym.toLowerCase().includes(query) || m.stands_for.toLowerCase().includes(query) || m.memory_hook.toLowerCase().includes(query));
+            const matchAcros = (obj.key_acronyms || []).some(ac => ac.toLowerCase().includes(query));
+            if (matchTitle || matchOverview || matchSub || matchMnemonic || matchAcros) {
               matches.notes.push({ domain: dom.domain, code: obj.code, title: obj.title });
               if (matches.notes.length >= 4) break;
             }
@@ -351,9 +392,10 @@ class SecPlusSimulator {
     if (matches.acronyms.length > 0) {
       html += `<div class="search-result-group"><div class="search-result-group-title">Acronyms</div>`;
       matches.acronyms.forEach(a => {
+        const safeTerm = (a.acronym || "").replace(/'/g, "\\'");
         html += `
-          <div class="search-result-item" onclick="app.jumpToAcronym('${a.term}')">
-            <span class="search-result-text"><strong>${a.term}</strong> — ${a.definition}</span>
+          <div class="search-result-item" onclick="app.jumpToAcronym('${safeTerm}')">
+            <span class="search-result-text"><strong>${a.acronym}</strong> — ${a.expansion || a.definition}</span>
             <span class="search-result-badge">D${a.domain || 'All'}</span>
           </div>
         `;
@@ -409,6 +451,8 @@ class SecPlusSimulator {
     const res = document.getElementById("global-search-results");
     if (res) res.classList.add("hidden");
     this.switchTab("acronyms");
+    this.setAcronymDeck("all");
+    this.filterAcronymsByDomain("all");
     this.setAcronymMode("table");
     const searchInp = document.getElementById("acronym-search-input");
     if (searchInp) {
@@ -489,39 +533,54 @@ class SecPlusSimulator {
     document.getElementById("total-missed-stat").innerText = missedCnt;
     document.getElementById("missed-count-badge").innerText = missedCnt;
 
-    let totalScoreWeight = 0;
+    const totalPoolCount = this.db && this.db.all_mcqs ? this.db.all_mcqs.length : 529;
+    const seenEl = document.getElementById("total-seen-stat");
+    if (seenEl) {
+      seenEl.innerText = `${this.seenMcqs.size} / ${totalPoolCount} Qs`;
+    }
+
+    let weightedSum = 0;
+    let attemptedWeightSum = 0;
+    let attemptedDomainsCount = 0;
     const weights = { 1: 0.12, 2: 0.22, 3: 0.18, 4: 0.28, 5: 0.20 };
     let hasData = false;
 
     for (let d = 1; d <= 5; d++) {
       const data = this.stats.domainPerformance[d] || { c: 0, t: 0 };
       const pct = data.t > 0 ? Math.round((data.c / data.t) * 100) : 0;
-      if (data.t > 0) hasData = true;
+      if (data.t > 0) {
+        hasData = true;
+        attemptedDomainsCount++;
+        weightedSum += (data.c / data.t) * weights[d];
+        attemptedWeightSum += weights[d];
+      }
 
       const pEl = document.getElementById(`d${d}-progress`);
       const txtEl = document.getElementById(`d${d}-pct`);
       if (pEl) pEl.style.width = `${pct}%`;
       if (txtEl) txtEl.innerText = `${pct}% (${data.c}/${data.t})`;
-
-      totalScoreWeight += (pct / 100) * weights[d];
     }
 
-    const readinessPct = hasData ? Math.round(totalScoreWeight * 100) : 0;
-    document.getElementById("readiness-pct").innerText = `${readinessPct}%`;
+    const normalizedAccuracy = attemptedWeightSum > 0 ? (weightedSum / attemptedWeightSum) : 0;
+    const readinessPct = hasData ? Math.round(normalizedAccuracy * 100) : 0;
+    const readinessEl = document.getElementById("readiness-pct");
+    if (readinessEl) readinessEl.textContent = `${readinessPct}%`;
     const circle = document.getElementById("readiness-circle");
     if (circle) {
       circle.setAttribute("stroke-dasharray", `${readinessPct}, 100`);
     }
 
-    const predicted = hasData ? Math.round(100 + (totalScoreWeight * 800)) : "--";
+    const predicted = hasData ? Math.round(100 + (normalizedAccuracy * 800)) : "--";
     document.getElementById("predicted-score").innerText = `${predicted} / 900`;
 
     const sidebarLabel = document.getElementById("sidebar-readiness-label");
     if (sidebarLabel) {
-      sidebarLabel.innerText = `Readiness: ${readinessPct}%`;
+      sidebarLabel.innerText = hasData
+        ? `Readiness: ${readinessPct}% (${attemptedDomainsCount}/5 domains)`
+        : `Readiness: 0%`;
     }
 
-    const exams = ["exam_a", "exam_b", "exam_c", "exam_gibson_post", "exam_polynko"];
+    const exams = ["exam_a", "exam_b", "exam_c", "exam_gibson_pre", "exam_gibson_post", "exam_polynko"];
     exams.forEach(eid => {
       const attempts = this.stats.attempts.filter(a => a.examId === eid);
       const el = document.getElementById(`${eid.replace(/_/g, '-')}-best`);
@@ -531,6 +590,340 @@ class SecPlusSimulator {
         el.style.color = best >= 750 ? 'var(--accent-green)' : 'var(--accent-red)';
       }
     });
+
+    this.renderDashboardResumeStrip();
+    this.renderExamReadyGate();
+  }
+
+  getAllObjectiveCodes() {
+    if (!this.studyGuides) return [];
+    const list = [];
+    for (let d = 1; d <= 5; d++) {
+      const dom = this.studyGuides[d.toString()];
+      if (dom && dom.objectives) {
+        dom.objectives.forEach(o => list.push({ domain: d, code: o.code, title: o.title }));
+      }
+    }
+    return list;
+  }
+
+  getObjectiveStatus(code) {
+    const quizInfo = this.objectiveQuizzes[code];
+    if (quizInfo && quizInfo.bestPct >= 80) return "mastered";
+    if (this.studiedObjectives.has(code)) return "read";
+    return "not_started";
+  }
+
+  setStudyBookmark(domainNum, objCode, objTitle) {
+    this.studyBookmark = {
+      domain: domainNum,
+      code: objCode,
+      title: objTitle,
+      updatedAt: new Date().toISOString()
+    };
+    localStorage.setItem("secplus_study_bookmark", JSON.stringify(this.studyBookmark));
+  }
+
+  resumeReadingBookmark() {
+    const targetDomain = this.studyBookmark ? this.studyBookmark.domain : 1;
+    const targetCode = this.studyBookmark ? this.studyBookmark.code : "1.1";
+    this.switchTab("notes");
+    this.selectDomainNotes(targetDomain, targetCode);
+    setTimeout(() => {
+      const card = document.getElementById(`note-card-${targetCode.replace('.', '-')}`);
+      if (card) {
+        card.classList.add("open");
+        card.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }, 100);
+  }
+
+  renderDashboardResumeStrip() {
+    const strip = document.getElementById("dashboard-resume-strip");
+    if (!strip) return;
+
+    let cardsHTML = "";
+
+    // 1. Saved Active Exam Card
+    const savedRaw = localStorage.getItem("secplus_active_session");
+    if (savedRaw) {
+      try {
+        const sess = JSON.parse(savedRaw);
+        if (sess && sess.questionIds && sess.questionIds.length > 0) {
+          const mins = Math.floor((sess.timerSeconds || 0) / 60);
+          const secs = (sess.timerSeconds || 0) % 60;
+          const timeStr = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+          const answered = Object.keys(sess.userAnswers || {}).length;
+          cardsHTML += `
+            <div class="resume-card exam-resume">
+              <div class="resume-card-badge">IN-PROGRESS SESSION SAVED</div>
+              <h3 class="resume-card-title">${sess.currentExamTitle || 'Active Exam'}</h3>
+              <p class="resume-card-meta">Question ${(sess.currentIndex || 0) + 1} of ${sess.questionIds.length} &bull; ${answered} answered &bull; ${timeStr} remaining</p>
+              <div class="resume-card-actions">
+                <button class="btn-primary-action" onclick="app.resumeSavedExamSession()">▶ Resume Exam</button>
+                <button class="btn-secondary-action" onclick="app.discardSavedExamSession()">Discard</button>
+              </div>
+            </div>
+          `;
+        }
+      } catch (e) { /* ignore malformed */ }
+    }
+
+    // 2. Domain Study Guide Resume Card
+    const allObjs = this.getAllObjectiveCodes();
+    const totalObjs = allObjs.length || 28;
+    const readCnt = allObjs.filter(o => this.studiedObjectives.has(o.code) || this.getObjectiveStatus(o.code) === "mastered").length;
+    const masteredCnt = allObjs.filter(o => this.getObjectiveStatus(o.code) === "mastered").length;
+    const bm = this.studyBookmark;
+
+    cardsHTML += `
+      <div class="resume-card guide-resume">
+        <div class="resume-card-badge">${bm ? 'PICK UP WHERE YOU LEFT OFF' : 'GUIDED STUDY-TO-EXAM TRACK'}</div>
+        <h3 class="resume-card-title">${bm ? `Objective ${bm.code}: ${bm.title}` : 'Start at Objective 1.1: Security Controls'}</h3>
+        <p class="resume-card-meta">
+          ${bm ? `Domain ${bm.domain}.0 Study Guide` : 'Recommended starting point'} &bull;
+          <strong>${readCnt}/${totalObjs}</strong> Objectives Read &bull;
+          <strong>${masteredCnt}/${totalObjs}</strong> Quiz-Mastered (&ge;80%)
+        </p>
+        <div class="resume-card-actions">
+          <button class="btn-primary-action" onclick="app.resumeReadingBookmark()">
+            ${bm ? `Continue Objective ${bm.code} →` : 'Start Domain 1.1 →'}
+          </button>
+          ${bm ? `<button class="btn-outline-sm" onclick="app.startObjectiveQuiz('${bm.code}')">⚡ Quiz ${bm.code}</button>` : ''}
+        </div>
+      </div>
+    `;
+
+    strip.innerHTML = cardsHTML;
+  }
+
+  renderExamReadyGate() {
+    const gate = document.getElementById("exam-ready-gate-card");
+    if (!gate) return;
+
+    const allObjs = this.getAllObjectiveCodes();
+    const totalObjs = allObjs.length || 28;
+    const readCnt = allObjs.filter(o => this.studiedObjectives.has(o.code) || this.getObjectiveStatus(o.code) === "mastered").length;
+    const masteredCnt = allObjs.filter(o => this.getObjectiveStatus(o.code) === "mastered").length;
+
+    const totalAcros = (this.acronyms || []).length || 314;
+    const acroMastered = this.acronymsMastered.size;
+    const acroPct = Math.round((acroMastered / totalAcros) * 100);
+
+    const passedFullMocks = (this.stats.attempts || []).filter(a => {
+      const isMock = a.totalCount ? a.totalCount >= 60 : ['exam_a', 'exam_b', 'exam_c', 'exam_gibson_post', 'exam_polynko', 'random_exam'].includes(a.examId);
+      return a.passed && isMock;
+    }).length;
+
+    const missedCnt = Object.keys(this.missedQuestions).length;
+
+    const checks = [
+      {
+        label: "Study Guide Reading Complete",
+        detail: `${readCnt} / ${totalObjs} SY0-701 objectives read`,
+        passed: readCnt >= totalObjs,
+        btnText: "Open Guides",
+        action: "app.resumeReadingBookmark()"
+      },
+      {
+        label: "Objective Mini-Quizzes Passed (≥80%)",
+        detail: `${masteredCnt} / ${totalObjs} objectives quiz-verified`,
+        passed: masteredCnt >= totalObjs,
+        btnText: "View Map",
+        action: "app.switchTab('notes')"
+      },
+      {
+        label: "Official Security+ Acronyms Mastered (≥80%)",
+        detail: `${acroMastered} / ${totalAcros} acronyms (${acroPct}%)`,
+        passed: acroPct >= 80,
+        btnText: "Acronyms",
+        action: "app.switchTab('acronyms')"
+      },
+      {
+        label: "Full Timed Mocks Passed (≥60Q & ≥750/900)",
+        detail: `${passedFullMocks} / 2 full simulations passed`,
+        passed: passedFullMocks >= 2,
+        btnText: "Launch 90Q",
+        action: "app.startRandomExam(90)"
+      },
+      {
+        label: "Missed Questions Bank Cleared (≤5 remaining)",
+        detail: `${missedCnt} unrecovered missed questions`,
+        passed: missedCnt <= 5,
+        btnText: "Drill Missed",
+        action: "app.drillMissedQuestions()"
+      }
+    ];
+
+    const blockers = checks.filter(c => !c.passed).length;
+
+    gate.innerHTML = `
+      <div class="gate-header">
+        <div>
+          <h3 class="section-title" style="margin:0">Honest Exam-Ready Gate</h3>
+          <span class="section-sub">All 5 readiness criteria must pass before booking your real Pearson VUE exam</span>
+        </div>
+        <span class="gate-status-pill ${blockers === 0 ? 'ready' : 'not-ready'}">
+          ${blockers === 0 ? '✓ EXAM READY — BOOK WITH CONFIDENCE' : `⚠ NOT READY YET — ${blockers} Blocker${blockers > 1 ? 's' : ''} Remaining`}
+        </span>
+      </div>
+      <div class="gate-checklist">
+        ${checks.map(c => `
+          <div class="gate-row ${c.passed ? 'passed' : ''}">
+            <div class="gate-row-left">
+              <span class="gate-check-icon">${c.passed ? '✓' : '○'}</span>
+              <div>
+                <div class="gate-row-title">${c.label}</div>
+                <div class="gate-row-detail">${c.detail}</div>
+              </div>
+            </div>
+            <button class="btn-outline-sm" onclick="${c.action}">${c.btnText} →</button>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  // --- ANTI-MEMORIZATION & BACKUP HELPERS ---
+  prioritizeUnseen(pool, unseenFirst = true) {
+    if (!unseenFirst) {
+      return [...pool].sort(() => 0.5 - Math.random());
+    }
+    const unseen = pool.filter(q => !this.seenMcqs.has(q.id)).sort(() => 0.5 - Math.random());
+    const seen = pool.filter(q => this.seenMcqs.has(q.id)).sort(() => 0.5 - Math.random());
+    return [...unseen, ...seen];
+  }
+
+  markQuestionSeen(qId) {
+    if (!qId) return;
+    this.seenMcqs.add(qId);
+  }
+
+  saveSeenMcqs() {
+    localStorage.setItem("secplus_seen_mcqs", JSON.stringify([...this.seenMcqs]));
+  }
+
+  saveActiveExamSession() {
+    if (!this.questions || this.questions.length === 0 || !this.currentExamId) return;
+    const payload = {
+      currentExamId: this.currentExamId,
+      currentExamTitle: this.currentExamTitle,
+      currentObjectiveQuizCode: this.currentObjectiveQuizCode,
+      examMode: this.examMode,
+      currentIndex: this.currentIndex,
+      timerSeconds: this.timerSeconds,
+      userAnswers: this.userAnswers,
+      flagged: [...this.flagged],
+      questionIds: this.questions.map(q => q.id),
+      savedAt: new Date().toISOString()
+    };
+    localStorage.setItem("secplus_active_session", JSON.stringify(payload));
+  }
+
+  resumeSavedExamSession() {
+    const raw = localStorage.getItem("secplus_active_session");
+    if (!raw || !this.db) return;
+    try {
+      const sess = JSON.parse(raw);
+      const qMap = new Map();
+      (this.db.all_mcqs || []).forEach(q => qMap.set(q.id, q));
+      (this.db.pbqs || []).forEach(p => qMap.set(p.id, p));
+
+      const rebuilt = (sess.questionIds || []).map(id => qMap.get(id)).filter(Boolean);
+      if (rebuilt.length === 0) {
+        alert("Saved exam questions could not be matched in database.");
+        this.discardSavedExamSession();
+        return;
+      }
+
+      this.currentExamId = sess.currentExamId;
+      this.currentExamTitle = sess.currentExamTitle || "Resumed Session";
+      this.currentObjectiveQuizCode = sess.currentObjectiveQuizCode || null;
+      this.examMode = sess.examMode || "vue_exam";
+      this.questions = rebuilt;
+      this.currentIndex = Math.min(sess.currentIndex || 0, rebuilt.length - 1);
+      this.timerSeconds = Math.max(30, sess.timerSeconds || 600);
+      this.userAnswers = sess.userAnswers || {};
+      this.flagged = new Set(sess.flagged || []);
+      this.isPaused = false;
+
+      this.launchExamSession();
+    } catch (err) {
+      console.error("Failed to resume session:", err);
+      this.discardSavedExamSession();
+    }
+  }
+
+  discardSavedExamSession() {
+    localStorage.removeItem("secplus_active_session");
+    this.renderDashboardStats();
+  }
+
+  exportProgressBackup() {
+    const backup = {
+      app: "OpenSecPlus",
+      version: "2.0",
+      exportedAt: new Date().toISOString(),
+      data: {}
+    };
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith("secplus_")) {
+        backup.data[key] = localStorage.getItem(key);
+      }
+    }
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const dateStr = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `opensecplus-backup-${dateStr}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  importProgressBackup(inputEl) {
+    const file = inputEl && inputEl.files ? inputEl.files[0] : null;
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        if (!parsed || parsed.app !== "OpenSecPlus" || typeof parsed.data !== "object") {
+          alert("Invalid backup file. Please select an OpenSecPlus .json backup.");
+          return;
+        }
+        Object.entries(parsed.data).forEach(([k, v]) => {
+          if (k.startsWith("secplus_") && typeof v === "string") {
+            localStorage.setItem(k, v);
+          }
+        });
+        // Reload in-memory state cleanly
+        this.stats = this.loadStats();
+        this.missedQuestions = this.loadMissedQuestions();
+        this.acronymsMastered = new Set(JSON.parse(localStorage.getItem("secplus_acro_mastered") || "[]"));
+        this.studiedObjectives = new Set(JSON.parse(localStorage.getItem("secplus_studied_objectives") || "[]"));
+        this.checkedSubtopics = new Set(JSON.parse(localStorage.getItem("secplus_checked_subtopics") || "[]"));
+        this.objectiveQuizzes = JSON.parse(localStorage.getItem("secplus_objective_quizzes") || "{}");
+        this.studyBookmark = JSON.parse(localStorage.getItem("secplus_study_bookmark") || "null");
+        this.seenMcqs = new Set(JSON.parse(localStorage.getItem("secplus_seen_mcqs") || "[]"));
+
+        this.applySavedAcronymState();
+        this.renderDashboardStats();
+        this.renderAcronymFlashcard();
+        this.renderMissedBank();
+        this.selectDomainNotes(this.studyBookmark ? this.studyBookmark.domain : this.currentDomainNote);
+        alert("Progress backup restored successfully!");
+      } catch (err) {
+        console.error("Import error:", err);
+        alert("Could not parse the selected backup file.");
+      } finally {
+        inputEl.value = "";
+      }
+    };
+    reader.readAsText(file);
   }
 
   // --- EXAM LAUNCHERS ---
@@ -542,6 +935,7 @@ class SecPlusSimulator {
 
     const examData = this.db.exams[examKey];
     this.currentExamId = examKey;
+    this.currentObjectiveQuizCode = null;
     this.currentExamTitle = examData.title;
     this.questions = JSON.parse(JSON.stringify(examData.questions));
     this.currentIndex = 0;
@@ -557,8 +951,12 @@ class SecPlusSimulator {
   startRandomExam(size = 90) {
     if (!this.db || !this.db.all_mcqs) return;
     this.currentExamId = "random_exam";
+    this.currentObjectiveQuizCode = null;
     this.currentExamTitle = `CompTIA Security+ Dynamic Exam (${size} Questions)`;
     this.examMode = "vue_exam";
+
+    const unseenEl = document.getElementById("random-unseen-only");
+    const unseenFirst = unseenEl ? unseenEl.checked : true;
 
     const dWeights = { 1: 0.12, 2: 0.22, 3: 0.18, 4: 0.28, 5: 0.20 };
     const domainBuckets = { 1: [], 2: [], 3: [], 4: [], 5: [] };
@@ -572,19 +970,20 @@ class SecPlusSimulator {
 
     // Include 2-3 PBQs if full mock
     if (size >= 60 && this.db.pbqs && this.db.pbqs.length > 0) {
-      const shuffledPbqs = [...this.db.pbqs].sort(() => 0.5 - Math.random());
-      selected.push(...shuffledPbqs.slice(0, 3));
+      const orderedPbqs = this.prioritizeUnseen(this.db.pbqs, unseenFirst);
+      selected.push(...orderedPbqs.slice(0, 3));
     }
 
     const remainingCount = size - selected.length;
     for (let d = 1; d <= 5; d++) {
       const quota = Math.round(remainingCount * dWeights[d]);
-      const pool = [...domainBuckets[d]].sort(() => 0.5 - Math.random());
+      const pool = this.prioritizeUnseen(domainBuckets[d], unseenFirst);
       selected.push(...pool.slice(0, quota));
     }
 
     if (selected.length < size) {
-      const extra = [...this.db.all_mcqs].filter(q => !selected.some(s => s.id === q.id)).sort(() => 0.5 - Math.random());
+      const remainingPool = this.db.all_mcqs.filter(q => !selected.some(s => s.id === q.id));
+      const extra = this.prioritizeUnseen(remainingPool, unseenFirst);
       selected.push(...extra.slice(0, size - selected.length));
     } else if (selected.length > size) {
       selected = selected.slice(0, size);
@@ -603,6 +1002,33 @@ class SecPlusSimulator {
     this.launchExamSession();
   }
 
+  startObjectiveQuiz(objCode) {
+    if (!this.db || !this.db.all_mcqs) return;
+    const objRe = new RegExp(`\\b${objCode.replace('.', '\\.')}\\b`);
+    let pool = this.db.all_mcqs.filter(q => objRe.test(String(q.objective || "")));
+
+    if (pool.length === 0) {
+      const d = parseInt(objCode.split('.')[0]) || 1;
+      pool = this.db.all_mcqs.filter(q => q.domain === d);
+    }
+
+    const ordered = this.prioritizeUnseen(pool, true);
+    const quizSize = Math.min(10, ordered.length);
+
+    this.questions = ordered.slice(0, quizSize);
+    this.currentExamId = `obj_${objCode}`;
+    this.currentObjectiveQuizCode = objCode;
+    this.currentExamTitle = `Objective ${objCode} Mastery Check (${quizSize} Qs • Pass ≥80%)`;
+    this.currentIndex = 0;
+    this.userAnswers = {};
+    this.flagged.clear();
+    this.timerSeconds = quizSize * 90;
+    this.isPaused = false;
+    this.examMode = "study_drill";
+
+    this.launchExamSession();
+  }
+
   startDomainDrill(domainNum) {
     document.getElementById("drill-domain-select").value = domainNum.toString();
     this.switchTab("drills");
@@ -612,6 +1038,8 @@ class SecPlusSimulator {
     const domainVal = document.getElementById("drill-domain-select").value;
     const size = parseInt(document.getElementById("drill-size-select").value);
     const mode = document.getElementById("drill-mode-select").value;
+    const unseenEl = document.getElementById("drill-unseen-only");
+    const unseenFirst = unseenEl ? unseenEl.checked : true;
 
     let pool = [];
     if (domainVal === "all") {
@@ -626,14 +1054,15 @@ class SecPlusSimulator {
       return;
     }
 
-    pool.sort(() => 0.5 - Math.random());
-    this.questions = pool.slice(0, size);
+    const ordered = this.prioritizeUnseen(pool, unseenFirst);
+    this.questions = ordered.slice(0, size);
     this.currentExamId = `drill_d${domainVal}`;
-    this.currentExamTitle = domainVal === "all" ? `Mixed Domain Drill (${size} Qs)` : `Domain ${domainVal} Targeted Drill (${size} Qs)`;
+    this.currentObjectiveQuizCode = null;
+    this.currentExamTitle = domainVal === "all" ? `Mixed Domain Drill (${this.questions.length} Qs)` : `Domain ${domainVal} Targeted Drill (${this.questions.length} Qs)`;
     this.currentIndex = 0;
     this.userAnswers = {};
     this.flagged.clear();
-    this.timerSeconds = size * 90;
+    this.timerSeconds = this.questions.length * 90;
     this.isPaused = false;
     this.examMode = mode === "study" ? "study_drill" : "vue_exam";
 
@@ -649,7 +1078,7 @@ class SecPlusSimulator {
 
     const pool = [];
     missedIds.forEach(id => {
-      const q = this.db.all_mcqs.find(m => m.id === id);
+      const q = this.db.all_mcqs.find(m => m.id === id) || (this.db.pbqs || []).find(p => p.id === id);
       if (q) pool.push(q);
     });
 
@@ -661,6 +1090,7 @@ class SecPlusSimulator {
     pool.sort(() => 0.5 - Math.random());
     this.questions = pool;
     this.currentExamId = "missed_drill";
+    this.currentObjectiveQuizCode = null;
     this.currentExamTitle = `Missed Questions Recovery Drill (${pool.length} Qs)`;
     this.currentIndex = 0;
     this.userAnswers = {};
@@ -686,6 +1116,7 @@ class SecPlusSimulator {
 
     this.switchTab("exam");
     this.startTimer();
+    this.saveActiveExamSession();
     this.renderCurrentQuestion();
   }
 
@@ -698,6 +1129,9 @@ class SecPlusSimulator {
       if (!this.isPaused) {
         this.timerSeconds--;
         this.updateTimerDisplay();
+        if (this.timerSeconds > 0 && this.timerSeconds % 5 === 0) {
+          this.saveActiveExamSession();
+        }
 
         if (this.timerSeconds <= 0) {
           clearInterval(this.timerInterval);
@@ -904,6 +1338,7 @@ class SecPlusSimulator {
     q.options.forEach(opt => {
       const item = document.createElement("div");
       item.className = `option-item ${isMulti ? 'multi-choice' : 'single-choice'}`;
+      item.dataset.letter = opt.letter;
       const isSelected = currentAnswer.includes(opt.letter);
       if (isSelected) item.classList.add("selected");
 
@@ -954,6 +1389,7 @@ class SecPlusSimulator {
       this.userAnswers[q.id] = [letter];
     }
 
+    this.saveActiveExamSession();
     this.renderCurrentQuestion();
   }
 
@@ -1011,6 +1447,7 @@ class SecPlusSimulator {
         const progressPct = Math.round((answeredCount / this.questions.length) * 100);
         document.getElementById("exam-live-progress").style.width = `${progressPct}%`;
         document.getElementById("exam-progress-text").innerText = `${answeredCount} / ${this.questions.length} Answered`;
+        this.saveActiveExamSession();
       });
     });
   }
@@ -1029,11 +1466,13 @@ class SecPlusSimulator {
       flagBtn.classList.toggle("flagged", isFlagged);
       document.getElementById("flag-btn-text").innerText = isFlagged ? "Flagged" : "Flag for Review";
     }
+    this.saveActiveExamSession();
   }
 
   prevQuestion() {
     if (this.currentIndex > 0) {
       this.currentIndex--;
+      this.saveActiveExamSession();
       this.renderCurrentQuestion();
     }
   }
@@ -1041,8 +1480,10 @@ class SecPlusSimulator {
   nextQuestion() {
     if (this.currentIndex < this.questions.length - 1) {
       this.currentIndex++;
+      this.saveActiveExamSession();
       this.renderCurrentQuestion();
     } else {
+      this.saveActiveExamSession();
       this.openReviewScreen();
     }
   }
@@ -1061,22 +1502,39 @@ class SecPlusSimulator {
     if (isPBQ) {
       const userMap = this.userAnswers[q.id] || {};
       let allMatch = true;
+      const selects = document.querySelectorAll("#exam-pbq-container .pbq-select");
       q.items.forEach((it, idx) => {
-        if (userMap[idx] !== it.answer) allMatch = false;
+        const isRowMatch = userMap[idx] === it.answer;
+        if (!isRowMatch) allMatch = false;
+        const sel = selects[idx];
+        if (sel) {
+          sel.style.borderColor = isRowMatch ? "var(--accent-green)" : "var(--accent-red)";
+          sel.style.backgroundColor = isRowMatch ? "rgba(16, 185, 129, 0.12)" : "rgba(239, 68, 68, 0.12)";
+          let hint = sel.parentElement.querySelector(".pbq-inline-hint");
+          if (hint) hint.remove();
+          if (!isRowMatch) {
+            hint = document.createElement("div");
+            hint.className = "pbq-inline-hint";
+            hint.style.cssText = "font-size:0.78rem; color:var(--accent-green); margin-top:4px; font-weight:600;";
+            hint.innerText = `Correct: ${it.answer}`;
+            sel.parentElement.appendChild(hint);
+          }
+        }
       });
       isCorrect = allMatch && Object.keys(userMap).length === q.items.length;
     } else {
-      const userAns = (this.userAnswers[q.id] || []).sort().join(',');
-      const correctAns = (q.correct || []).sort().join(',');
+      const userList = this.userAnswers[q.id] || [];
+      const userAns = [...userList].sort().join(',');
+      const correctAns = (q.correct || []).slice().sort().join(',');
       isCorrect = userAns === correctAns && userAns.length > 0;
 
-      const items = document.querySelectorAll(".option-item");
+      const items = document.querySelectorAll("#exam-options-container .option-item");
       items.forEach(it => {
-        const letter = it.querySelector(".option-letter-badge").innerText.trim();
+        const letter = it.dataset.letter || it.querySelector(".option-letter-badge").innerText.trim();
         if (q.correct.includes(letter)) {
           it.style.borderColor = "var(--accent-green)";
           it.style.background = "rgba(16, 185, 129, 0.2)";
-        } else if (userAns.includes(letter)) {
+        } else if (userList.includes(letter)) {
           it.style.borderColor = "var(--accent-red)";
           it.style.background = "rgba(239, 68, 68, 0.2)";
         }
@@ -1088,6 +1546,9 @@ class SecPlusSimulator {
     objTag.innerText = q.objective || "CompTIA SY0-701";
     expText.innerText = q.explanation;
     feedbackBox.classList.remove("hidden");
+
+    this.markQuestionSeen(q.id);
+    this.saveSeenMcqs();
 
     if (!isCorrect) {
       this.missedQuestions[q.id] = {
@@ -1152,6 +1613,7 @@ class SecPlusSimulator {
   // --- SUBMIT & SCORING ---
   submitExamForGrading() {
     clearInterval(this.timerInterval);
+    localStorage.removeItem("secplus_active_session");
 
     let correctCount = 0;
     const totalCount = this.questions.length;
@@ -1160,6 +1622,7 @@ class SecPlusSimulator {
     const gradedResults = [];
 
     this.questions.forEach((q, idx) => {
+      this.markQuestionSeen(q.id);
       const d = q.domain || 1;
       if (!domainScores[d]) domainScores[d] = { c: 0, t: 0 };
       domainScores[d].t++;
@@ -1204,10 +1667,27 @@ class SecPlusSimulator {
     });
 
     this.saveMissedQuestions();
+    this.saveSeenMcqs();
 
     const rawPct = Math.round((correctCount / totalCount) * 100);
     const scaledScore = Math.round(100 + ((correctCount / totalCount) * 800));
     const passed = scaledScore >= 750;
+
+    // Record exact-objective mini-quiz mastery if applicable
+    if (this.currentExamId && this.currentExamId.startsWith("obj_")) {
+      const code = this.currentExamId.replace("obj_", "");
+      const prev = this.objectiveQuizzes[code] || { bestPct: 0, attempts: 0 };
+      this.objectiveQuizzes[code] = {
+        bestPct: Math.max(prev.bestPct || 0, rawPct),
+        attempts: (prev.attempts || 0) + 1,
+        lastDate: new Date().toISOString()
+      };
+      localStorage.setItem("secplus_objective_quizzes", JSON.stringify(this.objectiveQuizzes));
+      if (rawPct >= 80) {
+        this.studiedObjectives.add(code);
+        localStorage.setItem("secplus_studied_objectives", JSON.stringify([...this.studiedObjectives]));
+      }
+    }
 
     // Update stats
     this.stats.totalAnswered += totalCount;
@@ -1219,6 +1699,7 @@ class SecPlusSimulator {
       date: new Date().toISOString(),
       examId: this.currentExamId,
       examTitle: this.currentExamTitle,
+      totalCount: totalCount,
       scaledScore: scaledScore,
       passed: passed,
       rawPct: rawPct
@@ -1426,11 +1907,134 @@ class SecPlusSimulator {
   }
 
   // --- DOMAIN STUDY GUIDES VIEWER ---
-  selectDomainNotes(domainNum) {
+  renderSyllabusTracker() {
+    const container = document.getElementById("notes-syllabus-tracker");
+    if (!container || !this.studyGuides) return;
+
+    const allObjs = this.getAllObjectiveCodes();
+    const totalObjs = allObjs.length || 28;
+    const readCount = allObjs.filter(o => this.studiedObjectives.has(o.code) || this.getObjectiveStatus(o.code) === "mastered").length;
+    const masteredCount = allObjs.filter(o => this.getObjectiveStatus(o.code) === "mastered").length;
+    const bm = this.studyBookmark;
+
+    const domRows = [];
+    for (let d = 1; d <= 5; d++) {
+      const dom = this.studyGuides[d.toString()];
+      if (!dom || !dom.objectives) continue;
+      domRows.push(`
+        <div class="syllabus-domain-row">
+          <span class="syllabus-dom-label d${d}">D${d} (${dom.weight})</span>
+          <div class="syllabus-pills-wrap">
+            ${dom.objectives.map(o => {
+              const st = this.getObjectiveStatus(o.code);
+              const qInfo = this.objectiveQuizzes[o.code];
+              const tip = st === "mastered"
+                ? `Objective ${o.code}: ${o.title} — Mastered (${qInfo.bestPct}%)`
+                : (st === "read" ? `Objective ${o.code}: ${o.title} — Read (Take check to master)` : `Objective ${o.code}: ${o.title} — Not Started`);
+              const isCurrent = bm && bm.code === o.code;
+              return `
+                <button class="syllabus-pill ${st} ${isCurrent ? 'is-bookmark' : ''}" title="${tip.replace(/"/g, '&quot;')}" onclick="app.jumpToObjective(${d}, '${o.code}')">
+                  ${o.code}${st === 'mastered' ? ' ✓' : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `);
+    }
+
+    container.innerHTML = `
+      <div class="syllabus-tracker-card">
+        <div class="syllabus-header">
+          <div>
+            <h3 class="syllabus-title">SY0-701 Blueprint Syllabus Tracker (28 Objectives)</h3>
+            <span class="syllabus-stats">
+              <strong>${readCount}/${totalObjs}</strong> Read &bull;
+              <strong style="color:var(--accent-green)">${masteredCount}/${totalObjs}</strong> Quiz-Mastered (&ge;80%)
+            </span>
+          </div>
+          <div class="syllabus-actions">
+            <span class="syllabus-legend">
+              <span class="leg-dot not_started"></span>Not Started
+              <span class="leg-dot read"></span>Read
+              <span class="leg-dot mastered"></span>Mastered (&ge;80%)
+            </span>
+            <button class="btn-primary-action" onclick="app.resumeReadingBookmark()">
+              ${bm ? `▶ Continue at ${bm.code}` : '▶ Start at 1.1'}
+            </button>
+          </div>
+        </div>
+        <div class="syllabus-domains-grid">
+          ${domRows.join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  jumpToObjective(domainNum, objCode) {
+    const dom = this.studyGuides ? this.studyGuides[domainNum.toString()] : null;
+    const obj = dom && dom.objectives ? dom.objectives.find(o => o.code === objCode) : null;
+    if (obj) {
+      this.setStudyBookmark(domainNum, obj.code, obj.title);
+    }
+    this.selectDomainNotes(domainNum, objCode);
+    setTimeout(() => {
+      const card = document.getElementById(`note-card-${objCode.replace('.', '-')}`);
+      if (card) {
+        card.classList.add("open");
+        card.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }, 80);
+  }
+
+  toggleObjectiveCard(cardEl, domainNum, objCode) {
+    const isNowOpen = cardEl.classList.toggle("open");
+    if (isNowOpen && this.studyGuides) {
+      const dom = this.studyGuides[domainNum.toString()];
+      const obj = dom && dom.objectives ? dom.objectives.find(o => o.code === objCode) : null;
+      if (obj) {
+        this.setStudyBookmark(domainNum, obj.code, obj.title);
+        this.renderSyllabusTracker();
+      }
+    }
+  }
+
+  toggleSubtopicChecked(domainNum, objCode, subIdx, totalSubs) {
+    const key = `${objCode}::${subIdx}`;
+    if (this.checkedSubtopics.has(key)) {
+      this.checkedSubtopics.delete(key);
+    } else {
+      this.checkedSubtopics.add(key);
+    }
+    localStorage.setItem("secplus_checked_subtopics", JSON.stringify([...this.checkedSubtopics]));
+
+    // Bookmark reading position
+    const dom = this.studyGuides ? this.studyGuides[domainNum.toString()] : null;
+    const obj = dom && dom.objectives ? dom.objectives.find(o => o.code === objCode) : null;
+    if (obj) {
+      this.setStudyBookmark(domainNum, obj.code, obj.title);
+    }
+
+    // Auto-mark objective as Read when all subtopics are checked
+    let checkedCount = 0;
+    for (let i = 0; i < totalSubs; i++) {
+      if (this.checkedSubtopics.has(`${objCode}::${i}`)) checkedCount++;
+    }
+    if (totalSubs > 0 && checkedCount === totalSubs && !this.studiedObjectives.has(objCode)) {
+      this.studiedObjectives.add(objCode);
+      localStorage.setItem("secplus_studied_objectives", JSON.stringify([...this.studiedObjectives]));
+    }
+
+    this.selectDomainNotes(domainNum, objCode);
+  }
+
+  selectDomainNotes(domainNum, expandCode = null) {
     this.currentDomainNote = domainNum;
     document.querySelectorAll(".notes-domain-btn").forEach(b => {
       b.classList.toggle("active", parseInt(b.dataset.d) === domainNum);
     });
+
+    this.renderSyllabusTracker();
 
     const viewer = document.getElementById("notes-viewer-area");
     if (!viewer || !this.studyGuides) return;
@@ -1441,32 +2045,116 @@ class SecPlusSimulator {
       return;
     }
 
+    const totalObjs = (data.objectives || []).length;
+    const readCount = (data.objectives || []).filter(o => this.studiedObjectives.has(o.code) || this.getObjectiveStatus(o.code) === "mastered").length;
+    const masteredCount = (data.objectives || []).filter(o => this.getObjectiveStatus(o.code) === "mastered").length;
+    const readPct = totalObjs > 0 ? Math.round((readCount / totalObjs) * 100) : 0;
+
+    // Collect official domain acronyms for bottom reference drawer
+    const domainAcronyms = (this.acronyms || []).filter(a => a.domain === data.domain);
+    const acroMap = new Map((this.acronyms || []).map(a => [a.acronym.toUpperCase(), a]));
+
     viewer.innerHTML = `
       <div class="notes-domain-banner">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 10px">
           <span class="domain-badge d${data.domain}">${data.weight} Weight on Exam</span>
-          <button class="primary-pill-btn" onclick="app.startDomainDrill(${data.domain})">⚡ Drill Domain ${data.domain} Questions</button>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap">
+            <button class="btn-outline-sm" onclick="app.toggleAllNoteObjectives()">Expand / Collapse All</button>
+            <button class="btn-outline-sm" onclick="app.practiceDomainAcronyms(${data.domain})">🗂️ Flashcards: D${data.domain} Acronyms (${domainAcronyms.length})</button>
+            <button class="primary-pill-btn" onclick="app.startDomainDrill(${data.domain})">⚡ Drill Domain ${data.domain} Questions</button>
+          </div>
         </div>
         <h2 class="ndb-title">${data.title}</h2>
         <p class="ndb-summary">${data.summary}</p>
+
+        <div class="note-study-progress-wrap">
+          <div class="note-study-progress-top">
+            <span id="note-domain-progress-label">
+              Domain ${data.domain} Progress: <strong>${readCount}/${totalObjs} Read</strong> (${readPct}%) &bull;
+              <strong style="color:var(--accent-green)">${masteredCount}/${totalObjs} Quiz-Mastered</strong>
+            </span>
+          </div>
+          <div class="note-study-progress-bar">
+            <div class="note-study-progress-fill" id="note-domain-progress-fill" style="width: ${readPct}%"></div>
+          </div>
+        </div>
       </div>
 
       <div class="notes-objective-accordion">
-        ${data.objectives.map((obj, idx) => `
-          <div class="note-obj-card ${idx === 0 ? 'open' : ''}" id="note-card-${obj.code.replace('.', '-')}">
-            <div class="note-obj-header" onclick="this.parentElement.classList.toggle('open')">
+        ${data.objectives.map((obj, idx) => {
+          const cardId = obj.code.replace('.', '-');
+          const status = this.getObjectiveStatus(obj.code);
+          const isRead = this.studiedObjectives.has(obj.code) || status === "mastered";
+          const qInfo = this.objectiveQuizzes[obj.code];
+          const shouldOpen = expandCode ? obj.code === expandCode : idx === 0;
+          const mnemonics = obj.mnemonics || [];
+          const keyAcronyms = (obj.key_acronyms || []).map(k => acroMap.get(k.toUpperCase())).filter(Boolean);
+          const subtopics = obj.subtopics || [];
+
+          let statusLabel = "Not Started";
+          if (status === "mastered") statusLabel = `Mastered (${qInfo.bestPct}%) ✓`;
+          else if (status === "read") statusLabel = "Read (Quiz Pending)";
+
+          return `
+          <div class="note-obj-card ${shouldOpen ? 'open' : ''} ${isRead ? 'is-studied' : ''} ${status === 'mastered' ? 'is-mastered' : ''}" id="note-card-${cardId}">
+            <div class="note-obj-header" onclick="app.toggleObjectiveCard(this.parentElement, ${data.domain}, '${obj.code}')">
               <div class="noh-left">
                 <span class="noh-code">${obj.code}</span>
                 <span class="noh-title">${obj.title}</span>
               </div>
-              <span class="noh-toggle">▼</span>
+              <div class="noh-right">
+                <span class="note-status-pill ${status}">${statusLabel}</span>
+                <button class="note-studied-btn ${isRead ? 'studied' : ''}" onclick="event.stopPropagation(); app.toggleObjectiveStudied('${obj.code}')">
+                  ${isRead ? '✓ Read' : 'Mark Read'}
+                </button>
+                <span class="noh-toggle">▼</span>
+              </div>
             </div>
             <div class="note-obj-content">
               ${obj.overview ? `<p class="note-overview">${obj.overview}</p>` : ''}
 
-              ${(obj.subtopics || []).map(sub => `
-                <div class="note-subtopic-block">
-                  <h4 class="note-subheading">${sub.title}</h4>
+              ${mnemonics.length > 0 ? `
+                <div class="note-mnemonic-section">
+                  <div class="note-mnemonic-header">
+                    <span>🧠 MEMORY HOOKS & RELATED-CONCEPT ACRONYMS</span>
+                  </div>
+                  <div class="note-mnemonic-grid">
+                    ${mnemonics.map(m => `
+                      <div class="note-mnemonic-card">
+                        <div class="mnemonic-badge">${m.acronym}</div>
+                        <div class="mnemonic-stands">${m.stands_for}</div>
+                        <p class="mnemonic-hook">${m.memory_hook}</p>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : ''}
+
+              ${keyAcronyms.length > 0 ? `
+                <div class="note-key-acronyms" id="note-acros-${cardId}">
+                  <div class="note-key-acronyms-label">KEY EXAM ACRONYMS IN ${obj.code} (Click any acronym to reveal plain-English definition):</div>
+                  <div class="note-acro-chips-row">
+                    ${keyAcronyms.map(ac => `
+                      <button class="note-acro-chip" data-acro="${ac.acronym}" onclick="app.toggleNoteAcronymDetail('${cardId}', '${ac.acronym.replace(/'/g, "\\'")}', this, ${data.domain}, '${obj.code}')">
+                        ${ac.acronym}
+                      </button>
+                    `).join('')}
+                  </div>
+                  <div class="note-acro-popover hidden" id="note-acro-popover-${cardId}"></div>
+                </div>
+              ` : ''}
+
+              ${subtopics.map((sub, subIdx) => {
+                const isSubChecked = this.checkedSubtopics.has(`${obj.code}::${subIdx}`);
+                return `
+                <div class="note-subtopic-block ${isSubChecked ? 'subtopic-done' : ''}">
+                  <div class="subtopic-header-row">
+                    <h4 class="note-subheading">${sub.title}</h4>
+                    <label class="subtopic-check-label">
+                      <input type="checkbox" ${isSubChecked ? 'checked' : ''} onchange="app.toggleSubtopicChecked(${data.domain}, '${obj.code}', ${subIdx}, ${subtopics.length})">
+                      <span>${isSubChecked ? 'Understood ✓' : 'Mark understood'}</span>
+                    </label>
+                  </div>
                   <ol class="note-ordered-list">
                     ${(sub.items || []).map(it => {
                       const colonIdx = it.indexOf(':');
@@ -1479,7 +2167,8 @@ class SecPlusSimulator {
                     }).join('')}
                   </ol>
                 </div>
-              `).join('')}
+              `;
+              }).join('')}
 
               ${obj.exam_takeaway ? `
                 <div class="note-exam-cue">
@@ -1491,27 +2180,128 @@ class SecPlusSimulator {
                 </div>
               ` : ''}
 
-              ${(obj.sections || []).map(sec => {
-                if (sec.type === "heading") {
-                  return `<h4 class="note-subheading">${sec.text}</h4>`;
-                } else if (sec.type === "bullets") {
-                  return `
-                    <ol class="note-ordered-list">
-                      ${sec.items.map(it => `<li class="note-ordered-li">${it}</li>`).join('')}
-                    </ol>
-                  `;
-                }
-                return "";
-              }).join('')}
-
               <div class="note-drill-action">
-                <button class="secondary-pill-btn" onclick="app.startDomainDrill(${data.domain})">Practice Objective ${obj.code} Questions →</button>
+                <button class="primary-pill-btn" onclick="app.startObjectiveQuiz('${obj.code}')">
+                  ${qInfo ? `Retake Objective ${obj.code} Check (Best: ${qInfo.bestPct}%) →` : `Take Objective ${obj.code} Check (≤10 Qs) →`}
+                </button>
               </div>
             </div>
           </div>
-        `).join('')}
+        `;
+        }).join('')}
       </div>
+
+      ${domainAcronyms.length > 0 ? `
+        <div class="note-domain-acronyms-drawer" id="note-domain-acronyms-drawer">
+          <div class="note-drawer-header" onclick="this.parentElement.classList.toggle('open')">
+            <div class="noh-left">
+              <span class="noh-code">D${data.domain}.0 GLOSSARY</span>
+              <span class="noh-title">All Domain ${data.domain} Official Exam Acronyms (${domainAcronyms.length} Terms)</span>
+            </div>
+            <span class="noh-toggle">▼</span>
+          </div>
+          <div class="note-drawer-content">
+            <div class="note-drawer-toolbar">
+              <input type="text" class="notes-search-input" placeholder="Filter Domain ${data.domain} acronyms..." oninput="app.filterDrawerAcronyms(this.value)">
+              <button class="primary-pill-btn" onclick="app.practiceDomainAcronyms(${data.domain})">Launch Domain ${data.domain} Flashcard Deck →</button>
+            </div>
+            <div class="note-drawer-table-wrap">
+              <table class="styled-table">
+                <thead>
+                  <tr><th style="width:16%">Acronym</th><th style="width:28%">Full Term</th><th>Plain-English Definition & Exam Tip</th></tr>
+                </thead>
+                <tbody id="note-drawer-acro-tbody">
+                  ${domainAcronyms.map(a => `
+                    <tr class="note-drawer-acro-row">
+                      <td class="acro-col-term">${a.acronym}</td>
+                      <td class="acro-col-name">${a.expansion || a.definition}</td>
+                      <td style="font-size:0.86rem; line-height:1.5; color:var(--text-secondary)">
+                        <div>${a.explanation || ''}</div>
+                        ${a.exam_tip ? `<div style="margin-top:4px; color:var(--accent-amber); font-weight:600">💡 ${a.exam_tip}</div>` : ''}
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      ` : ''}
     `;
+  }
+
+  toggleObjectiveStudied(code) {
+    if (this.studiedObjectives.has(code)) {
+      this.studiedObjectives.delete(code);
+    } else {
+      this.studiedObjectives.add(code);
+      const dom = this.studyGuides ? this.studyGuides[this.currentDomainNote.toString()] : null;
+      const obj = dom && dom.objectives ? dom.objectives.find(o => o.code === code) : null;
+      if (obj) this.setStudyBookmark(this.currentDomainNote, obj.code, obj.title);
+    }
+    localStorage.setItem("secplus_studied_objectives", JSON.stringify([...this.studiedObjectives]));
+    const card = document.getElementById(`note-card-${code.replace('.', '-')}`);
+    const wasOpen = card ? card.classList.contains("open") : true;
+    this.selectDomainNotes(this.currentDomainNote, wasOpen ? code : null);
+  }
+
+  toggleAllNoteObjectives() {
+    const cards = Array.from(document.querySelectorAll("#notes-viewer-area .note-obj-card"));
+    if (cards.length === 0) return;
+    const anyClosed = cards.some(c => !c.classList.contains("open"));
+    cards.forEach(c => c.classList.toggle("open", anyClosed));
+  }
+
+  toggleNoteAcronymDetail(cardId, term, chipEl, domainNum = null, objCode = null) {
+    const popover = document.getElementById(`note-acro-popover-${cardId}`);
+    const container = document.getElementById(`note-acros-${cardId}`);
+    if (!popover || !container) return;
+
+    if (domainNum && objCode && this.studyGuides) {
+      const dom = this.studyGuides[domainNum.toString()];
+      const obj = dom && dom.objectives ? dom.objectives.find(o => o.code === objCode) : null;
+      if (obj) this.setStudyBookmark(domainNum, obj.code, obj.title);
+    }
+
+    const alreadyActive = chipEl.classList.contains("active");
+    container.querySelectorAll(".note-acro-chip").forEach(c => c.classList.remove("active"));
+
+    if (alreadyActive) {
+      popover.classList.add("hidden");
+      popover.innerHTML = "";
+      return;
+    }
+
+    const item = (this.acronyms || []).find(a => a.acronym.toUpperCase() === term.toUpperCase());
+    if (!item) return;
+
+    chipEl.classList.add("active");
+    popover.innerHTML = `
+      <div class="popover-top">
+        <div>
+          <strong class="popover-term">${item.acronym}</strong>
+          <span class="popover-expansion">— ${item.expansion || item.definition}</span>
+        </div>
+        <button class="btn-outline-sm" onclick="app.jumpToAcronym('${item.acronym.replace(/'/g, "\\'")}')">Open in Flashcards →</button>
+      </div>
+      <p class="popover-desc">${item.explanation || ''}</p>
+      ${item.exam_tip ? `<div class="popover-tip">💡 <strong>Exam Tip:</strong> ${item.exam_tip}</div>` : ''}
+    `;
+    popover.classList.remove("hidden");
+  }
+
+  filterDrawerAcronyms(query) {
+    const q = (query || "").toLowerCase().trim();
+    document.querySelectorAll("#note-drawer-acro-tbody .note-drawer-acro-row").forEach(row => {
+      row.style.display = row.innerText.toLowerCase().includes(q) ? "" : "none";
+    });
+  }
+
+  practiceDomainAcronyms(domainNum) {
+    this.switchTab("acronyms");
+    this.setAcronymDeck("learning");
+    this.filterAcronymsByDomain(domainNum);
+    this.setAcronymMode("flashcard");
   }
 
   searchNotes(keyword) {
@@ -1542,6 +2332,7 @@ class SecPlusSimulator {
     this.db.pbqs.forEach(pbq => {
       const card = document.createElement("div");
       card.className = "pbq-lab-card";
+      card.id = `pbq-card-${pbq.id}`;
       card.innerHTML = `
         <div class="pbq-lab-top">
           <span class="pbq-tag">PBQ #${pbq.id}</span>
@@ -1981,9 +2772,7 @@ class SecPlusSimulator {
     tbody.innerHTML = "";
 
     const q = query.toLowerCase().trim();
-    let pool = this.filteredAcronyms.length > 0 && this.currentAcronymDomainFilter !== "all"
-      ? this.filteredAcronyms
-      : this.acronyms;
+    const pool = this.filteredAcronyms || [];
 
     let filtered = pool;
     if (q) {
@@ -1994,6 +2783,17 @@ class SecPlusSimulator {
         (a.explanation && a.explanation.toLowerCase().includes(q)) ||
         (a.exam_tip && a.exam_tip.toLowerCase().includes(q))
       );
+    }
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="5" style="text-align:center; padding: 32px; color: var(--text-muted)">
+            No acronyms match the active deck filter${q ? ` and search "${query}"` : ''}.
+          </td>
+        </tr>
+      `;
+      return;
     }
 
     filtered.forEach(a => {
@@ -2035,7 +2835,7 @@ class SecPlusSimulator {
   // --- CHEAT SHEETS ---
   showCheatTab(tabKey) {
     document.querySelectorAll(".cs-tab-btn").forEach(b => b.classList.remove("active"));
-    const activeBtn = Array.from(document.querySelectorAll(".cs-tab-btn")).find(b => b.getAttribute("onclick")?.includes(tabKey));
+    const activeBtn = Array.from(document.querySelectorAll(".cs-tab-btn")).find(b => b.getAttribute("onclick")?.includes(`'${tabKey}'`));
     if (activeBtn) activeBtn.classList.add("active");
 
     const area = document.getElementById("cheat-content-area");

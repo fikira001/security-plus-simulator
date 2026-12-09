@@ -2296,6 +2296,781 @@ body.theme-dark .note-cue-header {
   justify-content: flex-end;
 }
 
+/* --- Study Guide Progress Bar, Studied Button & Header Controls --- */
+.noh-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.note-studied-btn {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.note-studied-btn:hover {
+  border-color: var(--accent-green);
+  color: var(--accent-green);
+}
+
+.note-studied-btn.studied {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.45);
+  color: #059669;
+}
+
+body.theme-dark .note-studied-btn.studied {
+  background: rgba(16, 185, 129, 0.18);
+  color: #34d399;
+}
+
+.note-obj-card.is-studied {
+  border-left: 3px solid var(--accent-green);
+}
+
+.note-study-progress-wrap {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.note-study-progress-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.note-study-progress-bar {
+  width: 100%;
+  height: 7px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.note-study-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-blue), var(--accent-green));
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+/* --- Memory Mnemonics & Hooks Grid --- */
+.note-mnemonic-section {
+  background: rgba(139, 92, 246, 0.05);
+  border: 1px solid rgba(139, 92, 246, 0.22);
+  border-radius: var(--radius-sm);
+  padding: 16px 18px;
+  margin-bottom: 18px;
+}
+
+body.theme-dark .note-mnemonic-section {
+  background: rgba(139, 92, 246, 0.09);
+  border-color: rgba(168, 85, 247, 0.3);
+}
+
+.note-mnemonic-header {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #6d28d9;
+  margin-bottom: 12px;
+}
+
+body.theme-dark .note-mnemonic-header {
+  color: #c4b5fd;
+}
+
+.note-mnemonic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 12px;
+}
+
+.note-mnemonic-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+}
+
+body.theme-dark .note-mnemonic-card {
+  background: #0d1424;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.mnemonic-badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: rgba(139, 92, 246, 0.14);
+  color: #7c3aed;
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  margin-bottom: 6px;
+}
+
+body.theme-dark .mnemonic-badge {
+  background: rgba(168, 85, 247, 0.2);
+  color: #d8b4fe;
+  border-color: rgba(168, 85, 247, 0.35);
+}
+
+.mnemonic-stands {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+  line-height: 1.45;
+}
+
+.mnemonic-hook {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* --- Clickable Objective Key Acronyms & Inline Popover --- */
+.note-key-acronyms {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 14px 18px;
+  margin-bottom: 18px;
+}
+
+body.theme-dark .note-key-acronyms {
+  background: #0c1220;
+}
+
+.note-key-acronyms-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.note-acro-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.note-acro-chip {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 11px;
+  border-radius: 6px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  color: var(--accent-blue);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.note-acro-chip:hover {
+  border-color: var(--accent-blue);
+  background: rgba(37, 99, 235, 0.08);
+  transform: translateY(-1px);
+}
+
+.note-acro-chip.active {
+  background: var(--accent-blue);
+  color: #ffffff;
+  border-color: var(--accent-blue);
+}
+
+body.theme-dark .note-acro-chip {
+  color: #60a5fa;
+  background: #131b2e;
+}
+
+body.theme-dark .note-acro-chip.active {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.note-acro-popover {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: rgba(37, 99, 235, 0.06);
+  border: 1px solid rgba(37, 99, 235, 0.28);
+  border-left: 3px solid var(--accent-blue);
+}
+
+body.theme-dark .note-acro-popover {
+  background: rgba(59, 130, 246, 0.1);
+  border-color: rgba(59, 130, 246, 0.35);
+}
+
+.popover-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.popover-term {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  color: var(--accent-blue);
+}
+
+body.theme-dark .popover-term {
+  color: #60a5fa;
+}
+
+.popover-expansion {
+  font-weight: 700;
+  font-size: 0.94rem;
+  color: var(--text-primary);
+}
+
+.popover-desc {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  margin: 0 0 8px 0;
+}
+
+.popover-tip {
+  font-size: 0.84rem;
+  color: #b45309;
+  line-height: 1.45;
+}
+
+body.theme-dark .popover-tip {
+  color: #fbbf24;
+}
+
+/* --- Collapsible Domain Official Acronyms Drawer --- */
+.note-domain-acronyms-drawer {
+  margin-top: 24px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.note-drawer-header {
+  padding: 16px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+  background: var(--bg-card);
+  transition: background 0.15s;
+}
+
+.note-drawer-header:hover {
+  background: var(--bg-card-hover);
+}
+
+.note-domain-acronyms-drawer.open .noh-toggle {
+  transform: rotate(180deg);
+}
+
+.note-drawer-content {
+  display: none;
+  padding: 20px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-input);
+}
+
+.note-domain-acronyms-drawer.open .note-drawer-content {
+  display: block;
+}
+
+.note-drawer-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.note-drawer-table-wrap {
+  max-height: 460px;
+  overflow-y: auto;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+}
+
+/* --- Sidebar Progress Backup Actions --- */
+.sidebar-backup-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.btn-backup-sm {
+  flex: 1;
+  padding: 6px 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: center;
+}
+
+.btn-backup-sm:hover {
+  border-color: var(--accent-blue);
+  color: var(--accent-blue);
+  background: var(--bg-card-hover);
+}
+
+body.theme-dark .btn-backup-sm {
+  background: #131b2e;
+  color: #94a3b8;
+}
+
+body.theme-dark .btn-backup-sm:hover {
+  color: #60a5fa;
+  border-color: #3b82f6;
+}
+
+/* --- Dashboard Resume Strip (In-Progress Exam & Study Guide Bookmark) --- */
+.dashboard-resume-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.resume-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: var(--shadow-sm);
+}
+
+.resume-card.exam-resume {
+  border-left: 4px solid var(--accent-amber);
+  background: rgba(245, 158, 11, 0.04);
+}
+
+.resume-card.guide-resume {
+  border-left: 4px solid var(--accent-blue);
+}
+
+body.theme-dark .resume-card.exam-resume {
+  background: rgba(245, 158, 11, 0.08);
+}
+
+.resume-card-badge {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--accent-blue);
+}
+
+.resume-card.exam-resume .resume-card-badge {
+  color: #d97706;
+}
+
+body.theme-dark .resume-card.exam-resume .resume-card-badge {
+  color: #fbbf24;
+}
+
+.resume-card-title {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.resume-card-meta {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin: 0 0 6px 0;
+}
+
+.resume-card-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: auto;
+}
+
+/* --- Honest 5-Point Exam-Ready Gate --- */
+.exam-ready-gate-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  margin-bottom: 32px;
+  box-shadow: var(--shadow-sm);
+}
+
+.gate-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.gate-status-pill {
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 6px 14px;
+  border-radius: 999px;
+  letter-spacing: 0.03em;
+}
+
+.gate-status-pill.not-ready {
+  background: rgba(245, 158, 11, 0.14);
+  color: #b45309;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.gate-status-pill.ready {
+  background: rgba(16, 185, 129, 0.15);
+  color: #059669;
+  border: 1px solid rgba(16, 185, 129, 0.4);
+}
+
+body.theme-dark .gate-status-pill.not-ready {
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.16);
+}
+
+body.theme-dark .gate-status-pill.ready {
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.2);
+}
+
+.gate-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gate-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+}
+
+body.theme-dark .gate-row {
+  background: #0c1220;
+}
+
+.gate-row.passed {
+  border-color: rgba(16, 185, 129, 0.35);
+  background: rgba(16, 185, 129, 0.05);
+}
+
+.gate-row-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.gate-check-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.82rem;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.gate-row.passed .gate-check-icon {
+  background: var(--accent-green);
+  border-color: var(--accent-green);
+  color: #ffffff;
+}
+
+.gate-row-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.gate-row-detail {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+/* --- Anti-Memorization Toggle Checkbox --- */
+.unseen-toggle-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  margin-top: 4px;
+  margin-bottom: 10px;
+}
+
+.unseen-toggle-label input[type="checkbox"] {
+  accent-color: var(--accent-blue);
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
+
+/* --- 28-Objective Syllabus Progress Map --- */
+.syllabus-tracker-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 20px 24px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.syllabus-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.syllabus-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0 0 4px 0;
+}
+
+.syllabus-stats {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.syllabus-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.syllabus-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.leg-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-left: 6px;
+}
+
+.leg-dot.not_started { background: var(--border-color); }
+.leg-dot.read { background: var(--accent-blue); }
+.leg-dot.mastered { background: var(--accent-green); }
+
+.syllabus-domains-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.syllabus-domain-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.syllabus-dom-label {
+  font-size: 0.76rem;
+  font-weight: 800;
+  min-width: 78px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  text-align: center;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+}
+
+.syllabus-pills-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.syllabus-pill {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  transition: all 0.15s ease;
+}
+
+.syllabus-pill:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent-blue);
+}
+
+.syllabus-pill.read {
+  background: rgba(37, 99, 235, 0.12);
+  color: #2563eb;
+  border-color: rgba(37, 99, 235, 0.35);
+}
+
+.syllabus-pill.mastered {
+  background: rgba(16, 185, 129, 0.16);
+  color: #059669;
+  border-color: rgba(16, 185, 129, 0.45);
+}
+
+.syllabus-pill.is-bookmark {
+  box-shadow: 0 0 0 2px var(--accent-amber);
+}
+
+body.theme-dark .syllabus-pill.read {
+  color: #60a5fa;
+  background: rgba(59, 130, 246, 0.2);
+}
+
+body.theme-dark .syllabus-pill.mastered {
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.2);
+}
+
+/* --- 3-State Objective Status Pill & Subtopic Checkboxes --- */
+.note-status-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.note-status-pill.not_started {
+  background: var(--bg-input);
+  color: var(--text-muted);
+  border: 1px solid var(--border-color);
+}
+
+.note-status-pill.read {
+  background: rgba(37, 99, 235, 0.12);
+  color: #2563eb;
+  border: 1px solid rgba(37, 99, 235, 0.35);
+}
+
+.note-status-pill.mastered {
+  background: rgba(16, 185, 129, 0.16);
+  color: #059669;
+  border: 1px solid rgba(16, 185, 129, 0.45);
+}
+
+body.theme-dark .note-status-pill.read { color: #60a5fa; }
+body.theme-dark .note-status-pill.mastered { color: #34d399; }
+
+.note-obj-card.is-mastered {
+  border-left: 3px solid var(--accent-green);
+}
+
+.subtopic-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.subtopic-header-row .note-subheading {
+  margin: 0;
+}
+
+.subtopic-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-input);
+}
+
+.subtopic-check-label input[type="checkbox"] {
+  accent-color: var(--accent-green);
+  cursor: pointer;
+}
+
+.note-subtopic-block.subtopic-done {
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.note-subtopic-block.subtopic-done .subtopic-check-label {
+  color: #059669;
+  border-color: rgba(16, 185, 129, 0.4);
+  background: rgba(16, 185, 129, 0.1);
+}
+
+body.theme-dark .note-subtopic-block.subtopic-done .subtopic-check-label {
+  color: #34d399;
+}
+
 /* ==========================================================
    VIEW 6: DOMAIN DRILLS & PBQS
    ========================================================== */

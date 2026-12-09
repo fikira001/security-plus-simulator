@@ -3,159 +3,254 @@
     "domain": 1,
     "title": "Domain 1.0: General Security Concepts",
     "weight": "12%",
-    "summary": "Covers foundational security controls, the CIA triad, authentication concepts, zero trust principles, physical safeguards, and core cryptographic standards tested on the CompTIA Security+ SY0-701 exam.",
+    "summary": "Foundational principles of cybersecurity: security control classification, CIA & AAA, Zero Trust, physical & deception controls, change management governance, and cryptography/PKI.",
     "objectives": [
       {
         "code": "1.1",
-        "title": "Security Control Categories & Functional Types",
-        "overview": "Security controls are safeguards deployed to avoid, detect, counteract, or minimize security risks to physical property, information systems, or organizational assets.",
+        "title": "Compare and contrast various types of security controls",
+        "overview": "Security controls are safeguards implemented to prevent, detect, correct, or reduce risks to physical property, systems, and data. Every control has BOTH an implementation Category and a functional Type.",
+        "mnemonics": [
+          {
+            "acronym": "TMOP",
+            "stands_for": "Technical, Managerial, Operational, Physical",
+            "memory_hook": "Think 'Two Men On Patrol' — the 4 Implementation Categories (HOW the control is built)."
+          },
+          {
+            "acronym": "PD-CD-CD",
+            "stands_for": "Preventive, Detective, Corrective, Deterrent, Compensating, Directive",
+            "memory_hook": "Think 'Please Don't Call Dad, Call Dave' — the 6 Functional Types (WHY the control exists)."
+          }
+        ],
+        "key_acronyms": [
+          "ACL",
+          "IDS",
+          "IPS",
+          "SIEM",
+          "FIM",
+          "CCTV",
+          "AAA"
+        ],
         "subtopics": [
           {
-            "title": "1. Implementation Categories (How Controls Are Implemented)",
+            "title": "1. Implementation Categories (HOW Controls Are Built)",
             "items": [
-              "Technical (Logical) Controls: Hardware, software, or firmware mechanisms enforced by computer systems (e.g., firewall ACL rules, IDS/IPS signatures, endpoint anti-malware, database encryption, biometric readers, access control lists).",
-              "Managerial (Administrative) Controls: Strategic policies, compliance guidelines, administrative standards, and risk assessments established by executive leadership (e.g., Acceptable Use Policies, onboarding security checklists, periodic risk analysis, vendor governance).",
-              "Operational Controls: Everyday human-executed security practices and operational procedures (e.g., conducting backup restoration drills, routine log audits, security awareness training, visitor escort routines, physical guard patrols).",
-              "Physical Controls: Tangible barriers protecting facilities, perimeters, cabling, and computing hardware from physical intrusion or environmental disaster (e.g., perimeter fences, bollards, access control vestibules, security badges, CCTV cameras, server rack locks)."
+              "Technical (Logical) Controls: Implemented via hardware, software, or firmware inside systems (e.g., firewall ACLs, IPS rules, antivirus, disk encryption, RBAC, MFA).",
+              "Managerial (Administrative) Controls: Governance policies, standards, risk assessments, and oversight frameworks created by leadership (e.g., AUP, vendor audits, risk registers).",
+              "Operational Controls: Security procedures executed day-to-day by people rather than systems (e.g., security awareness training, guard patrols, visitor escorts, log review checklists).",
+              "Physical Controls: Tangible barriers protecting buildings, server rooms, and equipment (e.g., bollards, fences, access control vestibules/mantraps, door locks, CCTV, motion sensors)."
             ]
           },
           {
-            "title": "2. Functional Types (The Goal and Purpose of the Control)",
+            "title": "2. Functional Control Types (WHAT the Control Achieves)",
             "items": [
-              "Preventive Controls: Stop a security incident or unauthorized action before it can occur (e.g., IPS dropping malicious packets, firewalls blocking unauthorized ports, mantrap doors preventing tailgating, disabling USB ports).",
-              "Detective Controls: Identify, record, and alert on unauthorized activities during or immediately following an incident (e.g., IDS packet inspection, SIEM alert correlations, CCTV recordings, motion sensors, audit log reviews).",
-              "Corrective Controls: Remediate damage, eradicate threats, and restore systems to active operational baselines after a disruption (e.g., restoring files from clean immutable backups, quarantining infected endpoints, applying security patches).",
-              "Compensating Controls: Alternative or secondary safeguards deployed when primary controls are technically unfeasible or cost-prohibitive (e.g., isolating legacy SCADA equipment on an isolated VLAN with strict ACLs when it cannot support modern cipher suites).",
-              "Deterrent Controls: Discourage threat actors from attempting attacks by elevating perceived difficulty, visibility, or legal consequences (e.g., visible warning banners at logon, guard dogs, brightly lit perimeter fences, prominent surveillance signage).",
-              "Directive Controls: Mandate compliance with specific organizational rules, legal statutes, or operational standards (e.g., clean desk policies, regulatory compliance manuals, mandatory privacy training certifications)."
+              "Preventive Controls: Block an incident BEFORE it happens (e.g., firewall deny rules, IPS blocking, encryption, mantrap doors, application allowlisting).",
+              "Detective Controls: Alert and record events DURING or AFTER occurrence (e.g., IDS, SIEM alerts, CCTV recordings, File Integrity Monitoring, motion detectors).",
+              "Corrective Controls: Remediate impact and restore systems AFTER an incident (e.g., restoring clean backups, patching flaws, quarantining infected hosts).",
+              "Deterrent Controls: Discourage attackers before they try by increasing perceived risk or effort (e.g., warning banners, bright floodlights, guard dogs, 'Protected by CCTV' signs).",
+              "Compensating Controls: Alternative safeguards used when the primary control is impractical or too expensive (e.g., isolating an unpatchable legacy medical device on an air-gapped VLAN).",
+              "Directive Controls: Enforce compliance through explicit written mandates or signage (e.g., security policies, compliance SOPs, 'Authorized Personnel Only' signs)."
             ]
           }
         ],
-        "exam_takeaway": "Exam Watch: CompTIA questions will ask you to classify a single mechanism under both Category and Function. For example: A biometric fingerprint door lock is Technical (Category) + Physical (Category) + Preventive (Function). A security policy is Managerial (Category) + Directive (Function)."
+        "exam_takeaway": "Exam Trap: One real-world item often maps to BOTH a Category and a Function. A biometric door lock is Technical + Preventive. Security awareness training is Operational + Preventive. A warning sign is Operational/Physical + Deterrent/Directive. Always read whether the question asks for Category or Type."
       },
       {
         "code": "1.2",
-        "title": "Fundamental Security Concepts (CIA, Non-Repudiation, AAA)",
-        "overview": "The core pillars governing information assurance, identity validation, and architectural posture across enterprise environments.",
+        "title": "Summarize fundamental security concepts (CIA, AAA, Zero Trust, Physical & Deception)",
+        "overview": "Core trust pillars spanning the CIA Triad, Non-repudiation, Authentication/Authorization/Accounting (AAA), Zero Trust Architecture, Physical safeguards, and active Deception & Disruption technologies.",
+        "mnemonics": [
+          {
+            "acronym": "CIA + NR + AAA",
+            "stands_for": "Confidentiality, Integrity, Availability + Non-Repudiation + AuthN, AuthZ, Accounting",
+            "memory_hook": "CIA = Data safety; Non-Repudiation = Can't deny sending (Digital Signature); AAA = Verify Who -> Allow What -> Log Everything."
+          },
+          {
+            "acronym": "PDP -> PEP",
+            "stands_for": "Policy Decision Point -> Policy Enforcement Point",
+            "memory_hook": "Zero Trust Control Plane (PDP = Brain decides) instructs Data Plane (PEP = Bouncer enforces at the door)."
+          },
+          {
+            "acronym": "POTS-Net-File-Token",
+            "stands_for": "Honeypot, Honeynet, Honeyfile, Honeytoken",
+            "memory_hook": "4 Deception Traps scaled from single host (Pot) -> whole network (Net) -> fake document (File) -> fake credential/DB record (Token)."
+          }
+        ],
+        "key_acronyms": [
+          "CIA",
+          "AAA",
+          "IAM",
+          "MFA",
+          "CCTV",
+          "FRR",
+          "RADIUS",
+          "TACACS+"
+        ],
         "subtopics": [
           {
-            "title": "1. The CIA Triad",
+            "title": "1. CIA Triad, Non-Repudiation & Gap Analysis",
             "items": [
-              "Confidentiality: Ensuring data is accessible solely by authorized personnel, processes, or devices. Enforced via AES-256 encryption at rest, TLS 1.3 in transit, role-based access control (RBAC), and strict data masking.",
-              "Integrity: Guaranteeing information has not been altered, deleted, or tampered with by unauthorized parties or system corruption. Enforced via cryptographic hash functions (SHA-256, SHA-3), digital signatures, and file integrity monitoring (FIM).",
-              "Availability: Ensuring systems, networks, and data remain reliably accessible to authorized users whenever needed. Enforced via redundant power supplies (UPS, generators), RAID disk arrays, load balancers, geographic failover clusters, and resilient backups."
+              "Confidentiality: Data only readable by authorized entities (AES-256, TLS 1.3, RBAC, data masking).",
+              "Integrity: Data has not been modified in transit or at rest (SHA-256 hashing, HMAC, digital signatures, FIM).",
+              "Availability: Systems remain reachable and operational when needed (UPS, generators, RAID, clustering, load balancing).",
+              "Non-Repudiation: Cryptographic proof a sender cannot deny an action (sender signs hash with PRIVATE key).",
+              "Gap Analysis: Comparing current security posture against a target baseline (e.g., NIST CSF or PCI-DSS) to uncover missing controls."
             ]
           },
           {
-            "title": "2. Non-Repudiation & The AAA Framework",
+            "title": "2. AAA Framework (Authentication, Authorization, Accounting)",
             "items": [
-              "Non-Repudiation: The cryptographic proof that an entity performed a specific transaction or created a message, preventing them from denying authenticity. Achieved through asymmetric digital signatures combined with trusted PKI time-stamping.",
-              "Authentication (AuthN): Verifying the claimed identity of a user, service, or system through verified credentials (e.g., username/password, FIDO2 WebAuthn token, biometric scan).",
-              "Authorization (AuthZ): Determining the exact resources, permissions, and privileges granted to an authenticated identity (e.g., read, write, execute permissions via ACLs or ABAC).",
-              "Accounting (Auditing): Chronologically tracking, logging, and monitoring user activities, timestamps, resource consumption, and system events (e.g., SIEM logs, RADIUS accounting packets)."
+              "Authentication (AuthN): Proving identity via password, smart card, TOTP token, or biometrics.",
+              "Authorization (AuthZ): Granting or denying specific permissions (read/write/admin) after identity is verified.",
+              "Accounting (Auditing): Logging user actions, timestamps, IP addresses, and resource usage in SIEM/RADIUS logs."
             ]
           },
           {
-            "title": "3. Security Posture Analysis",
+            "title": "3. Zero Trust Architecture (Control Plane vs. Data Plane)",
             "items": [
-              "Gap Analysis: Formal evaluation comparing current security controls against an established industry benchmark (e.g., NIST CSF, ISO 27001) to identify defensive shortfalls.",
-              "Zero Trust Architecture (ZTA): Security philosophy eliminating implicit trust based on network location. Tenet: 'Never trust, always verify'. Requires explicit validation of every user, device, and payload."
+              "Never Trust, Always Verify: Removes implicit trust from internal LAN subnets; every request is verified regardless of location.",
+              "Control Plane (Policy Engine & Policy Administrator): Evaluates identity, device posture, and context inside the Policy Decision Point (PDP).",
+              "Data Plane & Policy Enforcement Point (PEP): Enforces PDP decisions by allowing, inspecting, or blocking actual session traffic.",
+              "Adaptive Identity & Microsegmentation: Limits lateral movement by wrapping individual workloads in granular security zones."
+            ]
+          },
+          {
+            "title": "4. Physical Controls & Deception/Disruption Tech",
+            "items": [
+              "Perimeter & Entry Defenses: Bollards (stop vehicles), fencing, lighting, CCTV, security guards, and Access Control Vestibules (mantraps stopping tailgating vs piggybacking).",
+              "Environmental Sensors: Motion sensors, infrared, moisture/temperature alarms, and hot/cold aisle server layouts.",
+              "Honeypot & Honeynet: Decoy server (Honeypot) or decoy segmented network (Honeynet) used to lure attackers, study TTPs, and trigger early alerts.",
+              "Honeyfile & Honeytoken: Bait files (e.g., 'passwords.xlsx') or fake credentials/API keys planted to trigger instant SIEM alarms when touched."
             ]
           }
         ],
-        "exam_takeaway": "Exam Watch: Hashing alone provides Integrity, but hashing does NOT provide Non-Repudiation unless combined with a private key (Digital Signature). Authentication happens BEFORE Authorization, and Accounting records what was done."
+        "exam_takeaway": "Exam Trap: Tailgating = following an employee through a door WITHOUT their knowledge; Piggybacking = employee KNOWINGLY holds the door open. Also remember: Hashing provides Integrity ONLY — it takes a Digital Signature (Private Key + Hash) to provide Non-Repudiation."
       },
       {
         "code": "1.3",
-        "title": "Zero Trust Architecture & Control Principles",
-        "overview": "NIST SP 800-207 Zero Trust defines an enterprise defense strategy that assumes breach, verifies every access request explicitly, and enforces least privilege dynamically.",
+        "title": "Explain the importance of change management processes",
+        "overview": "Structured change management prevents outages, security regressions, and unauthorized system changes by enforcing formal evaluation, approvals, testing, and rollback planning.",
+        "mnemonics": [
+          {
+            "acronym": "A-I-T-B-M",
+            "stands_for": "Approval, Impact Analysis, Test Results, Backout Plan, Maintenance Window",
+            "memory_hook": "Every Change Request must pass 'All IT Changes Begin Mindfully' before touching production."
+          },
+          {
+            "acronym": "CAB -> SOP",
+            "stands_for": "Change Advisory Board -> Standard Operating Procedure",
+            "memory_hook": "CAB reviews risk & signs off; engineers follow documented SOPs and record version history."
+          }
+        ],
+        "key_acronyms": [
+          "SDLC",
+          "UAT",
+          "BPA"
+        ],
         "subtopics": [
           {
-            "title": "1. Core Zero Trust Tenets",
+            "title": "1. Business & Technical Change Management Steps",
             "items": [
-              "Assume Breach: Operate under the assumption that adversaries already have a foothold within the internal network perimeter.",
-              "Verify Explicitly: Authenticate and authorize based on all available data points (user identity, location, device health/compliance, service context, and anomalous behavior).",
-              "Least Privilege Access: Limit user and service access with Just-In-Time (JIT) and Just-Enough-Access (JEA) models, adaptive risk-based policies, and data protection."
+              "Change Request & Ownership: Designate a clear Change Owner and identify all affected business stakeholders before modifying systems.",
+              "Impact Analysis: Evaluate potential downtime, performance degradation, legacy software dependencies, and downstream security risks.",
+              "Approval (CAB): Change Advisory Board reviews business justification and technical risk to approve, defer, or reject the change.",
+              "Sandbox Testing & Test Results: Validate patches, firewall edits, or schema changes in a non-production staging environment first.",
+              "Backout (Rollback) Plan: Pre-written step-by-step recovery plan (e.g., VM snapshots, saved configs) if the change fails in production.",
+              "Maintenance Window: Scheduled low-traffic period (e.g., Sunday 02:00 AM) minimizing business disruption."
             ]
           },
           {
-            "title": "2. Zero Trust Logical Architecture Components",
+            "title": "2. Technical Governance & Operational Impacts",
             "items": [
-              "Policy Decision Point (PDP): The central brain that evaluates access requests against security policies and threat intelligence. Consists of the Policy Engine and Policy Administrator.",
-              "Policy Enforcement Point (PEP): The gatekeeper (e.g., gateway, reverse proxy, host agent) that intercepts, enables, monitors, and terminates session connections based on PDP instructions.",
-              "Data Plane vs. Control Plane: Control Plane coordinates policy and routing instructions; Data Plane handles the actual transport and inspection of application payloads.",
-              "Microsegmentation: Dividing network workloads and application tiers into isolated security zones protected by individual PEPs to prevent lateral attacker movement."
+              "Allow/Deny Lists & Restricted Activities: Freeze periods (e.g., retail Black Friday code freeze) block non-emergency updates.",
+              "Standard Operating Procedures (SOPs): Step-by-step instructions updated immediately after approved infrastructure changes.",
+              "Version Control & Documentation: Updating network diagrams, CMDB asset inventories, and Git config baselines post-change."
             ]
           }
         ],
-        "exam_takeaway": "Exam Watch: In CompTIA questions, legacy perimeter security (firewalls guarding the castle while inside is trusted) is always contrasted with Zero Trust. Zero Trust requires microsegmentation and continuous verification via PDP and PEP."
+        "exam_takeaway": "Exam Trap: On SY0-701, if a change breaks production or causes an unexpected outage, the FIRST thing missing was either Sandbox Testing or a documented Backout/Rollback Plan within an approved Maintenance Window."
       },
       {
         "code": "1.4",
-        "title": "Physical & Environmental Security Controls",
-        "overview": "Defending physical facilities, server rooms, cabling conduits, and endpoints against unauthorized human access, natural disaster, and environmental failure.",
+        "title": "Explain the importance of using appropriate cryptographic solutions",
+        "overview": "Selecting the right cryptographic tools — Symmetric ciphers, Asymmetric key pairs, Hashing, Key Stretching, Hardware Roots of Trust, and PKI — ensures confidentiality, integrity, and non-repudiation.",
+        "mnemonics": [
+          {
+            "acronym": "S-A-H",
+            "stands_for": "Symmetric (Speed/Bulk), Asymmetric (Keys/Sign), Hashing (Integrity)",
+            "memory_hook": "Symmetric = Same key, fast bulk data (AES/ChaCha20); Asymmetric = Key pair, slow, key exchange + digital signatures (RSA/ECC); Hash = One-way fingerprint (SHA-256)."
+          },
+          {
+            "acronym": "T-H-K",
+            "stands_for": "TPM (Endpoint Chip), HSM (Dedicated Hardware Vault), KMS (Cloud Key Service)",
+            "memory_hook": "TPM = Trusted motherboard chip for BitLocker; HSM = High-speed rack/USB hardware module for CA root keys; KMS = Enterprise key lifecycle."
+          },
+          {
+            "acronym": "P-B-A",
+            "stands_for": "PBKDF2, bcrypt, Argon2",
+            "memory_hook": "The 3 Key Stretching algorithms that add computational cost/salt to passwords to defeat brute-force & GPU cracking."
+          }
+        ],
+        "key_acronyms": [
+          "AES",
+          "AES-256",
+          "3DES",
+          "RSA",
+          "ECC",
+          "ECDHE",
+          "ECDSA",
+          "DHE",
+          "PFS",
+          "SHA",
+          "MD5",
+          "HMAC",
+          "PBKDF2",
+          "PKI",
+          "CA",
+          "CRL",
+          "OCSP",
+          "CSR",
+          "TPM",
+          "HSM",
+          "PKCS",
+          "P12",
+          "TLS"
+        ],
         "subtopics": [
           {
-            "title": "1. Perimeter & Facility Outer Defenses",
+            "title": "1. Symmetric vs. Asymmetric Cryptography & Modes",
             "items": [
-              "Bollards: Heavy concrete, steel, or hydraulic posts designed to prevent vehicle ram-raids into facility entrances.",
-              "Fences & Gates: Physical boundary barriers sized to deter casual trespassers (typically 8 feet / 2.4 meters with barbed wire for high security).",
-              "Security Guards & Roving Patrols: Human presence capable of adaptive decision-making, physical intervention, and credential inspection.",
-              "Closed-Circuit Television (CCTV): Cameras positioned at entrances, perimeters, and server rooms for real-time monitoring and forensic review."
+              "Symmetric Encryption (AES-128/192/256, ChaCha20): Uses ONE shared secret key. Fast bulk encryption. Avoid broken/weak DES, 3DES, and RC4.",
+              "Block Cipher Modes: Use GCM (Galois/Counter Mode — provides Authenticated Encryption + Integrity). Avoid ECB (Electronic Codebook — leaks visible patterns in data).",
+              "Asymmetric Encryption (RSA, ECC, Diffie-Hellman): Uses a Public + Private key pair. ECC (256-bit) gives equivalent strength to RSA (3072-bit) — ideal for mobile & IoT.",
+              "Ephemeral Key Exchange (DHE / ECDHE): Generates temporary per-session keys providing Perfect Forward Secrecy (PFS) so past traffic stays safe if a server key leaks."
             ]
           },
           {
-            "title": "2. Building & Server Room Interior Controls",
+            "title": "2. Hashing, Salting, Key Stretching & Digital Signatures",
             "items": [
-              "Access Control Vestibules (Mantraps): Two-door interlocking entry systems where Door B cannot open until Door A closes and authenticates, defeating tailgating and piggybacking.",
-              "Biometric Scanners: Fingerprint, iris, retina, or facial recognition devices authenticating physiological attributes at high-security server rooms.",
-              "Faraday Cages & Shielded Conduits: Metallic enclosures or cabling sheaths that block electromagnetic emissions and eavesdropping (TEMPEST standard).",
-              "Airflow Management & Fire Suppression: Hot-aisle/cold-aisle server rack alignment for thermal efficiency; clean-agent gas suppression (FM-200, Novec 1230) replacing water sprinklers to protect running electronics."
+              "Hashing (SHA-256, SHA-3, SHA-512): Fixed-length one-way integrity digest. MD5 and SHA-1 are broken due to collision vulnerabilities.",
+              "Salting + Key Stretching: Adding random per-user bytes (Salt) defeats rainbow tables; PBKDF2, bcrypt, and Argon2 slow down brute-force attacks.",
+              "Digital Signatures & HMAC: Sender encrypts a hash with their PRIVATE key for Integrity + Non-Repudiation; HMAC combines a shared secret key with a hash for message authentication."
+            ]
+          },
+          {
+            "title": "3. Public Key Infrastructure (PKI) & Certificate Formats",
+            "items": [
+              "CA, CSR & Trust Chain: Certificate Authority (CA) verifies Certificate Signing Requests (CSRs) and binds identity to a public key; wildcard certs (*.example.com) secure subdomains.",
+              "Revocation (CRL vs. OCSP vs. OCSP Stapling): CRL = downloadable list (laggy); OCSP = live CA query; OCSP Stapling = server attaches signed CA status to TLS handshake (fastest + private).",
+              "Certificate File Extensions: .pem / .crt (Base64 ASCII), .der (binary), .pfx / .p12 (PKCS#12 bundle containing BOTH public cert and password-protected private key)."
+            ]
+          },
+          {
+            "title": "4. Hardware Crypto, Obfuscation & Emerging Tech",
+            "items": [
+              "TPM vs. HSM: TPM is embedded on motherboards for BitLocker FDE and measured boot; HSM is a dedicated tamper-resistant appliance protecting CA private keys.",
+              "Obfuscation, Steganography, Tokenization, Masking: Steganography hides data inside images/audio; Tokenization swaps sensitive cards for random vault tokens; Masking hides digits (XXXX-1234).",
+              "Post-Quantum & Blockchain: Post-quantum algorithms resist Shor's algorithm; Homomorphic encryption computes on encrypted data without decrypting; Blockchain provides immutable public ledgers."
             ]
           }
         ],
-        "exam_takeaway": "Exam Watch: Differentiate Tailgating vs Piggybacking. Tailgating is an unauthorized person slipping through a door behind an authorized user WITHOUT their knowledge. Piggybacking is when the authorized user willingly holds the door for the unauthorized person."
-      },
-      {
-        "code": "1.5",
-        "title": "Cryptographic Concepts, Algorithms & PKI",
-        "overview": "Mathematical algorithms and public key infrastructure protecting confidentiality, ensuring integrity, and verifying non-repudiation across digital communications.",
-        "subtopics": [
-          {
-            "title": "1. Symmetric Encryption Algorithms (Single Shared Secret Key)",
-            "items": [
-              "AES (Advanced Encryption Standard): NIST standard symmetric block cipher (128, 192, 256-bit keys). Extremely fast, hardware-accelerated. Standard for data at rest and TLS payloads.",
-              "ChaCha20: High-speed 256-bit stream cipher optimized for software implementations lacking dedicated AES CPU acceleration (commonly paired with Poly1305 in mobile TLS).",
-              "3DES / DES: Legacy block ciphers using 64-bit blocks. Deprecated due to short key lengths and Sweet32 vulnerability.",
-              "Symmetric Modes of Operation: GCM (Galois/Counter Mode) provides authenticated encryption with associated data (AEAD); CBC (Cipher Block Chaining) requires initialization vectors (IV) but is vulnerable to padding oracle attacks."
-            ]
-          },
-          {
-            "title": "2. Asymmetric Cryptography (Public / Private Key Pairs)",
-            "items": [
-              "RSA: Factoring large prime numbers (2048, 4096-bit keys). Used for digital signatures, identity verification, and legacy key transport.",
-              "ECC (Elliptic Curve Cryptography): Uses algebraic curves to provide equivalent security to RSA with significantly smaller key sizes (e.g., 256-bit ECC ≈ 3072-bit RSA), making it ideal for mobile and IoT devices.",
-              "Diffie-Hellman (DH / ECDHE): Asymmetric key exchange protocol enabling two parties to establish a shared symmetric secret over an untrusted channel. Ephemeral DH (DHE/ECDHE) ensures Perfect Forward Secrecy (PFS)."
-            ]
-          },
-          {
-            "title": "3. Cryptographic Hashing & Key Stretching",
-            "items": [
-              "SHA-2 & SHA-3: Secure Hash Algorithms (SHA-256, SHA-512) generating one-way fixed-length digests for file integrity and digital signatures.",
-              "MD5 & SHA-1: Cryptographically broken hash functions vulnerable to collision attacks (two distinct inputs producing the identical hash digest). Deprecated.",
-              "Key Stretching: Slowing down password hashing to defeat brute-force and rainbow table attacks. Examples: PBKDF2, bcrypt, and Argon2."
-            ]
-          },
-          {
-            "title": "4. Public Key Infrastructure (PKI)",
-            "items": [
-              "Certificate Authority (CA): Trusted entity that issues, signs, and revokes digital certificates binding public keys to identities.",
-              "CRL vs. OCSP: CRL (Certificate Revocation List) is a published list of revoked serial numbers (can be large and outdated); OCSP (Online Certificate Status Protocol) checks revocation status in real-time. OCSP Stapling allows the web server to query the CA and attach the signed status directly to the TLS handshake, reducing latency.",
-              "Certificate Formats: .pem (Base64 ASCII), .der (binary format), .pfx / .p12 (PKCS#12 holding public certificate and private key with password protection), .cer / .crt (public certificate only)."
-            ]
-          }
-        ],
-        "exam_takeaway": "Exam Watch: Digital Signatures use the SENDER'S PRIVATE KEY to encrypt the hash. Anyone with the sender's public key can verify integrity and authenticity. Asymmetric encryption for confidentiality uses the RECIPIENT'S PUBLIC KEY so only the recipient can decrypt with their private key."
+        "exam_takeaway": "Exam Trap: Confusing which key encrypts what! Confidentiality: encrypt with RECIPIENT'S PUBLIC key -> decrypt with recipient's PRIVATE key. Digital Signature: sign with SENDER'S PRIVATE key -> verify with sender's PUBLIC key."
       }
     ]
   },
@@ -163,168 +258,246 @@
     "domain": 2,
     "title": "Domain 2.0: Threats, Vulnerabilities, and Mitigations",
     "weight": "22%",
-    "summary": "Covers threat actor profiles, attack vectors, social engineering, vulnerability analysis, malware strains, indicators of compromise (IoCs), and defensive mitigation strategies.",
+    "summary": "High-weight domain (22%). Covers threat actor profiles, attack vectors & social engineering, application/memory/hardware vulnerabilities, malware & attack indicators, and enterprise mitigation techniques.",
     "objectives": [
       {
         "code": "2.1",
-        "title": "Threat Actor Profiles, Attributes & Motivations",
-        "overview": "Understanding adversary origins, capabilities, resources, and intents is crucial for accurate threat modeling and proactive defensive posture.",
+        "title": "Compare and contrast common threat actors and motivations",
+        "overview": "Identifying adversary profiles by sophistication, funding, internal vs. external positioning, and motivation helps prioritize defenses and attribute incidents accurately.",
+        "mnemonics": [
+          {
+            "acronym": "N-O-I-H-S",
+            "stands_for": "Nation-State (APT), Organized Crime, Insider Threat, Hacktivist, Script Kiddie",
+            "memory_hook": "Think 'No One Ignores High Security' — ranked from highest capability/funding to lowest."
+          }
+        ],
+        "key_acronyms": [
+          "APT",
+          "TTP",
+          "AI"
+        ],
         "subtopics": [
           {
-            "title": "1. Threat Actor Classifications",
+            "title": "1. Primary Threat Actor Profiles",
             "items": [
-              "Advanced Persistent Threat (APT) / Nation-State: Government-backed actors possessing virtually unlimited funding, elite technical sophistication, and extreme patience. Motivated by geopolitical espionage, intellectual property theft, and infrastructure disruption.",
-              "Organized Crime / Cybercriminals: Highly structured illicit enterprises motivated primarily by immediate financial gain (e.g., Ransomware-as-a-Service [RaaS], BEC wire fraud, carding).",
-              "Insider Threats: Current or former employees, contractors, or business partners with authorized access who abuse privileges maliciously or cause breaches inadvertently due to negligence.",
-              "Hacktivists: Individuals or loosely organized groups launching cyber attacks to promote ideological, environmental, political, or social causes (e.g., defacement, DDoS).",
-              "Script Kiddies: Inexperienced threat actors utilizing publicly available exploit scripts, pre-built attack frameworks, and automated tools without understanding underlying mechanics.",
-              "Shadow IT: Employees deploying unauthorized software, cloud services, or hardware to circumvent IT friction, inadvertently creating unmonitored attack vectors."
+              "Nation-State / APT: State-sponsored groups with vast funding, custom zero-days, and long-term patience. Motivated by espionage, geopolitical intelligence, and critical infrastructure disruption.",
+              "Organized Crime: Structured profit-driven syndicates deploying Ransomware-as-a-Service (RaaS), payment card skimming, and BEC wire fraud.",
+              "Insider Threats: Current/former staff, contractors, or partners misusing trusted privileges — either intentionally (revenge, theft) or negligently (misconfigurations, phishing).",
+              "Hacktivists: Ideologically driven actors using website defacement, data leaks, or DDoS to advance political or social agendas.",
+              "Unskilled Attackers (Script Kiddies): Novices running downloaded exploit kits and automated scanners without deep technical understanding.",
+              "Shadow IT: Internal business units deploying unapproved cloud apps or Wi-Fi routers without IT approval, introducing blind-spot vulnerabilities."
             ]
           },
           {
-            "title": "2. Threat Actor Attributes & Vectors",
+            "title": "2. Threat Actor Attributes",
             "items": [
-              "Internal vs. External: Internal actors already reside inside the trust perimeter with valid credentials; external actors must breach perimeter boundaries.",
-              "Resource & Sophistication Level: Ranging from low (script kiddies) to nation-state level (custom zero-day exploits, hardware supply chain interdiction).",
-              "Intent & Motivation: Financial, political, personal grievance, competitive advantage, sabotage, or philosophical alignment."
+              "Internal vs. External: Internal actors possess legitimate credentials and physical access; external actors must cross perimeter defenses.",
+              "Resources/Funding & Sophistication: Determines whether adversaries buy commodity malware or build custom hardware implants & zero-day chains.",
+              "Motivations: Financial gain, espionage, disruption/warfare, philosophical/political beliefs, personal grievance, or bragging rights."
             ]
           }
         ],
-        "exam_takeaway": "Exam Watch: CompTIA loves testing Insider Threats. An insider does NOT need to be malicious; an employee who misconfigures an S3 cloud storage bucket or clicks a phishing link is also categorized under insider threat vulnerability."
+        "exam_takeaway": "Exam Trap: An Insider Threat is NOT always malicious. An accidental employee uploading customer CSV files to a public AI tool or misconfiguring an AWS S3 bucket is still classified under Insider Threat risk."
       },
       {
         "code": "2.2",
-        "title": "Attack Vectors & Enterprise Attack Surfaces",
-        "overview": "An attack vector is the specific path or pipeline through which a threat actor gains unauthorized access; the attack surface is the total sum of all vulnerable entry points.",
+        "title": "Explain common threat vectors and attack surfaces",
+        "overview": "Understanding how attackers enter systems (vectors), which entry points exist (attack surfaces), and how social engineering manipulates human trust.",
+        "mnemonics": [
+          {
+            "acronym": "P-S-W-V-S",
+            "stands_for": "Phishing, Spear Phishing, Whaling, Vishing, Smishing",
+            "memory_hook": "Social Engineering communication channels: Mass Email -> Targeted Role -> C-Suite Executive -> Voice Call -> SMS Text."
+          },
+          {
+            "acronym": "U-A-F-S-F-S",
+            "stands_for": "Urgency, Authority, Fear, Social Proof, Familiarity, Scarcity",
+            "memory_hook": "6 Psychological Triggers attackers exploit ('Urgent Authorities Fear Scary Fake Scarcity')."
+          }
+        ],
+        "key_acronyms": [
+          "AP",
+          "USB",
+          "SMS",
+          "IM",
+          "SPIM",
+          "CAPTCHA",
+          "OSINT"
+        ],
         "subtopics": [
           {
-            "title": "1. Common Attack Vectors",
+            "title": "1. Technical & Message-Based Attack Vectors",
             "items": [
-              "Email & Messaging: The primary vector for initial access via malicious attachments (macros, HTML smuggling), weaponized URLs, and business email compromise (BEC).",
-              "Supply Chain: Compromising trusted third-party software updates, hardware vendors, or managed service providers (MSPs) to infiltrate downstream customer networks (e.g., SolarWinds breach).",
-              "Removable Media: Physical USB flash drive drops, autorun exploits, or malicious charging cables (e.g., O.MG cable) circumventing air gaps.",
-              "Cloud Infrastructure: Publicly exposed object storage buckets (AWS S3), overly permissive IAM service roles, unauthenticated APIs, and unpatched container images.",
-              "Wireless Networks: Rogue Access Points, Evil Twin Wi-Fi clones mimicking corporate SSIDs, captive portal credential harvesters, and outdated WPA2 implementations."
+              "Email, SMS & Instant Messaging: Delivery channel for Business Email Compromise (BEC), malicious macros, HTML smuggling, and credential-harvesting links.",
+              "Supply Chain Vector: Compromising software vendors, MSPs, open-source packages, or hardware manufacturers to breach downstream enterprises.",
+              "Removable Media & Hardware: Weaponized USB flash drives (baiting in parking lots) and malicious cables bypassing air-gapped networks.",
+              "Vulnerable Cloud & Unsecure Networks: Default credentials, open management ports (RDP 3389 / SSH 22), unencrypted wireless APs, and misconfigured buckets."
             ]
           },
           {
-            "title": "2. Attack Surface Reduction Strategies",
+            "title": "2. Social Engineering & Human Manipulation",
             "items": [
-              "Disabling Unused Ports & Protocols: Closing non-essential services (Telnet 23, FTP 21, SMB 445 on internet boundaries).",
-              "Principle of Least Functionality: Configuring operating systems and server baselines to execute only applications strictly necessary for business roles.",
-              "Asset Management & Shadow IT Discovery: Continuous automated scanning to identify rogue servers, orphan cloud workloads, and unmanaged devices."
+              "Phishing Variants: Phishing (broad email), Spear Phishing (researched target), Whaling (C-suite targets), Vishing (voice/caller-ID spoofing), Smishing (SMS texts), Typosquatting (lookalike domains like g00gle.com).",
+              "Pretexting & Brand Impersonation: Fabricating an authoritative story (IT helpdesk, auditor, IRS) or mimicking trusted brands to extract passwords or wire approvals.",
+              "Watering Hole Attack: Compromising a legitimate industry website frequented by the target group to infect visitors via drive-by downloads.",
+              "Physical / In-Person Tactics: Shoulder surfing (watching screens/PINs) and Dumpster diving (mining unshredded papers/drives)."
             ]
           }
         ],
-        "exam_takeaway": "Exam Watch: If an exam scenario describes an attacker targeting a heating/cooling vendor or software library to breach a major retailer, the correct answer is Supply Chain Attack."
+        "exam_takeaway": "Exam Trap: When a question asks about an attacker compromising a small HVAC vendor or third-party billing plugin to reach a Fortune 500 target, the answer is Supply Chain Vector — even if phishing started the initial vendor breach."
       },
       {
         "code": "2.3",
-        "title": "Social Engineering Techniques & Psychological Triggers",
-        "overview": "Social engineering exploits human psychology rather than software vulnerabilities to manipulate individuals into disclosing credentials or executing unauthorized actions.",
+        "title": "Explain various types of vulnerabilities (App, Memory, OS, Hardware, Cloud)",
+        "overview": "Recognizing root software, memory, configuration, virtualization, and supply-chain weaknesses that allow adversaries to bypass security controls.",
+        "mnemonics": [
+          {
+            "acronym": "S-X-C-S",
+            "stands_for": "SQLi (Parameterized), XSS (Output Encoding/CSP), CSRF (Anti-CSRF Token), SSRF (Allowlist/IMDSv2)",
+            "memory_hook": "Match the 4 big Web Vulnerabilities directly to their #1 Exam Fix!"
+          },
+          {
+            "acronym": "B-R-M",
+            "stands_for": "Buffer Overflow, Race Condition (TOCTOU), Memory Leak",
+            "memory_hook": "Memory flaws mitigated by ASLR, DEP/NX, input bounds checks, and atomic locking."
+          }
+        ],
+        "key_acronyms": [
+          "SQL",
+          "XSS",
+          "CSRF",
+          "XSRF",
+          "OWASP",
+          "ASLR",
+          "DEP",
+          "VM",
+          "BIOS",
+          "UEFI",
+          "CVE"
+        ],
         "subtopics": [
           {
-            "title": "1. Targeted Social Engineering Types",
+            "title": "1. Web Application & Injection Vulnerabilities",
             "items": [
-              "Phishing: Broad, untargeted mass emails masquerading as reputable brands to harvest login credentials or distribute malware.",
-              "Spear Phishing: Customized, researched email attacks targeting specific individuals or organizations utilizing personal details.",
-              "Whaling: High-level spear phishing targeting C-suite executives, board members, or financial controllers to execute high-value wire transfers.",
-              "Vishing & Smishing: Voice phishing conducted over phone systems (often spoofing caller ID); Smishing conducted via SMS text messages.",
-              "Pretexting: Constructing an elaborate fabricated scenario (e.g., pretending to be an external auditor or HR specialist) to coax sensitive information from an employee.",
-              "Watering Hole Attack: Compromising a legitimate website known to be frequented by a specific target group, poisoning it with drive-by malware.",
-              "Physical Social Engineering: Shoulder surfing (looking over screens), Dumpster diving (retrieving discarded paper notes), Tailgating (unauthorized trailing), and Baiting (leaving infected USB drives in parking lots)."
+              "SQL Injection (SQLi): Unsanitized user input alters backend SQL queries (e.g., ' OR 1=1--). Primary Fix: Parameterized Queries (Prepared Statements) + input allowlisting.",
+              "Cross-Site Scripting (XSS): Malicious JavaScript executes in victim browsers (Stored, Reflected, DOM-based). Primary Fix: Context-aware output encoding + Content Security Policy (CSP).",
+              "Cross-Site Request Forgery (CSRF): Tricks a logged-in browser into submitting forged requests. Primary Fix: Anti-CSRF Synchronizer Tokens + SameSite=Strict cookies.",
+              "Server-Side Request Forgery (SSRF): Tricks a backend server into calling internal metadata endpoints (169.254.169.254). Primary Fix: Strict URL allowlists + cloud IMDSv2 tokens."
             ]
           },
           {
-            "title": "2. Psychological Principles Exploited",
+            "title": "2. Memory, OS & Race Condition Vulnerabilities",
             "items": [
-              "Urgency: Manufacturing a false deadline ('Account suspended in 15 minutes!') to bypass rational caution.",
-              "Authority: Impersonating executives, legal counsel, or police officers to compel compliance.",
-              "Fear & Intimidation: Threatening disciplinary action, legal prosecution, or job loss.",
-              "Social Proof / Consensus: Convincing the victim that colleagues have already complied with the request.",
-              "Familiarity / Liking: Establishing rapport and mutual interests before making an illicit request.",
-              "Scarcity & Greed: Promising exclusive financial windfalls or gift cards."
+              "Buffer Overflow: Writing past buffer boundaries to overwrite adjacent memory or return pointers. Mitigated by ASLR, DEP/NX bit, and stack canaries.",
+              "Race Condition / Time-of-Check to Time-of-Use (TOCTOU): State changes in the microsecond gap between checking permissions and executing an action.",
+              "Improper Error Handling & Memory Leaks: Verbose stack traces leak DB schemas to attackers; unreleased memory leads to system crashes (DoS)."
+            ]
+          },
+          {
+            "title": "3. Hardware, Virtualization, Misconfiguration & Lifecycle",
+            "items": [
+              "Zero-Day Vulnerabilities: Newly discovered flaws with NO vendor patch available yet (requires compensating controls like IPS/EDR/allowlisting).",
+              "VM Escape & Side-Channel Attacks: Guest VM breaking out to compromise the hypervisor host, or CPU cache side-channel leaks (Spectre/Meltdown).",
+              "Firmware & End-of-Life (EOL): Unpatched BIOS/UEFI rootkits, unsupported legacy OSes receiving no security patches, and default vendor passwords.",
+              "System Misconfigurations: Open cloud storage buckets, unencrypted protocols, unnecessary open ports, and weak TLS cipher suites."
             ]
           }
         ],
-        "exam_takeaway": "Exam Watch: If an attacker gathers public intelligence about an executive's travel schedule from LinkedIn and targets the corporate treasurer with an urgent invoice payment, that is Whaling + Spear Phishing exploiting Urgency and Authority."
+        "exam_takeaway": "Exam Trap: CompTIA differentiates XSS vs CSRF carefully. If the attack steals cookies/runs scripts in the VICTIM'S browser, it's XSS. If it forces an authenticated victim's browser to transfer money or change an email silently on a trusted server, it's CSRF."
       },
       {
         "code": "2.4",
-        "title": "Software Vulnerabilities, Application Flaws & Memory Exploits",
-        "overview": "Flaws in software design, implementation, configuration, or memory management that allow attackers to bypass security boundaries or execute arbitrary code.",
+        "title": "Given a scenario, analyze indicators of malicious activity",
+        "overview": "Diagnosing active malware, network-layer attacks, credential attacks, and physical or log-based Indicators of Compromise (IoCs) during live incident triage.",
+        "mnemonics": [
+          {
+            "acronym": "R-T-R-W-R-F",
+            "stands_for": "Ransomware, Trojan, RAT, Worm, Rootkit, Fileless (LotL)",
+            "memory_hook": "6 Malware behaviors: Encrypts files -> Disguised utility -> Remote control -> Self-propagates -> Hides in kernel -> Runs in RAM via PowerShell."
+          },
+          {
+            "acronym": "B-S-C-P-K",
+            "stands_for": "Brute Force, Spraying, Credential Stuffing, Pass-the-Hash, Kerberoasting",
+            "memory_hook": "Password attacks: Many tries 1 user -> Few tries many users -> Leaked DB pairs -> Reuse NTLM hash -> Crack AD TGS tickets offline."
+          }
+        ],
+        "key_acronyms": [
+          "RAT",
+          "PUP",
+          "ARP",
+          "DNS",
+          "NTLM",
+          "TGT",
+          "VBA",
+          "TTP"
+        ],
         "subtopics": [
           {
-            "title": "1. Web Application Vulnerabilities",
+            "title": "1. Malware Strains & Behavioral Signatures",
             "items": [
-              "SQL Injection (SQLi): Malicious SQL statements injected into input fields to query, alter, or dump backend database tables. Mitigated by Parameterized Queries / Prepared Statements and input validation allowlists.",
-              "Cross-Site Scripting (XSS): Injecting client-side JavaScript executed within a victim's browser session. Types: Stored (in DB), Reflected (in URL parameters), DOM-based. Mitigated by context-aware output encoding and Content Security Policy (CSP).",
-              "Cross-Site Request Forgery (CSRF): Coercing an authenticated victim browser into submitting unauthorized transactions to a trusted site. Mitigated by Anti-CSRF Synchronizer Tokens and SameSite=Strict cookies.",
-              "Server-Side Request Forgery (SSRF): Forcing a backend server to retrieve internal, unauthorized resources (such as AWS EC2 metadata at 169.254.169.254). Mitigated by strict URL allowlists and AWS IMDSv2 token enforcement."
+              "Ransomware & Cryptoware: Encrypts volumes & deletes shadow copies; double extortion exfiltrates data before locking.",
+              "Trojans & Remote Access Trojans (RATs): Disguised benign software hiding backdoors giving attackers shell, file, and webcam access.",
+              "Worms vs. Logic Bombs: Worms self-replicate across networks without user clicks; Logic Bombs trigger only when a date or event condition hits (e.g., employee termination).",
+              "Rootkits & Keyloggers: Rootkits hook OS kernel/UEFI to conceal processes and files; Keyloggers capture keystrokes.",
+              "Fileless Malware / Living-off-the-Land (LotL): Uses native admin tools (PowerShell, WMI, certutil) strictly in RAM leaving zero files on disk.",
+              "Spyware & Bloatware (PUP): Covertly collects browsing/telemetry data or consumes resources via unwanted pre-installed apps."
             ]
           },
           {
-            "title": "2. Memory & System Software Exploits",
+            "title": "2. Network, Physical & Credential Attack Indicators",
             "items": [
-              "Buffer Overflow: Writing data past allocated memory boundaries, overwriting adjacent memory and return pointers to hijack instruction execution. Mitigated by ASLR (Address Space Layout Randomization), DEP / NX bit, and stack canaries.",
-              "Race Condition / TOCTOU: Time-of-Check to Time-of-Use flaw where state changes between permission verification and resource access, allowing unauthorized modification.",
-              "Memory Leaks: Failure to release allocated RAM, eventually exhausting system resources and causing denial-of-service crashes."
+              "ARP Poisoning vs. DNS Poisoning: Duplicate MAC-to-gateway IP entries (ARP); legitimate domain resolving to rogue IP (DNS).",
+              "On-Path (MITM) & Downgrade Attacks: Unexpected untrusted cert warnings, HTTPS stripped to HTTP, or forced fallback to weak TLS 1.0.",
+              "DDoS & Amplification: Massive SYN floods, DNS/NTP reflection floods, or HTTP Layer-7 floods exhausting CPU/bandwidth.",
+              "Wireless Attacks: Evil Twin (rogue AP cloning corporate SSID), Bluejacking (unsolicited messages), Bluesnarfing (stealing Bluetooth data).",
+              "Password Spraying vs. Credential Stuffing: Password Spraying tries 1 common password across hundreds of accounts to evade lockouts; Stuffing replays leaked username/password pairs from other breaches.",
+              "Log & Host IoCs: Account lockouts at 3 AM, impossible travel logins, outbound C2 beaconing at fixed intervals, blocked legitimate files, missing audit logs."
             ]
           }
         ],
-        "exam_takeaway": "Exam Watch: The absolute #1 defense against SQL Injection is Parameterized Queries / Prepared Statements. The #1 defense against XSS is Context-Aware Output Encoding. The #1 defense against Buffer Overflows in legacy C applications is ASLR and DEP."
+        "exam_takeaway": "Exam Trap: Know Password Spraying vs Brute Force vs Credential Stuffing! Many failed logins on ONE account = Brute Force. One password tried slowly across 500 accounts = Password Spraying. Leaked passwords from another website replayed = Credential Stuffing."
       },
       {
         "code": "2.5",
-        "title": "Malware Strains, Network Attacks & Indicators of Compromise (IoCs)",
-        "overview": "Recognizing active malicious code types, network-level exploitation tactics, and technical indicators signifying ongoing system compromise.",
+        "title": "Explain the purpose of mitigation techniques used to secure the enterprise",
+        "overview": "Applying preventive network controls, system hardening baselines, endpoint monitoring, and decommissioning safeguards to reduce organizational risk.",
+        "mnemonics": [
+          {
+            "acronym": "S-H-P-A-L",
+            "stands_for": "Segmentation, Hardening, Patching, Allowlisting, Least Privilege",
+            "memory_hook": "Think 'SHarp PAL' — the 5 core enterprise mitigation pillars on every hardening question."
+          }
+        ],
+        "key_acronyms": [
+          "VLAN",
+          "ACL",
+          "DNSSEC",
+          "EDR",
+          "XDR",
+          "HIPS",
+          "PAM"
+        ],
         "subtopics": [
           {
-            "title": "1. Malware Strains & Taxonomy",
+            "title": "1. Network & Protocol Mitigations",
             "items": [
-              "Ransomware: Encrypts victim storage and databases, demanding cryptocurrency payment for decryption keys; modern strains employ double-extortion (exfiltrating data prior to encryption).",
-              "Trojans: Programs masquerading as benign utilities (e.g., game crack, PDF reader) that secretly execute unauthorized payloads.",
-              "Remote Access Trojans (RATs): Specialized trojans providing persistent interactive command-line, GUI, webcam, and microphone control to threat actors.",
-              "Worms: Self-replicating, self-propagating malware that travels across networks autonomously without user interaction by exploiting unpatched services.",
-              "Rootkits: Kernel-level or firmware-level stealth malware that replaces system binaries to hide its own presence, active processes, and open network sockets.",
-              "Living-off-the-Land (LotL) / Fileless Malware: Malicious scripts (PowerShell, WMI, bash) executed entirely in RAM without dropping standalone executable binaries onto disk."
+              "Segmentation & Isolation: Separating Guest Wi-Fi, IoT, DMZ, and PCI cardholder zones using VLANs, ACLs, and air gaps.",
+              "Dynamic ARP Inspection (DAI) & DHCP Snooping: Switch protections blocking forged ARP replies and unauthorized DHCP servers.",
+              "DNSSEC: Adds cryptographic signatures to DNS zones so resolvers verify records weren't tampered with.",
+              "Encrypted Transport & Monitoring: Replacing Telnet/FTP/HTTP with SSH/SFTP/HTTPS/TLS 1.3 and inspecting egress traffic."
             ]
           },
           {
-            "title": "2. Network Layer Attacks & Indicators",
+            "title": "2. Endpoint, Access & Configuration Hardening",
             "items": [
-              "ARP Poisoning: Broadcasting forged ARP replies mapping an attacker MAC to the default gateway IP. Mitigated by Dynamic ARP Inspection (DAI) on switches.",
-              "DNS Poisoning: Injecting fraudulent IP resolutions into recursive resolver caches. Mitigated by DNSSEC cryptographic signing.",
-              "On-Path (MITM) / Replay: Covert interception of network traffic between two parties. Mitigated by Mutual TLS (mTLS) and Perfect Forward Secrecy.",
-              "Beaconing: Regular, heartbeat-like HTTP/HTTPS outbound callbacks from compromised endpoints to Command & Control (C2) servers at fixed or jittered intervals."
+              "Hardening & Least Functionality: Closing unused ports, uninstalling unneeded services, disabling default accounts, and encrypting drives.",
+              "Application Allowlisting vs. Blocklisting: Allowlisting permits ONLY signed, approved binaries to run (defeats zero-days and unknown malware).",
+              "Least Privilege & Time-Based Restrictions: Granting minimum permissions required, Just-In-Time (JIT) elevation, and disabling unused permissions.",
+              "Patch Management & Decommissioning: Rapid risk-prioritized patching; isolating or decommissioning legacy EOL equipment."
             ]
           }
         ],
-        "exam_takeaway": "Exam Watch: If malware hides by injecting code into Windows svchost.exe and executing via PowerShell in memory without files on disk, it is Fileless Malware (Living off the Land). If it modifies the OS kernel to hide running processes, it is a Rootkit."
-      },
-      {
-        "code": "2.6",
-        "title": "Defensive Mitigation Techniques & Enterprise Hardening",
-        "overview": "Tactical technical safeguards deployed across networks, operating systems, and applications to eliminate vulnerabilities and curtail attacker blast radius.",
-        "subtopics": [
-          {
-            "title": "1. Infrastructure & Network Mitigations",
-            "items": [
-              "Network Segmentation: Isolating network zones via VLANs, internal firewalls, and air gaps to restrict lateral movement.",
-              "Dynamic ARP Inspection (DAI) & DHCP Snooping: Switch security features preventing ARP poisoning and rogue DHCP servers by validating packet bindings.",
-              "DNSSEC (DNS Security Extensions): Cryptographically signs DNS records with public key cryptography to guarantee authenticity and prevent cache poisoning."
-            ]
-          },
-          {
-            "title": "2. Host & Endpoint Hardening",
-            "items": [
-              "Patch Management: Systematic scanning, testing, and deployment of security updates (following a defined testing window before production push).",
-              "Endpoint Detection & Response (EDR / XDR): Behavioral analytics agents running on endpoints detecting anomalous process creation, memory injection, and LotL activity.",
-              "Application Allowlisting: Restricting systems to run only pre-approved, digitally signed executable binaries (e.g., AppLocker, Windows Defender Application Control)."
-            ]
-          }
-        ],
-        "exam_takeaway": "Exam Watch: Application Allowlisting (preventing unknown software from executing) is vastly superior to blocklisting (trying to keep up with millions of malware hashes). Allowlisting is the recommended mitigation against zero-day malware execution."
+        "exam_takeaway": "Exam Trap: When a question asks how to stop unauthorized executables or unknown zero-day scripts from running on a locked-down kiosk/server, Application Allowlisting beats traditional signature-based antivirus every time."
       }
     ]
   },
@@ -332,126 +505,217 @@
     "domain": 3,
     "title": "Domain 3.0: Security Architecture",
     "weight": "18%",
-    "summary": "Covers cloud infrastructure models, boundary defense devices, data protection in all states, resilience, high availability, and modern identity/federation architecture.",
+    "summary": "Architecting resilient systems across cloud/hybrid environments, embedded/OT systems, network boundaries, data protection states, RAID storage, backups, and high availability.",
     "objectives": [
       {
         "code": "3.1",
-        "title": "Cloud Computing Models, SASE & Shared Responsibility",
-        "overview": "Understanding how security accountability shifts between customers and cloud service providers across IaaS, PaaS, SaaS, and edge architectures.",
+        "title": "Compare and contrast security implications of different architecture models",
+        "overview": "Evaluating trade-offs across Cloud Responsibility models, SASE, Serverless/Containers, Software-Defined Networking (SDN), and Operational Technology (ICS/SCADA/IoT).",
+        "mnemonics": [
+          {
+            "acronym": "I-P-S",
+            "stands_for": "IaaS (Customer: OS+Apps+Data), PaaS (Customer: Apps+Data), SaaS (Customer: Data+Access)",
+            "memory_hook": "As you go IaaS -> PaaS -> SaaS, the Cloud Provider manages MORE, and YOU manage LESS — but YOU ALWAYS own the Data & Access!"
+          },
+          {
+            "acronym": "SASE = SD-WAN + 4 Edges",
+            "stands_for": "SD-WAN + CASB + FWaaS + SWG + ZTNA",
+            "memory_hook": "SASE merges cloud networking (SD-WAN) with 4 cloud security guards (CASB, FWaaS, SWG, ZTNA) at the edge."
+          }
+        ],
+        "key_acronyms": [
+          "CSP",
+          "CASB",
+          "SASE",
+          "SD-WAN",
+          "SWG",
+          "SDN",
+          "ICS",
+          "SCADA",
+          "RTOS",
+          "API",
+          "VM",
+          "VDI",
+          "VPC"
+        ],
         "subtopics": [
           {
-            "title": "1. Cloud Service Models (The Shared Responsibility Matrix)",
+            "title": "1. Cloud Models, Shared Responsibility & Modern Edge",
             "items": [
-              "Infrastructure as a Service (IaaS): CSP manages physical facilities, servers, and hypervisor. Customer is responsible for Guest OS, security patching, network configuration, applications, and data protection (e.g., AWS EC2, Azure VMs).",
-              "Platform as a Service (PaaS): CSP manages physical infrastructure, hypervisor, OS, and runtime environment. Customer manages application source code and data (e.g., AWS Elastic Beanstalk, Heroku).",
-              "Software as a Service (SaaS): CSP manages the entire technology stack. Customer is responsible solely for data access permissions, user identity, and security configuration settings (e.g., Microsoft 365, Google Workspace, Salesforce)."
+              "IaaS, PaaS, SaaS & Deployment Models: IaaS (VMs), PaaS (App runtimes), SaaS (M365/CRM); deployed as Public, Private, Hybrid, or Community clouds.",
+              "Infrastructure as Code (IaC): Defining servers and networks via Terraform/CloudFormation code — prevents configuration drift and embeds security scans pre-deploy.",
+              "Serverless & Microservices/Containers: Containers share the host OS kernel (require minimal base images & vulnerability scans); Serverless runs stateless functions with minimal OS patching burden.",
+              "SASE & CASB: SASE delivers cloud security at the edge; CASB enforces DLP and visibility across SaaS apps via API mode (out-of-band) or Inline proxy mode (real-time blocking)."
             ]
           },
           {
-            "title": "2. SASE & Cloud Security Solutions",
+            "title": "2. Specialized & Operational Technology (OT) Architectures",
             "items": [
-              "SASE (Secure Access Service Edge): Architectural framework combining software-defined networking (SD-WAN) with cloud-delivered security services at distributed edge points of presence (PoPs).",
-              "CASB (Cloud Access Security Broker): Policy enforcement point between enterprise users and cloud services. Deployed in API Mode (out-of-band audit, configuration compliance) or Inline Proxy Mode (forward/reverse proxy for real-time DLP and threat prevention).",
-              "FWaaS & SWG: Cloud-hosted Next-Gen Firewalls and Secure Web Gateways filtering traffic for remote branch offices without backhauling traffic over MPLS."
+              "ICS / SCADA: Industrial systems controlling power grids, water plants, and factories. Availability & physical safety outweigh immediate rebooting for patches.",
+              "Embedded Systems & RTOS: Purpose-built firmware with deterministic timing (RTOS) and severe CPU/memory/power constraints — often hardened via network isolation.",
+              "IoT Devices: Smart sensors often shipping with weak default credentials and infrequent firmware updates — mitigate with dedicated VLANs and microsegmentation.",
+              "Centralized vs. Decentralized & SDN: Software-Defined Networking separates control plane from data plane for programmatic traffic isolation."
             ]
           }
         ],
-        "exam_takeaway": "Exam Watch: Under the Shared Responsibility Model, DATA is ALWAYS the customer's responsibility across IaaS, PaaS, and SaaS. Physical datacenter security is ALWAYS the cloud provider's responsibility."
+        "exam_takeaway": "Exam Trap: On ICS/SCADA/IoT questions where devices CANNOT run an EDR agent or be rebooted for patches, the correct architectural answer is Network Segmentation / Air-Gapping / Compensating Controls (IPS)."
       },
       {
         "code": "3.2",
-        "title": "Enterprise Network Infrastructure & Boundary Security",
-        "overview": "Designing defense-in-depth perimeter architectures using modern firewalls, intrusion inspection engines, proxies, and segmented zones.",
+        "title": "Given a scenario, apply security principles to secure enterprise infrastructure",
+        "overview": "Selecting and placing enterprise security appliances: Firewalls, IDS/IPS, DMZs, Proxies, Jump Boxes, Port Security, and VPN tunnels.",
+        "mnemonics": [
+          {
+            "acronym": "P-S-N-W",
+            "stands_for": "Packet-Filtering, Stateful, Next-Gen (NGFW), Web App Firewall (WAF)",
+            "memory_hook": "Firewall evolution from Layer 3/4 IP+Port -> Connection State -> Layer 7 App/IPS -> HTTP/SQLi/XSS protection."
+          },
+          {
+            "acronym": "Forward vs Reverse",
+            "stands_for": "Forward Proxy protects Clients (outbound); Reverse Proxy protects Servers (inbound)",
+            "memory_hook": "Forward = shields employees browsing the web; Reverse = sits in front of web servers for TLS offload, WAF & load balancing."
+          }
+        ],
+        "key_acronyms": [
+          "NGFW",
+          "WAF",
+          "UTM",
+          "IDS",
+          "IPS",
+          "NIDS",
+          "NIPS",
+          "VPN",
+          "IKE",
+          "AH",
+          "ESP",
+          "NAC",
+          "NAT",
+          "DNAT",
+          "PAT"
+        ],
         "subtopics": [
           {
-            "title": "1. Firewalls & Traffic Inspection",
+            "title": "1. Firewalls, Intrusion Prevention & Boundary Defense",
             "items": [
-              "Packet-Filtering Firewalls: Layer 3/4 stateless filters evaluating individual packets against IP and port ACL rules independently.",
-              "Stateful Firewalls: Tracks active connection states in a state table, automatically permitting established return traffic without explicit inbound rules.",
-              "Next-Generation Firewalls (NGFW): Layer 7 deep packet inspection (DPI) engines capable of identifying specific applications, decrypting TLS traffic, and enforcing IPS rules regardless of port used.",
-              "Web Application Firewalls (WAF): Layer 7 proxy specifically inspecting HTTP/HTTPS traffic for web exploits (SQLi, XSS, CSRF, directory traversal)."
+              "Stateful vs. NGFW vs. WAF: Stateful tracks active TCP/UDP sessions; NGFW inspects Layer 7 apps, decrypts TLS, and blocks threats; WAF inspects HTTP/HTTPS for SQLi/XSS.",
+              "IDS vs. IPS (Tap vs. Inline): IDS connects passively via a network tap/SPAN port to ALERT only; IPS sits INLINE to actively DROP malicious packets.",
+              "DMZ (Screened Subnet): Isolated perimeter zone hosting public web/mail/DNS servers so compromised public hosts cannot reach the internal LAN directly.",
+              "Jump Server (Bastion Host): Hardened single entry point requiring MFA before admins can SSH/RDP into sensitive backend zones."
             ]
           },
           {
-            "title": "2. Network Zones & Proxies",
+            "title": "2. Proxies, Port Security & Tunneling (VPNs)",
             "items": [
-              "Demilitarized Zone (DMZ): An isolated perimeter network housing public-facing servers (web, mail, reverse proxy) buffered between external internet and internal LAN.",
-              "Forward Proxy vs. Reverse Proxy: Forward Proxy sits in front of internal clients to inspect and filter outbound web traffic; Reverse Proxy sits in front of internal web servers to provide load balancing, SSL termination, and caching.",
-              "Jump Box (Bastion Host): A hardened, isolated server used by administrators to securely manage internal systems inside sensitive network zones via SSH or RDP with mandatory MFA."
+              "Forward Proxy vs. Reverse Proxy: Forward filters outbound employee URL requests; Reverse terminates client TLS and hides backend web servers.",
+              "802.1X & Port Security: Switch ports authenticate devices via Supplicant -> Authenticator (Switch) -> Authentication Server (RADIUS) and bind MAC addresses.",
+              "IPsec VPN (AH vs. ESP & Tunnel vs. Transport): AH gives integrity/auth ONLY (no encryption); ESP provides BOTH Confidentiality (encryption) + Integrity. Tunnel mode encrypts original IP header (site-to-site)."
             ]
           }
         ],
-        "exam_takeaway": "Exam Watch: A standard network firewall cannot inspect encrypted HTTPS traffic or detect SQL injection payloads hidden inside port 443 web requests. A Web Application Firewall (WAF) or NGFW with SSL/TLS decryption is required."
+        "exam_takeaway": "Exam Trap: IPsec AH (Authentication Header) does NOT encrypt traffic! Only ESP (Encapsulating Security Payload) encrypts payloads. Also remember: Split-tunnel VPN sends only corporate traffic through the VPN and internet traffic directly out — fast, but risky (bypasses corporate inspection)."
       },
       {
         "code": "3.3",
-        "title": "Data Protection States, Cryptographic Lifecycle & Resilience",
-        "overview": "Safeguarding corporate data throughout its operational lifecycle and building resilient architectures to ensure high availability and disaster recovery.",
+        "title": "Compare and contrast concepts and strategies to protect data",
+        "overview": "Classifying organizational information, obeying data sovereignty laws, and applying appropriate controls across Data at Rest, Data in Transit, and Data in Use.",
+        "mnemonics": [
+          {
+            "acronym": "R-T-U",
+            "stands_for": "At Rest (AES/FDE/SED), In Transit (TLS/IPsec), In Use (Enclaves/Confidential Compute)",
+            "memory_hook": "Match every Data State to its specific defensive technology!"
+          },
+          {
+            "acronym": "E-T-M-H",
+            "stands_for": "Encryption, Tokenization, Masking, Hashing",
+            "memory_hook": "4 Obfuscation tools: Reversible w/ Key -> Vault Token Swap -> Display Hiding (XXXX-1234) -> One-way Integrity Digest."
+          }
+        ],
+        "key_acronyms": [
+          "DLP",
+          "FDE",
+          "EFS",
+          "SED",
+          "PII",
+          "PHI",
+          "GDPR",
+          "PCI",
+          "TLS",
+          "HTTPS"
+        ],
         "subtopics": [
           {
-            "title": "1. The Three States of Data",
+            "title": "1. Data States & Cryptographic Protections",
             "items": [
-              "Data at Rest: Inactive data stored in databases, hard drives, SANs, or backup tapes. Protected by Full Disk Encryption (FDE / BitLocker), self-encrypting drives (SED), and AES-256 database encryption.",
-              "Data in Transit (Motion): Data traversing internal or external networks. Protected by TLS 1.3, IPsec VPN tunnels, and HTTPS.",
-              "Data in Use: Active data residing in volatile memory (RAM, CPU cache, registers). Protected by confidential computing (hardware enclaves / SGX) and secure memory segmentation."
+              "Data at Rest: Stored on HDD/SSD, SAN, databases, or backups. Secured with Full Disk Encryption (FDE / BitLocker), File-level (EFS), Self-Encrypting Drives (SED), and database encryption.",
+              "Data in Transit (Motion): Moving over LAN/WAN/Internet. Secured with TLS 1.3, HTTPS, SFTP, SSH, and IPsec VPNs.",
+              "Data in Use: Actively processed in RAM or CPU registers. Secured via Hardware Enclaves / Confidential Computing and isolated memory."
             ]
           },
           {
-            "title": "2. Data Loss Prevention (DLP) & Obfuscation",
+            "title": "2. Classifications, Sovereignty & Loss Prevention",
             "items": [
-              "DLP (Data Loss Prevention): Systems scanning email, USB transfers, and cloud uploads for sensitive patterns (SSNs, credit card numbers, confidential tags) to block unauthorized exfiltration.",
-              "Tokenization: Replacing sensitive data (e.g., credit card numbers) with a randomly generated, non-sensitive token value mapped in a secure token vault.",
-              "Data Masking: Obfuscating sensitive fields in non-production environments (e.g., replacing credit card digits with XXXX-XXXX-XXXX-1234)."
-            ]
-          },
-          {
-            "title": "3. Storage Resilience & High Availability",
-            "items": [
-              "RAID 0 (Striping): High performance, 0 fault tolerance. If 1 disk fails, all data is lost.",
-              "RAID 1 (Mirroring): Complete duplicate copy across 2 disks. Survives 1 disk failure (50% usable capacity).",
-              "RAID 5 (Striping + Distributed Parity): Minimum 3 disks. Survives 1 disk failure. Usable capacity is N - 1 disks.",
-              "RAID 6 (Dual Distributed Parity): Minimum 4 disks. Survives up to 2 simultaneous disk failures. Usable capacity is N - 2 disks.",
-              "RAID 10 (1+0 Striped Mirrors): Minimum 4 disks. Combines high performance of striping with fault tolerance of mirroring. Survives 1 disk failure per mirror pair."
+              "Data Classifications & Types: Public, Internal, Confidential, Restricted; PII (names/SSNs), PHI (health records), Intellectual Property (IP), and Financial/Cardholder data.",
+              "Data Sovereignty & Geolocation: Legal requirement that data collected within a country (e.g., EU under GDPR) remain physically stored and processed inside that jurisdiction.",
+              "DLP (Data Loss Prevention): Network/Endpoint/Cloud agents inspecting outbound transfers (email, USB, web uploads) for regex patterns like credit card/SSN digits to alert or block.",
+              "Tokenization vs. Masking vs. Anonymization: Tokenization swaps sensitive values for random vault tokens (used in PCI-DSS); Masking hides characters on screen (XXXX-4321); Anonymization permanently strips identifiers."
             ]
           }
         ],
-        "exam_takeaway": "Exam Watch: Tokenization replaces data with a non-mathematical placeholder and cannot be reversed without the token database. Encryption uses a mathematical algorithm with a cryptographic key and can be reversed by anyone possessing the key."
+        "exam_takeaway": "Exam Trap: Tokenization is NOT encryption — it uses a non-mathematical lookup vault, keeping sensitive PAN out of merchant databases to shrink PCI-DSS audit scope."
       },
       {
         "code": "3.4",
-        "title": "Identity, Access Management & Federation Architecture",
-        "overview": "Architecting secure identification, multifactor authentication, directory federation, and access control models across enterprise ecosystems.",
+        "title": "Explain the importance of resilience and recovery in security architecture",
+        "overview": "Designing systems that survive hardware failure, power outages, cyber disasters, and regional catastrophes through redundancy, RAID, backups, alternate sites, and regular continuity testing.",
+        "mnemonics": [
+          {
+            "acronym": "3-2-1 Backup Rule",
+            "stands_for": "3 Copies, 2 Different Media Types, 1 Offsite / Immutable Copy",
+            "memory_hook": "Guarantees survival against both hardware drive failure AND ransomware deletion."
+          },
+          {
+            "acronym": "RAID 0-1-5-6-10",
+            "stands_for": "0=Speed(0 fail), 1=Mirror(1 fail), 5=Parity(1 fail), 6=Dual Parity(2 fail), 10=Mirrored Stripes",
+            "memory_hook": "Minimum disks: RAID 0(2), RAID 1(2), RAID 5(3), RAID 6(4), RAID 10(4)."
+          },
+          {
+            "acronym": "H-W-C Sites",
+            "stands_for": "Hot Site (Minutes, $$$), Warm Site (Hours, $$), Cold Site (Days/Weeks, $)",
+            "memory_hook": "Hot = live mirror ready immediately; Warm = racks/power/network need backup restore; Cold = empty floor & power."
+          }
+        ],
+        "key_acronyms": [
+          "HA",
+          "RAID",
+          "SAN",
+          "UPS",
+          "BCP",
+          "DRP",
+          "RTO",
+          "RPO",
+          "MTBF",
+          "MTTR"
+        ],
         "subtopics": [
           {
-            "title": "1. Multi-Factor Authentication (MFA) Factors",
+            "title": "1. High Availability, RAID & Power Resiliency",
             "items": [
-              "Something You Know: Passwords, passphrases, PINs (least secure, vulnerable to phishing and brute-force).",
-              "Something You Have: Hardware security tokens (YubiKey), smartphone authenticator apps (TOTP), smart cards.",
-              "Something You Are: Biometric attributes (fingerprint, facial geometry, retina, iris).",
-              "Somewhere You Are: Geolocation, IP address range, GPS coordinates.",
-              "Something You Do: Keystroke dynamics, signature cadence, gait analysis."
+              "Load Balancing & Clustering: Active-Active clusters share workload simultaneously; Active-Passive maintains a standby failover node. NIC teaming prevents single-port failure.",
+              "RAID Tiers: RAID 0 (no redundancy), RAID 1 (50% capacity mirror, 1 drive fault tolerance), RAID 5 (N-1 capacity, 1 drive tolerance), RAID 6 (N-2 capacity, 2 drive tolerance), RAID 10 (highest IOPS + mirror redundancy).",
+              "Power Resiliency: UPS delivers clean surge protection and immediate battery failover during short outages; Diesel/Gas Generators sustain facility uptime across multi-day blackouts."
             ]
           },
           {
-            "title": "2. Federation & Single Sign-On (SSO) Protocols",
+            "title": "2. Backup Types, Sites & Resilience Testing",
             "items": [
-              "SAML 2.0: XML-based framework exchanging authentication and authorization assertions between an Identity Provider (IdP) and Service Provider (SP). Dominant for enterprise SaaS web SSO.",
-              "OAuth 2.0: JSON/REST authorization framework enabling third-party applications to access resources on behalf of a user using scoped Access Tokens and Refresh Tokens (delegation, not authN).",
-              "OpenID Connect (OIDC): Identity authentication layer built on top of OAuth 2.0 issuing signed JSON Web Tokens (JWT ID tokens) to authenticate users.",
-              "SCIM (System for Cross-domain Identity Management): Standardized JSON/REST protocol automating user account provisioning, role updates, and de-provisioning between IdPs and cloud applications."
-            ]
-          },
-          {
-            "title": "3. Access Control Models",
-            "items": [
-              "DAC (Discretionary Access Control): Resource owner determines permissions (e.g., standard NTFS or Linux permissions). Flexible but high administrative overhead.",
-              "MAC (Mandatory Access Control): Access enforced by the OS based on security classification labels (Top Secret, Secret) and user clearances. Non-discretionary (military, SELinux).",
-              "RBAC (Role-Based Access Control): Access assigned based on organizational job roles and functions. Follows Principle of Least Privilege.",
-              "ABAC (Attribute-Based Access Control): Dynamic policies evaluated based on Subject, Resource, Action, and Environmental context (device health, IP risk, time of day). The access foundation of Zero Trust."
+              "Full vs. Incremental vs. Differential Backups: Full copies all data; Incremental copies only changes since LAST backup of any type (fastest backup, slowest restore); Differential copies changes since LAST FULL backup (faster restore, larger size).",
+              "Immutable Backups & Snapshots: WORM (Write-Once-Read-Many) / Object Lock backups stop ransomware from encrypting backups; VM snapshots allow quick pre-patch rollback.",
+              "Geographic Dispersion & Recovery Sites: Distributing across cloud availability zones/regions; Hot vs. Warm vs. Cold sites balancing cost against RTO.",
+              "Testing Exercises: Tabletop (discussion walk-through), Simulation/Parallel Test (test failover without disrupting live ops), Full Interruption (live cutover)."
             ]
           }
         ],
-        "exam_takeaway": "Exam Watch: Two passwords or a password + PIN is NOT MFA; that is Single-Factor Authentication (two of 'Something You Know'). MFA requires at least TWO DIFFERENT CATEGORIES (e.g., password [know] + smartphone push notification [have])."
+        "exam_takeaway": "Exam Trap: Know backup speed vs restore speed! Incremental = Fastest backup, takes ALL incrementals + full to restore (Slowest restore). Differential = Slower backup as week progresses, needs ONLY Full + Latest Differential to restore."
       }
     ]
   },
@@ -459,119 +723,396 @@
     "domain": 4,
     "title": "Domain 4.0: Security Operations",
     "weight": "28%",
-    "summary": "The largest domain on the exam (28%). Covers security baselines, monitoring tools (SIEM/SOAR), vulnerability assessments, pen testing, incident response playbooks, and digital forensics.",
+    "summary": "Largest exam domain (28%). Covers resource hardening, wireless/mobile, asset sanitization, vulnerability management, SIEM/SOAR monitoring, email/NAC security, IAM operations, automation, incident response (PICERL), and digital forensics.",
     "objectives": [
       {
         "code": "4.1",
-        "title": "Security Baselines, Instrumentation & Monitoring Tools",
-        "overview": "Implementing visibility and telemetry across networks, endpoints, and applications to detect anomalies and orchestrate rapid response.",
+        "title": "Given a scenario, apply common security techniques to computing resources",
+        "overview": "Hardening operating systems, locking down wireless infrastructure (WPA3/RADIUS), and managing enterprise mobile devices across BYOD, COPE, and CYOD deployments.",
+        "mnemonics": [
+          {
+            "acronym": "B-C-C-C",
+            "stands_for": "BYOD (Personal), COPE (Corp Owned, Personal Enabled), CYOD (Choose Your Own), COBO (Corp Business Only)",
+            "memory_hook": "Mobile ownership models: Who owns the hardware and who controls work vs personal containers?"
+          },
+          {
+            "acronym": "WPA3 = SAE + GCMP",
+            "stands_for": "Simultaneous Authentication of Equals (Dragonfly) + AES-GCMP",
+            "memory_hook": "WPA3 replaces vulnerable WPA2 PSK/KRACK with SAE, giving Forward Secrecy against offline dictionary cracking."
+          }
+        ],
+        "key_acronyms": [
+          "OS",
+          "WPA",
+          "SAE",
+          "PSK",
+          "RADIUS",
+          "EAP",
+          "PEAP",
+          "BYOD",
+          "COPE",
+          "CYOD",
+          "COBO",
+          "MDM",
+          "UEM",
+          "GPS"
+        ],
         "subtopics": [
           {
-            "title": "1. Centralized Telemetry & Analysis Platforms",
+            "title": "1. Endpoint & Wireless Security Hardening",
             "items": [
-              "SIEM (Security Information & Event Management): Aggregates, normalizes, and correlates log data across thousands of systems to detect anomalous security events in real-time.",
-              "SOAR (Security Orchestration, Automation, and Response): Ingests alerts from SIEMs and automates incident remediation tasks through automated Playbooks and Runbooks (e.g., automatically isolating an infected host or disabling compromised user credentials).",
-              "EDR / XDR: Endpoint Detection and Response tools monitoring endpoint behavioral telemetry; XDR extends detection across network, cloud, email, and identity data streams.",
-              "User and Entity Behavior Analytics (UEBA): Machine learning baselines tracking normal user activity to detect insider anomalies (e.g., downloading gigabytes of data at 3 AM from an unusual IP)."
+              "Secure Baselines & Hardening: Removing bloatware, disabling unused ports/accounts, enforcing host firewalls, full-disk encryption (TPM), and CIS benchmarks.",
+              "Wireless Security Protocols: WPA2 uses AES-CCMP (avoid deprecated WEP/TKIP). WPA3 mandates SAE (Simultaneous Authentication of Equals) defeating offline brute-force.",
+              "Enterprise Wi-Fi (802.1X + RADIUS): Uses EAP-TLS (mutual client+server certificates — strongest) or PEAP (server cert + user credentials); Guest Wi-Fi uses Captive Portals on isolated VLANs."
             ]
           },
           {
-            "title": "2. Network Protocol Analyzers & Scanners",
+            "title": "2. Mobile Device Management & Deployment Models",
             "items": [
-              "Packet Analyzers (Wireshark, tcpdump): Captures and inspects raw packet payloads at the byte level for diagnostic protocol inspection.",
-              "NetFlow / IPFIX: Collects flow metadata (source/destination IP, ports, protocol, bytes transferred) without storing full packet payloads, enabling scalable bandwidth and anomaly analysis.",
-              "Network Scanners (Nmap): Network discovery tool identifying live hosts, open TCP/UDP ports, operating system fingerprints, and running service versions."
+              "Mobile Ownership Models: BYOD (user-owned), COPE (company-owned, personal allowed), CYOD (user buys from approved catalog), COBO (strictly corporate-only).",
+              "MDM / UEM Capabilities: Enforces PINs, remote wipe (selective container wipe for BYOD vs full wipe for COPE), geofencing, containerization, and MAM (App Management)."
             ]
           }
         ],
-        "exam_takeaway": "Exam Watch: SIEM alerts human analysts to an incident; SOAR executes automated scripts (Playbooks) to remediate the incident automatically without human intervention."
+        "exam_takeaway": "Exam Trap: On BYOD employee devices, use Selective Wipe (erases ONLY the encrypted corporate container) instead of a Full Factory Wipe to preserve personal photos and comply with privacy policies."
       },
       {
         "code": "4.2",
-        "title": "Vulnerability Management, Scanning & Penetration Testing",
-        "overview": "Proactively identifying system flaws, prioritizing remediation through standard vulnerability scoring, and validating defensive depth through simulated attacks.",
+        "title": "Explain the security implications of proper hardware, software, and data asset management",
+        "overview": "Tracking hardware, software, and data assets from procurement through inventory, monitoring, and irreversible NIST SP 800-88 sanitization/disposal.",
+        "mnemonics": [
+          {
+            "acronym": "C-P-D",
+            "stands_for": "Clear (Overwrite), Purge (Degauss / Crypto Erase), Destroy (Shred / Pulverize / Incinerate)",
+            "memory_hook": "NIST SP 800-88 Data Sanitization ladder: Reuse internal (Clear) -> Reuse untrusted/SSD (Purge) -> Physical End of Life (Destroy)."
+          }
+        ],
+        "key_acronyms": [
+          "HDD",
+          "SSD",
+          "SED",
+          "FDE",
+          "TPM",
+          "BIOS"
+        ],
         "subtopics": [
           {
-            "title": "1. Vulnerability Assessment & Scanning",
+            "title": "1. Asset Lifecycle & Inventory Controls",
             "items": [
-              "Credentialed vs. Non-Credentialed Scans: Credentialed scans log into the host with valid credentials to inspect installed software, patch revisions, and configuration files (low false positives); Non-credentialed scans simulate external attackers probing open network ports from outside (higher false positives).",
-              "CVE & CVSS: Common Vulnerabilities and Exposures (CVE) provides standard flaw identifiers; Common Vulnerability Scoring System (CVSS) scores severity from 0.0 to 10.0 based on exploitability, attack vector, and impact.",
-              "False Positives vs. False Negatives: False Positive is a scanner alerting on a vulnerability that does NOT actually exist; False Negative is a scanner failing to detect a critical vulnerability that DOES exist (far more dangerous)."
+              "Acquisition & Assignment: Purchasing approved hardware/software, tagging assets, assigning explicit owners, and tracking in a CMDB inventory.",
+              "Monitoring & End-of-Life: Detecting unauthorized devices, reclaiming hardware during employee offboarding, and enforcing software license compliance."
             ]
           },
           {
-            "title": "2. Penetration Testing Methodologies",
+            "title": "2. Data Sanitization & Secure Disposal",
             "items": [
-              "Penetration Testing Phases: Scoping & Rules of Engagement $\\to$ Passive/Active Reconnaissance $\\to$ Vulnerability Analysis $\\to$ Exploitation $\\to$ Lateral Movement / Privilege Escalation $\\to$ Reporting.",
-              "Target Knowledge Levels: Black Box (zero prior internal knowledge, blind external view), White Box (full architectural diagrams, source code, credentials provided), Gray Box (partial knowledge provided).",
-              "Security Exercises: Red Team (offensive attack simulation), Blue Team (defensive detection and response), Purple Team (collaborative debriefing and joint defensive hardening)."
+              "Degaussing (Magnetic HDDs & Tapes ONLY): Exposing spinning magnetic platters to an intense electromagnetic field destroys both data and servo tracks. DOES NOT work on SSDs!",
+              "Cryptographic Erasure (Crypto-Shredding — Ideal for SSDs & Cloud): Securely deleting the AES encryption key protecting a Self-Encrypting Drive (SED) or cloud volume renders data unreadable instantly.",
+              "Physical Destruction: Shredding, pulverizing, drilling, or incinerating platters/SSD chips, documented with a Certificate of Destruction."
             ]
           }
         ],
-        "exam_takeaway": "Exam Watch: A Vulnerability Scan is passive and automated—it identifies and reports potential flaws without exploiting them. A Penetration Test actively attempts to exploit vulnerabilities to verify real-world compromise."
+        "exam_takeaway": "Exam Trap: NEVER choose Degaussing for Solid-State Drives (SSDs) or Flash memory — SSDs store data in electrical NAND gates, not magnetic media! For SSDs, choose Cryptographic Erasure or Physical Shredding/Pulverizing."
       },
       {
         "code": "4.3",
-        "title": "Identity & Access Management Operations & Account Auditing",
-        "overview": "Managing the full identity lifecycle, enforcing least privilege, conducting access reviews, and configuring robust password and authentication policies.",
+        "title": "Explain various activities associated with vulnerability management",
+        "overview": "Continuous identification, risk-prioritized analysis (CVE/CVSS), remediation, and re-verification of system and software vulnerabilities.",
+        "mnemonics": [
+          {
+            "acronym": "I-A-R-V",
+            "stands_for": "Identify (Scan/Feeds) -> Analyze (CVSS/False Positives) -> Remediate (Patch/Mitigate) -> Validate (Rescan)",
+            "memory_hook": "The 4-stage Vulnerability Management Loop — you're not done after patching until you RESCAN to validate!"
+          }
+        ],
+        "key_acronyms": [
+          "CVE",
+          "CVSS",
+          "OSINT",
+          "SCAP",
+          "OVAL",
+          "AI"
+        ],
         "subtopics": [
           {
-            "title": "1. Identity Lifecycle Management",
+            "title": "1. Identification & Scanning Approaches",
             "items": [
-              "Account Provisioning: Automating user onboarding and privilege assignments according to job department via HR connectors (SCIM).",
-              "Privilege Creep & Access Reviews: Periodic auditing of employee privileges to revoke access rights accumulated as roles change over time.",
-              "Offboarding & Account Deprovisioning: Immediately disabling account credentials, terminating active sessions, and revoking PKI certificates upon employee departure."
+              "Credentialed vs. Non-Credentialed Scans: Credentialed (authenticated) scans log in locally to check exact OS patches, DLLs, and registry keys with high accuracy; Non-credentialed scans probe externally like an attacker.",
+              "Passive vs. Active Scanning: Active probes send packets (can crash fragile OT/SCADA devices); Passive sniffs network traffic silently without impact.",
+              "Threat Feeds, OSINT & Bug Bounties: Consuming STIX/TAXII threat intelligence, vendor advisories, and ethical researcher disclosures."
             ]
           },
           {
-            "title": "2. Administrative Account Protections",
+            "title": "2. Analysis, Scoring & Remediation",
             "items": [
-              "Privileged Access Management (PAM): Vaulting domain administrative credentials with check-in/check-out access, session recording, and automated password rotation.",
-              "Service Accounts & gMSA: Non-human accounts running background daemons; Group Managed Service Accounts (gMSA) automatically manage complex 128-character Kerberos passwords in Active Directory, preventing Kerberoasting."
+              "CVE & CVSS Scoring: CVE assigns standard flaw IDs; CVSS scores severity from 0.0 to 10.0 (Critical = 9.0–10.0) using attack vector, complexity, and impact.",
+              "False Positives vs. False Negatives: False Positive = benign item wrongly flagged; False Negative = dangerous vulnerability MISSED completely (highest risk).",
+              "Remediation vs. Compensating Controls: Patching/upgrading fixes root flaws; when vendor patches don't exist yet, apply compensating controls (IPS/VLAN isolation) or formal Risk Exceptions."
             ]
           }
         ],
-        "exam_takeaway": "Exam Watch: When an employee leaves the company, NEVER delete the account immediately; DISABLE the account first to preserve file ownership and audit logs while immediately blocking authentication."
+        "exam_takeaway": "Exam Trap: Vulnerability Scanners ONLY identify potential weaknesses — they do NOT exploit them. Penetration Tests actively exploit flaws. Always use Passive or Authenticated scanning rather than intrusive active sweeps on fragile ICS/SCADA systems."
       },
       {
         "code": "4.4",
-        "title": "Incident Response Lifecycle (PICERL) & Digital Forensics",
-        "overview": "Executing structured incident triage protocols to contain threats and gathering admissible legal evidence according to established digital forensics standards.",
+        "title": "Explain security alerting and monitoring concepts and tools",
+        "overview": "Deploying telemetry, centralized log aggregation, behavioral analytics, and continuous baseline monitoring across endpoints and networks.",
+        "mnemonics": [
+          {
+            "acronym": "SIEM -> SOAR -> EDR",
+            "stands_for": "SIEM (Collect/Correlate/Alert) -> SOAR (Automate Playbooks) -> EDR (Contain Host)",
+            "memory_hook": "SIEM spots the smoke, SOAR pulls the fire alarm & locks the doors, EDR quarantines the burning machine."
+          }
+        ],
+        "key_acronyms": [
+          "SIEM",
+          "SOAR",
+          "EDR",
+          "XDR",
+          "UBA",
+          "PCAP",
+          "SNMP",
+          "FIM",
+          "SCAP",
+          "SOC"
+        ],
         "subtopics": [
           {
-            "title": "1. NIST / CompTIA Incident Response Lifecycle (PICERL)",
+            "title": "1. Monitoring Platforms & Behavioral Analytics",
             "items": [
-              "1. Preparation: Developing playbooks, assembling IR jump kits, establishing communication channels, and conducting tabletop simulation exercises.",
-              "2. Identification: Detecting security events, triaging alerts, and determining the scope and severity of compromise.",
-              "3. Containment: Isolating compromised hosts (network quarantine) or segmenting subnets to stop adversary spread while preserving volatile memory.",
-              "4. Eradication: Removing malware, terminating illicit user accounts, closing exploited vulnerabilities, and wiping affected systems.",
-              "5. Recovery: Restoring systems from verified clean backups, validating operational stability, and reconnecting systems to production with enhanced monitoring.",
-              "6. Lessons Learned: Conducting post-incident debriefings within two weeks to update policies, improve response times, and prevent recurrence."
+              "SIEM (Security Information & Event Management): Aggregates, normalizes, and correlates logs across firewalls, servers, and IAM using time-synchronized NTP.",
+              "SOAR: Consumes SIEM alerts and executes automated response playbooks (blocking IPs, disabling accounts, opening tickets).",
+              "EDR / XDR: Behavioral endpoint monitoring capturing process trees, memory injection, and PowerShell commands; XDR correlates across cloud, network, and email.",
+              "UEBA (User & Entity Behavior Analytics): Learns baseline user habits to flag anomalies like unusual 2 AM downloads or lateral privilege jumps."
             ]
           },
           {
-            "title": "2. RFC 3227 Order of Volatility (Capture Sequence)",
+            "title": "2. Network Telemetry, SNMP & File Integrity",
             "items": [
-              "1. CPU Registers and CPU Cache (lost in nanoseconds upon power disruption).",
-              "2. Routing Table, ARP Cache, Process Table, Kernel Statistics, RAM (lost in microseconds to minutes).",
-              "3. Temporary File Systems, Swap Space, Paging Files (lost upon reboot).",
-              "4. Disk Storage / Non-Volatile Media (persistent hard drives, SSDs, USB drives).",
-              "5. Remote Logging and SIEM Data (stored on dedicated off-target log servers).",
-              "6. Physical Network Configuration and Cabling Topology.",
-              "7. Archival Media (backup tapes, optical media, cold storage)."
-            ]
-          },
-          {
-            "title": "3. Digital Forensics Integrity Standards",
-            "items": [
-              "Chain of Custody: Meticulous chronological documentation recording who collected, handled, transferred, analyzed, and secured digital evidence to ensure court admissibility.",
-              "Legal Hold: Formal directive ordering suspension of routine data destruction and automated document purging when litigation is anticipated.",
-              "Hardware Write Blockers: Physical bridge devices preventing any write modifications to evidence storage media during bit-stream image acquisition.",
-              "Cryptographic Hash Verification: Calculating SHA-256 hashes immediately before and after imaging; matching hashes prove bit-for-bit evidence integrity."
+              "Packet Capture (PCAP) vs. NetFlow/IPFIX: Wireshark/tcpdump record full packet payloads (heavy storage); NetFlow logs connection metadata (IPs, ports, bytes) at scale.",
+              "SNMPv3 vs. SNMPv1/v2c: Use SNMPv3 for device monitoring because it provides authentication and encryption (v1/v2c send community strings in cleartext).",
+              "File Integrity Monitoring (FIM) & SCAP: FIM hashes critical OS/app binaries to detect unauthorized modification; SCAP automates configuration compliance checks."
             ]
           }
         ],
-        "exam_takeaway": "Exam Watch: If an investigator arrives at an infected, running computer, NEVER power it off or reboot it! Powering off destroys live RAM, active network sockets, decrypted encryption keys, and process tables. Capture RAM FIRST!"
+        "exam_takeaway": "Exam Trap: Log correlation across multiple devices fails if clocks drift — ALWAYS ensure all servers and firewalls synchronize via NTP! And NEVER pick SNMPv1 or SNMPv2c when encryption is required — always choose SNMPv3."
+      },
+      {
+        "code": "4.5",
+        "title": "Given a scenario, modify enterprise capabilities to enhance security",
+        "overview": "Tuning firewalls, IDS/IPS, DNS/Web filtering, Network Access Control (NAC), Sandboxing, and Email Authentication (SPF, DKIM, DMARC) to harden live enterprise environments.",
+        "mnemonics": [
+          {
+            "acronym": "S-D-D (Email Trust)",
+            "stands_for": "SPF (Allowed Sender IPs), DKIM (Cryptographic Signature), DMARC (Policy + Reporting)",
+            "memory_hook": "SPF checks the RETURN ADDRESS IP -> DKIM verifies the SIGNATURE SEAL -> DMARC tells receivers whether to Quarantine or Reject!"
+          }
+        ],
+        "key_acronyms": [
+          "SPF",
+          "DKIM",
+          "DMARC",
+          "DNSSEC",
+          "NAC",
+          "ACL",
+          "DLP",
+          "WAF",
+          "IDS",
+          "IPS"
+        ],
+        "subtopics": [
+          {
+            "title": "1. Email Authentication & Spoofing Defense",
+            "items": [
+              "SPF (Sender Policy Framework): DNS TXT record listing authorized IP addresses allowed to send email on behalf of your domain.",
+              "DKIM (DomainKeys Identified Mail): Adds a cryptographic digital signature (verified via DNS public key) proving email headers/body were not altered in transit.",
+              "DMARC: Combines SPF + DKIM alignment, instructs receiving mail servers on policy action (p=none, p=quarantine, p=reject), and sends forensic reports back to domain owners."
+            ]
+          },
+          {
+            "title": "2. NAC, Filtering & Sandboxing",
+            "items": [
+              "Network Access Control (NAC): Inspects device health posture (OS patches, AV status, domain cert) before moving devices from quarantine VLAN to corporate LAN. Uses Persistent (installed) or Non-Persistent (dissolvable) agents.",
+              "DNS Filtering & Web Content Filtering: Blocks connections to known C2/malicious domains at DNS resolution and restricts risky web categories.",
+              "Sandboxing / Detonation Chambers: Executes suspicious email attachments or unknown binaries inside an isolated virtual sandbox to observe malware behavior safely."
+            ]
+          }
+        ],
+        "exam_takeaway": "Exam Trap: CompTIA tests SPF vs DKIM vs DMARC heavily! IP validation = SPF; Cryptographic email signing = DKIM; Policy enforcement (reject/quarantine) + reporting = DMARC."
+      },
+      {
+        "code": "4.6",
+        "title": "Given a scenario, implement and maintain identity and access management",
+        "overview": "Operating account provisioning/offboarding, MFA factors, Enterprise SSO Federation, RADIUS/TACACS+, Access Control Models, and Privileged Access Management.",
+        "mnemonics": [
+          {
+            "acronym": "S-O-O-S",
+            "stands_for": "SAML 2.0 (XML Web SSO), OAuth 2.0 (API Token Delegation), OIDC (Identity over OAuth), SCIM (Auto-Provisioning)",
+            "memory_hook": "Enterprise Identity Stack: SAML = Legacy/Enterprise XML SSO; OAuth = 'Allow App X to view my Calendar'; OIDC = Modern JWT Login; SCIM = Create/Delete accounts."
+          },
+          {
+            "acronym": "D-M-R-A",
+            "stands_for": "DAC (Owner), MAC (Labels), RBAC (Job Role), ABAC (Dynamic Context)",
+            "memory_hook": "4 Access Control Models from fixed OS permissions to dynamic Zero Trust rules."
+          }
+        ],
+        "key_acronyms": [
+          "IAM",
+          "MFA",
+          "2FA",
+          "SSO",
+          "SAML",
+          "OAUTH",
+          "RADIUS",
+          "TACACS+",
+          "KDC",
+          "TGT",
+          "LDAP",
+          "DAC",
+          "MAC",
+          "RBAC",
+          "PAM",
+          "TOTP",
+          "HOTP"
+        ],
+        "subtopics": [
+          {
+            "title": "1. Authentication Factors, Federation & Protocols",
+            "items": [
+              "MFA Factor Categories: Knowledge (Password/PIN), Possession (YubiKey/Authenticator App/Smart Card), Inherence (Fingerprint/Face/Iris), Location (GPS/IP), Behavior (Keystroke gait).",
+              "Federation (SAML 2.0, OAuth 2.0, OIDC, SCIM): SAML exchanges XML assertions between IdP and SP; OAuth delegates API access via tokens; OIDC adds JWT authentication over OAuth; SCIM automates provisioning/deprovisioning.",
+              "RADIUS vs. TACACS+: RADIUS (UDP 1812/1813) encrypts password ONLY and combines AuthN+AuthZ; TACACS+ (TCP 49) encrypts the ENTIRE packet and separates AAA for router/switch admin control.",
+              "Kerberos (Port 88): Active Directory ticket system (AS -> TGT -> TGS -> Service Ticket). Sensitive to clock skew (5-minute max tolerance)."
+            ]
+          },
+          {
+            "title": "2. Access Control Models & Privileged Hygiene",
+            "items": [
+              "DAC, MAC, RBAC, ABAC: DAC allows resource owners to share permissions (NTFS); MAC enforces clearance labels (SELinux/Military); RBAC maps permissions to job roles; ABAC evaluates Subject + Resource + Action + Environment (Time/Device health).",
+              "Privileged Access Management (PAM) & Just-In-Time (JIT): Vaults admin credentials with check-out timers, session recording, and ephemeral elevation.",
+              "Account Offboarding & Audits: Immediately DISABLE (do not delete immediately) departed employees' accounts to halt login while retaining audit trails and file ownership."
+            ]
+          }
+        ],
+        "exam_takeaway": "Exam Trap: Know RADIUS vs TACACS+ cold! Cisco network equipment CLI administration needing granular command authorization & full-packet encryption = TACACS+ (TCP 49). Wi-Fi / VPN authentication = RADIUS (UDP 1812)."
+      },
+      {
+        "code": "4.7",
+        "title": "Explain the importance of automation and orchestration related to secure operations",
+        "overview": "Leveraging SOAR playbooks, CI/CD security pipelines, automated provisioning, and guardrails while managing automation risks such as single points of failure.",
+        "mnemonics": [
+          {
+            "acronym": "Playbook vs Runbook",
+            "stands_for": "Playbook = High-level IR strategy & workflow; Runbook = Automated step-by-step technical task script",
+            "memory_hook": "Playbooks guide the game plan; Runbooks execute the exact automated commands inside SOAR."
+          }
+        ],
+        "key_acronyms": [
+          "SOAR",
+          "API",
+          "SDLC",
+          "SIEM"
+        ],
+        "subtopics": [
+          {
+            "title": "1. Automation Use Cases in SecOps & DevSecOps",
+            "items": [
+              "User Provisioning & Resource Guardrails: Automatically assigning RBAC permissions on day one (SCIM), revoking at offboarding, and auto-remediating public cloud buckets.",
+              "Continuous Integration & Testing (CI/CD): Integrating SAST (source code analysis), DAST (running app scan), SCA (dependency checks), and container signing automatically before code deploys.",
+              "Ticket Creation & Escalation: Auto-enriching SIEM alerts with Threat Intel (WHOIS, VirusTotal) and opening Jira/ServiceNow tickets automatically."
+            ]
+          },
+          {
+            "title": "2. Benefits vs. Operational Risks of Automation",
+            "items": [
+              "Key Benefits: Time savings, faster mean time to respond (MTTR), standardized repeatable enforcement, and reduced human typo errors.",
+              "Key Risks: Complexity, single point of failure (if orchestrator breaks, all responses stop), runaway loops (bad script blocking legitimate domain controllers), and technical debt."
+            ]
+          }
+        ],
+        "exam_takeaway": "Exam Trap: Automation speeds response and prevents human error, but misconfigured automated playbooks can accidentally block business-critical infrastructure (e.g., auto-blocking an internal DNS server) — always test playbooks in dry-run mode first!"
+      },
+      {
+        "code": "4.8",
+        "title": "Explain appropriate incident response activities",
+        "overview": "Executing the PICERL Incident Response lifecycle, tabletop simulations, and legally admissible digital forensics acquisition following the RFC 3227 Order of Volatility.",
+        "mnemonics": [
+          {
+            "acronym": "PICERL",
+            "stands_for": "Preparation, Identification, Containment, Eradication, Recovery, Lessons Learned",
+            "memory_hook": "The 6 NIST/CompTIA Incident Response phases in exact chronological order."
+          },
+          {
+            "acronym": "R-A-T-D-L-P-A",
+            "stands_for": "Registers/Cache -> ARP/RAM/Processes -> Temp/Swap -> Disk -> Logs -> Physical -> Archival",
+            "memory_hook": "RFC 3227 Order of Volatility ('Rats Always Take Delicious Leftover Pizza Away') — collect MOST volatile FIRST!"
+          }
+        ],
+        "key_acronyms": [
+          "IR",
+          "IRP",
+          "CIRT",
+          "CERT",
+          "SOC",
+          "SHA",
+          "MD5"
+        ],
+        "subtopics": [
+          {
+            "title": "1. The PICERL Incident Response Lifecycle",
+            "items": [
+              "1. Preparation: Policies, IR playbooks, jump kits (write blockers, forensic tools), team training, and tabletop exercises.",
+              "2. Identification (Detection): Triaging SIEM/EDR alerts, confirming an actual incident vs. false positive, and declaring severity.",
+              "3. Containment: Short-term isolation (unplug Ethernet, disable Wi-Fi, quarantine VLAN) while preserving live memory — NEVER power off!",
+              "4. Eradication: Eliminating malware, closing exploited entry points, resetting compromised credentials, and wiping/reimaging infected OSes.",
+              "5. Recovery: Restoring clean backups, validating integrity, re-enabling production access, and watching heightened telemetry.",
+              "6. Lessons Learned: Blameless post-mortem within 1–2 weeks documenting timeline, root cause, and needed control upgrades."
+            ]
+          },
+          {
+            "title": "2. Digital Forensics, Evidence Integrity & E-Discovery",
+            "items": [
+              "Order of Volatility (RFC 3227): Capture CPU cache/registers -> RAM, ARP cache, routing table, open sockets -> Swap/temp files -> Disk drives -> Remote SIEM logs -> Physical cabling -> Tape backups.",
+              "Hardware Write Blockers & Hashing: Physical write blockers prevent OS modifications while creating bit-stream images; SHA-256 hashes before and after prove zero tampering.",
+              "Chain of Custody & Legal Hold: Chain of Custody logs every person touching evidence + timestamps/seals; Legal Hold halts routine auto-deletion when litigation is anticipated."
+            ]
+          }
+        ],
+        "exam_takeaway": "Exam Trap: When discovering an active, powered-on compromised workstation, NEVER pull the power cord or reboot it — you will destroy RAM (encryption keys, open C2 sockets, fileless malware). Isolate network connectivity and dump RAM first!"
+      },
+      {
+        "code": "4.9",
+        "title": "Given a scenario, use data sources to support an investigation",
+        "overview": "Correlating heterogeneous log telemetry, automated dashboards, metadata, and packet captures to reconstruct attacker timelines.",
+        "mnemonics": [
+          {
+            "acronym": "F-A-E-O-I-N",
+            "stands_for": "Firewall, Application, Endpoint, OS, IPS/IDS, Network Logs",
+            "memory_hook": "Every cross-layer investigation stitches logs from Perimeter (Firewall/IPS) -> Network (DNS/DHCP) -> Host (OS/Endpoint) -> App."
+          }
+        ],
+        "key_acronyms": [
+          "SIEM",
+          "PCAP",
+          "IDS",
+          "IPS",
+          "OS",
+          "DNS",
+          "DHCP",
+          "HTTP"
+        ],
+        "subtopics": [
+          {
+            "title": "1. Primary Investigation Data Sources",
+            "items": [
+              "Firewall & IPS/IDS Logs: Identify blocked/allowed external IPs, targeted destination ports, C2 egress attempts, and exploit signatures.",
+              "Application & Web Server Logs: Reveal HTTP status codes (401/403/500), suspicious GET/POST query strings (SQLi `' OR 1=1`, directory traversal `../`), and User-Agents.",
+              "Endpoint & OS Event Logs: Windows Security Event IDs (4624 logon, 4625 failed logon, 4688 process creation, 4720 new user) and Linux `/var/log/auth.log`.",
+              "Metadata, PCAPs & Dashboards: Email headers (`Received:` hops, `Authentication-Results`), packet payloads, and vulnerability scan correlation."
+            ]
+          }
+        ],
+        "exam_takeaway": "Exam Trap: Look closely at HTTP URLs and SQL strings inside Security Log questions on the exam. `%27` or `' OR 1=1` = SQL Injection; `<script>` = XSS; `../..` = Directory/Path Traversal; repeated `4625` logs across many usernames = Password Spraying."
       }
     ]
   },
@@ -579,118 +1120,259 @@
     "domain": 5,
     "title": "Domain 5.0: Security Program Management and Oversight",
     "weight": "20%",
-    "summary": "Covers enterprise risk management, quantitative risk formulas (ALE/SLE), privacy regulations (GDPR/HIPAA), security frameworks (NIST/ISO/SOC 2), and third-party vendor oversight.",
+    "summary": "Strategic governance, risk analysis formulas (ALE/SLE), third-party agreements & supply chain risk, privacy compliance (GDPR/HIPAA/PCI-DSS), audits/penetration testing, and security awareness.",
     "objectives": [
       {
         "code": "5.1",
-        "title": "Governance, Enterprise Risk Management & Quantitative Formulas",
-        "overview": "Quantifying organizational threats, balancing risk tolerance, calculating financial exposure, and executing strategic business continuity planning.",
+        "title": "Summarize elements of effective security governance",
+        "overview": "Establishing organizational direction through hierarchical governance documents (Policies, Standards, Procedures, Guidelines), steering committees, and formal data roles.",
+        "mnemonics": [
+          {
+            "acronym": "P-S-P-G",
+            "stands_for": "Policy (Mandatory High-Level), Standard (Mandatory Tech Metric), Procedure (Step-by-Step), Guideline (Optional Recommendation)",
+            "memory_hook": "Policies say WHAT (mandatory); Standards set HOW STRONG (mandatory, e.g., AES-256); Procedures give STEPS; Guidelines give BEST ADVICE (optional)."
+          },
+          {
+            "acronym": "O-C-P-C",
+            "stands_for": "Data Owner, Data Controller, Data Processor, Data Custodian",
+            "memory_hook": "Owner classifies; Controller decides WHY/HOW (GDPR); Processor handles on behalf of Controller; Custodian runs daily backups/ACLs."
+          }
+        ],
+        "key_acronyms": [
+          "AUP",
+          "BCP",
+          "DRP",
+          "BIA",
+          "GPO",
+          "DPO",
+          "CSO",
+          "PII",
+          "GDPR"
+        ],
         "subtopics": [
           {
-            "title": "1. Quantitative Risk Management Formulas",
+            "title": "1. Security Policies, Standards, Procedures & Guidelines",
             "items": [
-              "SLE (Single Loss Expectancy): Financial loss occurring from a single security incident. Formula: SLE = Asset Value (AV) × Exposure Factor (EF).",
-              "ARO (Annualized Rate of Occurrence): The estimated frequency or number of times an incident is anticipated to occur within a single year.",
-              "ALE (Annualized Loss Expectancy): Expected monetary loss incurred per year. Formula: ALE = SLE × ARO.",
-              "Cost-Benefit Analysis: The annual cost of a security safeguard must NOT exceed the reduction in ALE: Cost of Safeguard < (ALE_before - ALE_after)."
+              "Acceptable Use Policy (AUP): Defines rules for corporate IT, internet, and email usage (acknowledged during onboarding).",
+              "Information Security, Password, Access Control & Change Policies: Mandatory governance documents defining security expectations.",
+              "Clean Desk, BYOD & Data Retention Policies: Enforce physical paper locking, personal device boundaries, and automated purge schedules.",
+              "Standards vs. Procedures vs. Guidelines: Standards specify exact mandatory minimums (e.g., 14-char passwords, AES-256); Procedures give step-by-step instructions; Guidelines are non-mandatory recommendations."
             ]
           },
           {
-            "title": "2. Risk Handling Strategies",
+            "title": "2. Governance Structures & Data Protection Roles",
             "items": [
-              "Risk Mitigation: Implementing security controls to reduce likelihood or impact (e.g., installing a firewall, deploying EDR).",
-              "Risk Transference: Offloading financial impact to a third party (e.g., purchasing cyber insurance, outsourcing datacenter hosting to a cloud provider).",
-              "Risk Acceptance: Acknowledging risk and operating without additional controls because the cost of mitigation exceeds potential loss.",
-              "Risk Avoidance: Completely eliminating the risk by terminating the activity or shutting down the vulnerable system."
-            ]
-          },
-          {
-            "title": "3. Business Impact Analysis (BIA) Metrics",
-            "items": [
-              "RTO (Recovery Time Objective): Maximum acceptable duration a system or service can remain offline before catastrophic business impact occurs.",
-              "RPO (Recovery Point Objective): Maximum acceptable data loss measured in time (e.g., an RPO of 2 hours requires database backups every 2 hours).",
-              "MTBF (Mean Time Between Failures): Expected operational lifespan of a repairable component between failure events.",
-              "MTTR (Mean Time to Repair): Average time required to diagnose, repair, and restore a failed system to full production."
+              "Boards, Committees & CISO: Align cybersecurity risk appetite with business mission and legal obligations.",
+              "Data Owner vs. Data Custodian: Data Owner (executive/VP) classifies sensitivity and approves access; Data Custodian (IT/DBA) implements backups, encryption, and permissions.",
+              "Data Controller vs. Data Processor (GDPR): Controller decides why and how personal data is processed; Processor (e.g., cloud SaaS payroll vendor) processes data strictly under the Controller's instructions."
             ]
           }
         ],
-        "exam_takeaway": "Exam Watch: If Asset Value = $100,000, Exposure Factor = 25%, and incident occurs once every 2 years (ARO = 0.5): SLE = $100,000 × 0.25 = $25,000. ALE = $25,000 × 0.5 = $12,500. A safeguard costing $15,000/year should NOT be purchased!"
+        "exam_takeaway": "Exam Trap: CompTIA loves testing Guidelines vs Standards! If a document uses words like 'should' or 'recommended best practice', it's a Guideline. If it specifies a mandatory specific technology like 'All laptops MUST use AES-256 encryption', it's a Standard."
       },
       {
         "code": "5.2",
-        "title": "Privacy Regulations, Legal Compliance & Data Protection Roles",
-        "overview": "Navigating statutory privacy mandates, breach notification rules, and organizational data handling responsibilities.",
+        "title": "Explain elements of the risk management process",
+        "overview": "Identifying, quantifying, prioritizing, and treating enterprise risks using qualitative/quantitative analysis, ALE/SLE formulas, Risk Registers, and Business Impact Analysis (BIA) metrics.",
+        "mnemonics": [
+          {
+            "acronym": "M-T-A-A",
+            "stands_for": "Mitigate, Transfer, Accept, Avoid",
+            "memory_hook": "4 Risk Responses: Fix it (Mitigate), Insure/Outsource it (Transfer), Live with it (Accept), Stop doing it (Avoid)."
+          },
+          {
+            "acronym": "SLE = AV x EF | ALE = SLE x ARO",
+            "stands_for": "Single Loss Expectancy = Asset Value x Exposure Factor | Annualized Loss Expectancy = SLE x Annual Rate of Occurrence",
+            "memory_hook": "Calculate ONE loss first (SLE), then multiply by how many times per YEAR it happens (ARO) to get yearly loss (ALE)."
+          }
+        ],
+        "key_acronyms": [
+          "SLE",
+          "ARO",
+          "ALE",
+          "AV",
+          "BIA",
+          "RTO",
+          "RPO",
+          "MTBF",
+          "MTTF",
+          "MTTR",
+          "ROI"
+        ],
         "subtopics": [
           {
-            "title": "1. Major Regulatory Mandates",
+            "title": "1. Qualitative vs. Quantitative Risk Analysis & Formulas",
             "items": [
-              "GDPR (General Data Protection Regulation): European Union regulation protecting personal data. Mandates 72-hour breach notification to supervisory authorities, Right to Erasure ('Right to be Forgotten'), Data Protection Officer (DPO) requirement, and fines up to 4% global turnover.",
-              "HIPAA (Health Insurance Portability and Accountability Act): US law protecting Protected Health Information (PHI). Mandates Security Rule (Administrative, Physical, Technical safeguards) and Business Associate Agreements (BAAs).",
-              "PCI-DSS (Payment Card Industry Data Security Standard): Technical standard protecting cardholder data (CHD). Requires PAN encryption, network segmentation, and quarterly scans by Approved Scanning Vendors (ASV).",
-              "SOX (Sarbanes-Oxley Act): US statute protecting investors against corporate accounting fraud by mandating strict internal IT controls over financial data systems."
+              "Qualitative Risk Analysis: Subjective scoring (High/Medium/Low) using threat likelihood/impact matrices and expert judgment — fast when financial values are unclear.",
+              "Quantitative Risk Formulas: SLE = AV × EF (one incident loss). ALE = SLE × ARO (expected yearly loss). Control value check: Safeguard Cost < (ALE_before - ALE_after).",
+              "Risk Register & Risk Appetite/Tolerance: Risk Register tracks every risk, owner, severity, and mitigation plan; Risk Appetite is total risk an org is willing to take for strategic reward."
             ]
           },
           {
-            "title": "2. Data Privacy Roles & Responsibilities",
+            "title": "2. Risk Strategies & Business Impact Analysis (BIA)",
             "items": [
-              "Data Owner: Senior executive accountable for classifying data, defining access rules, and overall compliance.",
-              "Data Controller: Organization determining the purpose and means of processing personal data under GDPR.",
-              "Data Processor: Third-party service processing personal data on behalf of the controller (e.g., cloud payroll provider).",
-              "Data Custodian (Steward): Technical staff implementing backups, encryption, and access controls as directed by the Data Owner."
+              "Mitigation vs. Transference vs. Acceptance vs. Avoidance: Mitigate = add firewalls/MFA; Transfer = cyber insurance/cloud SLA; Accept = document residual risk below threshold; Avoid = shut down risky business line.",
+              "BIA Continuity Metrics: RTO = max tolerable downtime; RPO = max tolerable data loss in time (backup frequency); MTBF = average time between repairable failures; MTTR = average repair duration."
             ]
           }
         ],
-        "exam_takeaway": "Exam Watch: Know the difference between Data Owner (accountable for data classification and policies) vs Data Custodian (responsible for technical implementation, storage, and daily backups)."
+        "exam_takeaway": "Exam Trap: Watch ARO percentages/fractions! If a flood happens once every 4 years, ARO = 0.25 (NOT 4). If a laptop theft happens 5 times a year, ARO = 5. Also: RPO drives HOW OFTEN you back up; RTO drives HOW FAST you restore."
       },
       {
         "code": "5.3",
-        "title": "Security Frameworks, Industry Benchmarks & Operational Policies",
-        "overview": "Adopting recognized defensive frameworks to structure enterprise security programs and establishing enforceable organizational policies.",
+        "title": "Explain the processes associated with third-party risk assessment and management",
+        "overview": "Managing vendor supply chain risks through due diligence, Software Bills of Materials (SBOM), right-to-audit clauses, and binding legal agreements.",
+        "mnemonics": [
+          {
+            "acronym": "S-M-I-B-N",
+            "stands_for": "SLA (Uptime), MOU/MOA (Intent), ISA (Network Interconnect), BAA (HIPAA Health Data), NDA (Secrets)",
+            "memory_hook": "Match the exact 5 Vendor Agreements so you never mix up ISA vs SLA vs BAA!"
+          }
+        ],
+        "key_acronyms": [
+          "SLA",
+          "MOU",
+          "MOA",
+          "NDA",
+          "MSA",
+          "SOW",
+          "BPA",
+          "MSP",
+          "MSSP"
+        ],
         "subtopics": [
           {
-            "title": "1. Cybersecurity Frameworks",
+            "title": "1. Vendor Assessment & Supply Chain Governance",
             "items": [
-              "NIST CSF 2.0 (Cybersecurity Framework): Six foundational functions: Govern (GV), Identify (ID), Protect (PR), Detect (DE), Respond (RS), and Recover (RC).",
-              "ISO/IEC 27001 & 27002: International standard for establishing an Information Security Management System (ISMS); 27002 provides the practical code of practice for controls.",
-              "SOC 2 (Service Organization Control): AICPA audit evaluating 5 Trust Services Criteria (Security, Availability, Integrity, Confidentiality, Privacy). Type I evaluates design at a point in time; Type II evaluates operational effectiveness over 6+ months.",
-              "CIS Critical Security Controls (v8): Prioritized list of 18 prescriptive, technical defensive safeguards focusing on high-impact cyber hygiene."
+              "Due Diligence & Security Questionnaires: Reviewing vendor SOC 2 reports, encryption practices, and breach history before signing.",
+              "Right-to-Audit Clauses: Contractual terms authorizing your security team or third-party auditors to inspect vendor controls.",
+              "Supply Chain & SBOM: Tracking fourth-party sub-processors and requiring a Software Bill of Materials (SBOM) listing all open-source/third-party libraries (e.g., Log4j visibility)."
             ]
           },
           {
-            "title": "2. Essential Organizational Policies",
+            "title": "2. Legal & Operational Agreements",
             "items": [
-              "Acceptable Use Policy (AUP): Defines permitted and prohibited activities when using corporate hardware, networks, and internet access.",
-              "Change Management Policy: Mandatory review, risk analysis, CAB approval, and rollback testing prior to implementing IT system modifications.",
-              "Clean Desk & Clear Screen Policy: Mandates locking screens and storing sensitive documents in locked drawers when unattended to defeat shoulder surfing."
+              "SLA (Service Level Agreement): Enforceable metrics for uptime (99.99%), support response times, and outage penalties.",
+              "ISA (Interconnection Security Agreement): Technical controls, encryption, and allowed ports when linking two organizations' networks.",
+              "BAA (Business Associate Agreement): Legally required HIPAA contract for vendors accessing healthcare PHI.",
+              "MOU / MOA, NDA, MSA, SOW: MOU/MOA state shared intent/goodwill; NDA protects confidential secrets; MSA defines master legal terms; SOW specifies project deliverables."
             ]
           }
         ],
-        "exam_takeaway": "Exam Watch: SOC 2 Type I is a snapshot report verifying that controls are designed properly today. SOC 2 Type II is a rigorous historical audit proving controls operated effectively across at least six months."
+        "exam_takeaway": "Exam Trap: Connecting two partner corporate networks over a dedicated tunnel? Choose ISA. Protecting sensitive prototype designs shown to a contractor? Choose NDA. Guaranteeing 99.9% cloud availability? Choose SLA."
       },
       {
         "code": "5.4",
-        "title": "Third-Party & Supply Chain Risk Management",
-        "overview": "Evaluating external vendors, securing hardware and software supply chains, and establishing enforceable legal service agreements.",
+        "title": "Summarize elements of effective security compliance",
+        "overview": "Understanding statutory regulations, industry mandates, international privacy protections, and legal/financial penalties for non-compliance.",
+        "mnemonics": [
+          {
+            "acronym": "G-H-P-S",
+            "stands_for": "GDPR (EU Privacy/72h), HIPAA (US Health/PHI), PCI-DSS (Credit Cards/12 Reqs), SOX (Financial Accounting)",
+            "memory_hook": "The 4 heavyweight Compliance frameworks tested on SY0-701."
+          }
+        ],
+        "key_acronyms": [
+          "GDPR",
+          "PII",
+          "PHI",
+          "PCI",
+          "DPO"
+        ],
         "subtopics": [
           {
-            "title": "1. Vendor Due Diligence & Assessment",
+            "title": "1. Major Compliance & Privacy Mandates",
             "items": [
-              "Security Questionnaires: Assessing vendor security posture prior to contract signing (evaluating data handling, encryption, and employee vetting).",
-              "Right-to-Audit Clauses: Contractual provisions permitting customer security teams or independent auditors to inspect vendor facilities and systems.",
-              "Software Bill of Materials (SBOM): Comprehensive inventory of open-source and proprietary software components, libraries, and dependencies embedded in an application."
+              "GDPR (EU General Data Protection Regulation): Protects EU residents' personal data; mandates 72-hour breach reporting, Right to Erasure ('Forgotten'), Data Protection Officer (DPO), and fines up to 4% global revenue.",
+              "HIPAA: Protects US Protected Health Information (PHI) via Privacy Rule, Security Rule, Breach Notification, and BAAs.",
+              "PCI-DSS: Protects cardholder data (CHD) across 12 technical/operational rules — requires encryption, segmentation, and quarterly external ASV scans.",
+              "SOX (Sarbanes-Oxley Act): Protects investors via mandatory internal IT/financial data audit trails at US public corporations."
             ]
           },
           {
-            "title": "2. Inter-Organizational Legal Agreements",
+            "title": "2. Consequences of Non-Compliance",
             "items": [
-              "SLA (Service Level Agreement): Contractually binding document defining minimum performance metrics, service uptime guarantees (e.g., 99.99%), and financial penalties for outages.",
-              "MOU / MOA (Memorandum of Understanding / Agreement): Preliminary non-binding document establishing mutual intent and responsibilities between organizations.",
-              "ISA (Interconnection Security Agreement): Technical document detailing technical security requirements when connecting two distinct organizational networks.",
-              "BAA (Business Associate Agreement): Legally required HIPAA contract ensuring third-party vendors safeguard shared healthcare PHI."
+              "Legal & Financial Impact: Heavy regulatory fines, statutory sanctions, class-action lawsuits, and revoked authority to process credit cards (PCI).",
+              "Operational & Reputational Loss: Loss of business licenses, brand erosion, customer churn, and mandatory government oversight."
             ]
           }
         ],
-        "exam_takeaway": "Exam Watch: When two companies connect their internal networks via dedicated VPN or MPLS link, the technical requirements, encryption standards, and port allowances MUST be documented in an ISA (Interconnection Security Agreement)."
+        "exam_takeaway": "Exam Trap: GDPR applies to ANY company worldwide that collects or processes data of EU residents — NOT just companies headquartered in Europe. And remember the exact GDPR breach notification deadline: 72 HOURS!"
+      },
+      {
+        "code": "5.5",
+        "title": "Explain types and purposes of audits, frameworks, and assessments",
+        "overview": "Validating enterprise compliance and security effectiveness through internal/external audits, cybersecurity frameworks (NIST CSF, ISO, SOC 2), and offensive penetration testing.",
+        "mnemonics": [
+          {
+            "acronym": "G-I-P-D-R-R",
+            "stands_for": "Govern, Identify, Protect, Detect, Respond, Recover (NIST CSF 2.0)",
+            "memory_hook": "Think 'Good Information Protects Data, Responds Rapidly' — note Govern was added in NIST CSF 2.0!"
+          },
+          {
+            "acronym": "SOC 2 Type I vs II",
+            "stands_for": "Type I = Design at ONE Point in Time; Type II = Effectiveness over 6-12 MONTHS",
+            "memory_hook": "I = Instant snapshot (1 day); II = Extended period (over time)."
+          }
+        ],
+        "key_acronyms": [
+          "NIST",
+          "ISO",
+          "SOC",
+          "CVE",
+          "CVSS",
+          "TTP",
+          "OSINT"
+        ],
+        "subtopics": [
+          {
+            "title": "1. Audits & Cybersecurity Frameworks",
+            "items": [
+              "Internal vs. External Audits: Internal audits are conducted by in-house compliance teams to self-assess; External/Regulatory audits provide independent third-party attestation.",
+              "NIST CSF 2.0 & SP 800-53: CSF covers Govern, Identify, Protect, Detect, Respond, Recover; SP 800-53 provides granular federal security control catalogs.",
+              "ISO/IEC 27001 & 27002: ISO 27001 certifies an Information Security Management System (ISMS); 27002 provides implementation guidelines.",
+              "SOC 2 Type I vs. Type II: Evaluates Security, Availability, Integrity, Confidentiality, and Privacy. Type II tests continuous operation over 6+ months."
+            ]
+          },
+          {
+            "title": "2. Penetration Testing & Security Teams",
+            "items": [
+              "Black, White & Gray Box Environments: Unknown (Black Box) = zero prior info; Known (White Box) = full source code, diagrams, creds; Partially Known (Gray Box) = limited internal info.",
+              "Pen Test Rules of Engagement (RoE) & Recon: Always sign written permission/RoE first; Passive recon uses OSINT without touching target; Active recon scans ports/services directly.",
+              "Red, Blue & Purple Teams: Red Team = offensive attackers; Blue Team = internal SOC defenders; Purple Team = collaborative knowledge transfer tuning detections."
+            ]
+          }
+        ],
+        "exam_takeaway": "Exam Trap: An enterprise customer evaluating a cloud vendor wants proof that encryption and access reviews actually WORKED all year, not just on audit day -> Always select SOC 2 Type II (NOT Type I)."
+      },
+      {
+        "code": "5.6",
+        "title": "Implement security awareness practices",
+        "overview": "Transforming employees into an active human firewall through phishing simulations, role-based training, anomalous behavior reporting, and measurable awareness metrics.",
+        "mnemonics": [
+          {
+            "acronym": "P-R-I-M",
+            "stands_for": "Phishing Simulations, Role-Based Training, Insider/Anomaly Reporting, Metrics Tracking",
+            "memory_hook": "Effective security culture isn't a once-a-year video — it tests phishing, tailors training by job role, rewards reporting, and tracks click-rate metrics."
+          }
+        ],
+        "key_acronyms": [
+          "AUP",
+          "AI",
+          "OSINT"
+        ],
+        "subtopics": [
+          {
+            "title": "1. Training Programs & Behavioral Metrics",
+            "items": [
+              "Phishing Campaigns & Simulations: Sending safe simulated phishing emails to measure click rates, credential entry rates, and 'Report Phish' button usage.",
+              "Role-Based Training: Customizing curricula for Developers (OWASP/SQLi), Finance (BEC wire fraud), Executives (Whaling), and System Admins (PAM/CLI).",
+              "Anomalous & Insider Threat Recognition: Training employees to recognize unexpected MFA prompts (MFA fatigue), suspicious USBs, tailgating, and clean-desk violations.",
+              "Execution & Effectiveness Monitoring: Onboarding/annual recurring training, gamification, non-punitive reporting incentives, and tracking year-over-year risk reduction metrics."
+            ]
+          }
+        ],
+        "exam_takeaway": "Exam Trap: When click rates drop OR employees immediately hit the 'Report Phish' button during simulated campaigns, it proves positive ROI on security awareness — pair repeat clickers with immediate targeted micro-training, not harsh punishment."
       }
     ]
   }
