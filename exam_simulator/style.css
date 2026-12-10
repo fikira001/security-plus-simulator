@@ -1118,7 +1118,7 @@ body.theme-dark .status-pill.cyan {
 .exam-content-wrapper {
   max-width: 960px;
   margin: 0 auto;
-  padding-bottom: 120px;
+  padding: 8px 0 110px 0;
 }
 
 .question-main-card {
@@ -1427,7 +1427,7 @@ body.theme-dark .status-pill.cyan {
 .exam-nav-footer {
   position: fixed;
   bottom: 0;
-  left: 0;
+  left: 260px;
   right: 0;
   background: var(--bg-secondary);
   border-top: 1px solid var(--border-color);
@@ -1435,7 +1435,7 @@ body.theme-dark .status-pill.cyan {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  z-index: 99;
+  z-index: 85;
 }
 
 .vue-nav-btn {
@@ -1492,16 +1492,20 @@ body.theme-dark .status-pill.cyan {
 
 .progress-bar-bg {
   width: 100%;
-  height: 6px;
-  background: var(--bg-card);
-  border-radius: 3px;
+  height: 7px;
+  background: var(--border-color);
+  border-radius: 999px;
   overflow: hidden;
+}
+
+body.theme-dark .progress-bar-bg {
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .progress-bar-fill {
   height: 100%;
   background: var(--accent-blue);
-  border-radius: 3px;
+  border-radius: 999px;
   transition: width 0.3s;
 }
 
@@ -4147,6 +4151,9 @@ body.theme-dark .cs-indicator-box {
 }
 
 @media (max-width: 900px) {
+  .exam-nav-footer {
+    left: 0;
+  }
   .app-sidebar {
     position: fixed;
     left: 0;

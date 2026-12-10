@@ -239,8 +239,13 @@ class SecPlusSimulator {
           this.prevQuestion();
         } else if (e.key.toLowerCase() === "f") {
           const q = this.questions[this.currentIndex];
-          if (q) this.toggleFlag(!this.flagged.has(q.id));
-        } else if (["1", "2", "3", "4", "5", "6", "7", "a", "b", "c", "d", "e", "f", "g"].includes(e.key.toLowerCase())) {
+          const hasOptionF = q && !q.items && q.options && q.options.some(o => o.letter === "F");
+          if (hasOptionF && !e.shiftKey) {
+            this.handleOptionKey("f");
+          } else if (q) {
+            this.toggleFlag(!this.flagged.has(q.id));
+          }
+        } else if (["1", "2", "3", "4", "5", "6", "7", "a", "b", "c", "d", "e", "g"].includes(e.key.toLowerCase())) {
           this.handleOptionKey(e.key.toLowerCase());
         }
       }
@@ -1117,7 +1122,32 @@ class SecPlusSimulator {
     this.switchTab("exam");
     this.startTimer();
     this.saveActiveExamSession();
-    this.renderCurrentQuestion();
+
+    // Update option selection UI, multi-select counter, and progress bar in-place (no scroll jump!)
+    const currentAnswer = this.userAnswers[q.id] || [];
+    document.querySelectorAll("#exam-options-container .option-item").forEach(itemEl => {
+      const optLetter = itemEl.dataset.letter;
+      const isSel = currentAnswer.includes(optLetter);
+      itemEl.classList.toggle("selected", isSel);
+      const badge = itemEl.querySelector(".option-letter-badge");
+      if (badge) {
+        badge.innerText = isMulti ? (isSel ? "✓" : optLetter) : optLetter;
+      }
+    });
+
+    if (isMulti) {
+      const counter = document.querySelector("#exam-multi-select-hint .multi-select-counter");
+      if (counter) {
+        counter.innerText = `${currentAnswer.length} of ${requiredCount} selected`;
+      }
+    }
+
+    const answeredCount = Object.keys(this.userAnswers).length;
+    const progressPct = Math.round((answeredCount / this.questions.length) * 100);
+    const bar = document.getElementById("exam-live-progress");
+    if (bar) bar.style.width = `${progressPct}%`;
+    const progTxt = document.getElementById("exam-progress-text");
+    if (progTxt) progTxt.innerText = `${answeredCount} / ${this.questions.length} Answered`;
   }
 
   // --- TIMER ---
@@ -1165,19 +1195,25 @@ class SecPlusSimulator {
   }
 
   // --- FORMAT QUESTION STEM WITH TERMINAL LOGS & BULLETS ---
+  escapeHTML(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
   formatStemHTML(stem) {
     if (!stem) return "";
 
-    // Split text into lines
     const lines = stem.split('\n');
     let html = "";
     let inLogBlock = false;
     let logBuffer = [];
-    let inBulletList = false;
     let bulletBuffer = [];
 
     const flushLog = () => {
       if (logBuffer.length > 0) {
+        const safeCode = logBuffer.map(l => this.escapeHTML(l)).join('\n');
         html += `
           <div class="terminal-card">
             <div class="terminal-header">
@@ -1186,10 +1222,10 @@ class SecPlusSimulator {
                 <span class="yellow"></span>
                 <span class="green"></span>
               </div>
-              <span class="terminal-title">SECURITY EVENT LOG / PACKET CAPTURE</span>
+              <span class="terminal-title">SECURITY EVENT LOG / CONFIG EXHIBIT</span>
               <span class="terminal-badge">SYS/NET</span>
             </div>
-            <pre class="terminal-body"><code>${logBuffer.join('\n')}</code></pre>
+            <pre class="terminal-body"><code>${safeCode}</code></pre>
           </div>
         `;
         logBuffer = [];
@@ -1211,33 +1247,48 @@ class SecPlusSimulator {
         `;
         bulletBuffer = [];
       }
-      inBulletList = false;
     };
+
+    const logStartRegex = /^(ALERT\b|UTC\s+\d+|20\d{2}-\d{2}-\d{2}\b|FIM-ALERT\b|IPS-ACTION\b|Filesystem\b|\/dev\/|Frame\s+\d+|Ethernet\s+II\b|Internet\s+Protocol\b|Transmission\s+Control\b|Application\s+Data\b|Rule\s+#|URL\/|User\s+Agent:|Detail:|Gateway\s+Anti-Virus\b|Method\s+(GET|POST|PUT|DELETE)|SELECT\s+\*\s+FROM\b|USER\d+['"]|Wireless\s+Mode:|IP\s+Address|Firmware\s+Version:|Encryption\s+Security:|File:|Hash:|Status\s+Update\b|Pushed\b|NET::|Your\s+connection\s+is\s+not\s+private|https?:\/\/|GET\s+|POST\s+|PUT\s+|DELETE\s+|--\s+--\s+--|Radius\s+Server:|Root\s+CA:|Proto:|Alert:|-+\s*Host\s+IP\b)/i;
+    const proseBoundaryRegex = /^(Which|What|How|Why|Based on|Select|Choose|\(Select|\(Choose|After submitting|Checking the logs|However,|The access point|Your organization|During|If |When )/i;
 
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i].trim();
-      if (!line) continue;
+      if (!line) {
+        flushLog();
+        flushBullets();
+        continue;
+      }
 
-      // Detect log line triggers
-      const isLogLine = /^(ALERT|UTC\s+\d+|Frame\s+\d+|Ethernet\s+II|Internet\s+Protocol|Transmission\s+Control|Application\s+Data|Rule\s+#|\d+\.\d+\.\d+\.\d+|URL\/|User\s+Agent:|Detail:|Gateway\s+Anti-Virus|Method\s+(GET|POST|PUT|DELETE)|SELECT\s+\*\s+FROM|USER\d+['"])/i.test(line) ||
-                        (/\d+\.\d+\.\d+\.\d+.*?(->|:\d+)/.test(line) && !line.includes('?'));
+      const isExplicitLogStart = logStartRegex.test(line) ||
+        (/^\d+\.\d+\.\d+\.\d+\b/.test(line) && !line.endsWith("?")) ||
+        (/\d+\.\d+\.\d+\.\d+.*?(->|:\d+)/.test(line) && !line.includes("?"));
 
-      // Detect bullet line
-      const isBulletLine = /^([•–\-\*]|\d+\.)\s+/.test(line);
+      const isBulletLine = /^([•–\*]|\d+\.)\s+/.test(line) || (/^-\s+/.test(line) && !line.startsWith("- Host IP"));
 
-      if (isLogLine) {
+      if (isExplicitLogStart) {
         flushBullets();
         inLogBlock = true;
         logBuffer.push(line);
+      } else if (inLogBlock) {
+        // Stay inside the log/exhibit block until a prose question/sentence boundary or bullet appears
+        if (proseBoundaryRegex.test(line) || (isBulletLine && bulletBuffer.length > 0)) {
+          flushLog();
+          if (isBulletLine) {
+            bulletBuffer.push(line.replace(/^[•–\-\*]\s+|\d+\.\s+/, ''));
+          } else {
+            html += `<p class="q-stem-paragraph">${this.escapeHTML(line)}</p>`;
+          }
+        } else {
+          logBuffer.push(line);
+        }
       } else if (isBulletLine) {
         flushLog();
-        inBulletList = true;
         bulletBuffer.push(line.replace(/^[•–\-\*]\s+|\d+\.\s+/, ''));
       } else {
-        // Normal paragraph text
         flushLog();
         flushBullets();
-        html += `<p class="q-stem-paragraph">${line}</p>`;
+        html += `<p class="q-stem-paragraph">${this.escapeHTML(line)}</p>`;
       }
     }
 
@@ -1390,7 +1441,32 @@ class SecPlusSimulator {
     }
 
     this.saveActiveExamSession();
-    this.renderCurrentQuestion();
+
+    // Update option selection UI, multi-select counter, and progress bar in-place (no scroll jump!)
+    const currentAnswer = this.userAnswers[q.id] || [];
+    document.querySelectorAll("#exam-options-container .option-item").forEach(itemEl => {
+      const optLetter = itemEl.dataset.letter;
+      const isSel = currentAnswer.includes(optLetter);
+      itemEl.classList.toggle("selected", isSel);
+      const badge = itemEl.querySelector(".option-letter-badge");
+      if (badge) {
+        badge.innerText = isMulti ? (isSel ? "✓" : optLetter) : optLetter;
+      }
+    });
+
+    if (isMulti) {
+      const counter = document.querySelector("#exam-multi-select-hint .multi-select-counter");
+      if (counter) {
+        counter.innerText = `${currentAnswer.length} of ${requiredCount} selected`;
+      }
+    }
+
+    const answeredCount = Object.keys(this.userAnswers).length;
+    const progressPct = Math.round((answeredCount / this.questions.length) * 100);
+    const bar = document.getElementById("exam-live-progress");
+    if (bar) bar.style.width = `${progressPct}%`;
+    const progTxt = document.getElementById("exam-progress-text");
+    if (progTxt) progTxt.innerText = `${answeredCount} / ${this.questions.length} Answered`;
   }
 
   renderPBQQuestion(q) {
