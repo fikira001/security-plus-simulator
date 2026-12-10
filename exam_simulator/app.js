@@ -822,7 +822,11 @@ class SecPlusSimulator {
       questionIds: this.questions.map(q => q.id),
       savedAt: new Date().toISOString()
     };
-    localStorage.setItem("secplus_active_session", JSON.stringify(payload));
+    try {
+      localStorage.setItem("secplus_active_session", JSON.stringify(payload));
+    } catch (err) {
+      console.warn("Could not persist active session:", err);
+    }
   }
 
   resumeSavedExamSession() {
@@ -1122,32 +1126,7 @@ class SecPlusSimulator {
     this.switchTab("exam");
     this.startTimer();
     this.saveActiveExamSession();
-
-    // Update option selection UI, multi-select counter, and progress bar in-place (no scroll jump!)
-    const currentAnswer = this.userAnswers[q.id] || [];
-    document.querySelectorAll("#exam-options-container .option-item").forEach(itemEl => {
-      const optLetter = itemEl.dataset.letter;
-      const isSel = currentAnswer.includes(optLetter);
-      itemEl.classList.toggle("selected", isSel);
-      const badge = itemEl.querySelector(".option-letter-badge");
-      if (badge) {
-        badge.innerText = isMulti ? (isSel ? "✓" : optLetter) : optLetter;
-      }
-    });
-
-    if (isMulti) {
-      const counter = document.querySelector("#exam-multi-select-hint .multi-select-counter");
-      if (counter) {
-        counter.innerText = `${currentAnswer.length} of ${requiredCount} selected`;
-      }
-    }
-
-    const answeredCount = Object.keys(this.userAnswers).length;
-    const progressPct = Math.round((answeredCount / this.questions.length) * 100);
-    const bar = document.getElementById("exam-live-progress");
-    if (bar) bar.style.width = `${progressPct}%`;
-    const progTxt = document.getElementById("exam-progress-text");
-    if (progTxt) progTxt.innerText = `${answeredCount} / ${this.questions.length} Answered`;
+    this.renderCurrentQuestion();
   }
 
   // --- TIMER ---

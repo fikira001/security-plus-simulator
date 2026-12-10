@@ -2263,8 +2263,8 @@
             "B"
           ],
           "explanation": "B. Mitigate\nMitigation is a strategy that decreases the threat level. This is commonly\ndone through the use of additional security systems and monitoring, such\nas an NGFW (Next-Generation Firewall).\nThe incorrect answers:\nA. Transfer\nTransferring risk would move the risk from one entity to another. Adding\nan NGFW would not transfer any risk to another party.\nC. Accept\nThe acceptance of risk is a position where the owner understands the risk\nand has decided to accept the potential results.\nD. Avoidance\nWith risk avoidance, the owner of the risk decides to stop participating in\na high-risk activity. This effectively avoids the risky activity and prevents\nany future issues.",
-          "objective": "Objective 3.2: Firewall Types",
-          "domain": 3
+          "objective": "Objective 5.2: Risk Management Strategies",
+          "domain": 5
         },
         {
           "id": "A64",
@@ -13178,37 +13178,29 @@
           "isMulti": false,
           "requiredCount": 1,
           "hasLog": false,
-          "stem": "You’re asked to verify the rules are configured correctly. Which rule, if any, should be changed in Firewall 3?",
+          "stem": "A security administrator wants to implement a physical deterrent control to discourage unauthorized personnel from entering a restricted server room. Which of the following controls BEST meets this requirement?",
           "options": [
             {
               "letter": "A",
-              "text": "HTTPS Outbound"
+              "text": "Posting warning signs on the server room entrance"
             },
             {
               "letter": "B",
-              "text": "HTTP Outbound"
+              "text": "Enabling full-disk data encryption on the servers"
             },
             {
               "letter": "C",
-              "text": "DNS"
+              "text": "Conducting a quarterly vulnerability assessment"
             },
             {
               "letter": "D",
-              "text": "Telnet"
-            },
-            {
-              "letter": "E",
-              "text": "SSH"
-            },
-            {
-              "letter": "F",
-              "text": "None. All rules are correct."
+              "text": "Scheduling automated off-site server backups"
             }
           ],
           "correct": [
             "A"
           ],
-          "explanation": "A is correct. Signs are deterrent controls because they would deter someone from entering or accessing the servers. They do not actually prevent anyone from doing anything. They are also examples of physical controls. None of the other answers increase the security of the server room. Data encryption is a technical control designed to protect data on the servers. A vulnerability assessment is a managerial control designed to discover vulnerabilities. Backups are corrective controls designed to reverse the impact of data loss or corruption.",
+          "explanation": "A is correct. Warning signs are physical deterrent controls designed to discourage unauthorized individuals from entering a restricted area, even though they do not physically block access. Full-disk data encryption is a technical preventive control for stored data. A vulnerability assessment is a managerial/detective control used to uncover weaknesses. Automated off-site backups are corrective controls used to recover from data loss or corruption.",
           "objective": "Objective 1.1",
           "domain": 1
         },
@@ -14898,37 +14890,29 @@
           "isMulti": false,
           "requiredCount": 1,
           "hasLog": false,
-          "stem": "Which rule, if any, should be changed in Firewall 2?",
+          "stem": "An organization requires employees to authenticate to workstations using smart cards and PINs for two-factor authentication. Due to a hardware supply shortage, new hires cannot receive smart cards for several weeks. Which of the following is the BEST compensating control to maintain equivalent two-factor authentication?",
           "options": [
             {
               "letter": "A",
-              "text": "HTTPS Outbound"
+              "text": "Enforcing a strict account lockout policy after failed logins"
             },
             {
               "letter": "B",
-              "text": "HTTP Outbound"
+              "text": "Increasing minimum password length and complexity rules"
             },
             {
               "letter": "C",
-              "text": "DNS"
+              "text": "Deploying a Time-based One-Time Password (TOTP) authenticator"
             },
             {
               "letter": "D",
-              "text": "Telnet"
-            },
-            {
-              "letter": "E",
-              "text": "SSH"
-            },
-            {
-              "letter": "F",
-              "text": "None. All rules are correct."
+              "text": "Shortening the password expiration interval to 30 days"
             }
           ],
           "correct": [
             "C"
           ],
-          "explanation": "C is correct. A Time-based One-Time Password (TOTP) solution can be implemented as a compensating control. It can be implemented with hardware tokens or with an app on a smartphone. The smart cards provide two-factor authentication, so the compensating control should provide two-factor control, and TOTP fills that need. None of the other answer choices provide an additional factor of authentication. An account lockout policy locks out users after entering an incorrect password too many times. The password policy can be used to increase password security. Requiring users to change their password more often is in the password policy as password expiration.",
+          "explanation": "C is correct. A Time-based One-Time Password (TOTP) solution delivered via a smartphone app or hardware token provides a 'something you have' factor alongside a password, making it an effective compensating control for unavailable smart cards. Account lockout policies, stronger password complexity rules, and shorter password expiration intervals only harden single-factor password authentication and do not provide a second authentication factor.",
           "objective": "Objective 4.6",
           "domain": 4
         },
@@ -20667,8 +20651,8 @@
         "B"
       ],
       "explanation": "B. Mitigate\nMitigation is a strategy that decreases the threat level. This is commonly\ndone through the use of additional security systems and monitoring, such\nas an NGFW (Next-Generation Firewall).\nThe incorrect answers:\nA. Transfer\nTransferring risk would move the risk from one entity to another. Adding\nan NGFW would not transfer any risk to another party.\nC. Accept\nThe acceptance of risk is a position where the owner understands the risk\nand has decided to accept the potential results.\nD. Avoidance\nWith risk avoidance, the owner of the risk decides to stop participating in\na high-risk activity. This effectively avoids the risky activity and prevents\nany future issues.",
-      "objective": "Objective 3.2: Firewall Types",
-      "domain": 3
+      "objective": "Objective 5.2: Risk Management Strategies",
+      "domain": 5
     },
     {
       "id": "A64",
@@ -31210,37 +31194,29 @@
       "isMulti": false,
       "requiredCount": 1,
       "hasLog": false,
-      "stem": "You’re asked to verify the rules are configured correctly. Which rule, if any, should be changed in Firewall 3?",
+      "stem": "A security administrator wants to implement a physical deterrent control to discourage unauthorized personnel from entering a restricted server room. Which of the following controls BEST meets this requirement?",
       "options": [
         {
           "letter": "A",
-          "text": "HTTPS Outbound"
+          "text": "Posting warning signs on the server room entrance"
         },
         {
           "letter": "B",
-          "text": "HTTP Outbound"
+          "text": "Enabling full-disk data encryption on the servers"
         },
         {
           "letter": "C",
-          "text": "DNS"
+          "text": "Conducting a quarterly vulnerability assessment"
         },
         {
           "letter": "D",
-          "text": "Telnet"
-        },
-        {
-          "letter": "E",
-          "text": "SSH"
-        },
-        {
-          "letter": "F",
-          "text": "None. All rules are correct."
+          "text": "Scheduling automated off-site server backups"
         }
       ],
       "correct": [
         "A"
       ],
-      "explanation": "A is correct. Signs are deterrent controls because they would deter someone from entering or accessing the servers. They do not actually prevent anyone from doing anything. They are also examples of physical controls. None of the other answers increase the security of the server room. Data encryption is a technical control designed to protect data on the servers. A vulnerability assessment is a managerial control designed to discover vulnerabilities. Backups are corrective controls designed to reverse the impact of data loss or corruption.",
+      "explanation": "A is correct. Warning signs are physical deterrent controls designed to discourage unauthorized individuals from entering a restricted area, even though they do not physically block access. Full-disk data encryption is a technical preventive control for stored data. A vulnerability assessment is a managerial/detective control used to uncover weaknesses. Automated off-site backups are corrective controls used to recover from data loss or corruption.",
       "objective": "Objective 1.1",
       "domain": 1
     },
@@ -32920,37 +32896,29 @@
       "isMulti": false,
       "requiredCount": 1,
       "hasLog": false,
-      "stem": "Which rule, if any, should be changed in Firewall 2?",
+      "stem": "An organization requires employees to authenticate to workstations using smart cards and PINs for two-factor authentication. Due to a hardware supply shortage, new hires cannot receive smart cards for several weeks. Which of the following is the BEST compensating control to maintain equivalent two-factor authentication?",
       "options": [
         {
           "letter": "A",
-          "text": "HTTPS Outbound"
+          "text": "Enforcing a strict account lockout policy after failed logins"
         },
         {
           "letter": "B",
-          "text": "HTTP Outbound"
+          "text": "Increasing minimum password length and complexity rules"
         },
         {
           "letter": "C",
-          "text": "DNS"
+          "text": "Deploying a Time-based One-Time Password (TOTP) authenticator"
         },
         {
           "letter": "D",
-          "text": "Telnet"
-        },
-        {
-          "letter": "E",
-          "text": "SSH"
-        },
-        {
-          "letter": "F",
-          "text": "None. All rules are correct."
+          "text": "Shortening the password expiration interval to 30 days"
         }
       ],
       "correct": [
         "C"
       ],
-      "explanation": "C is correct. A Time-based One-Time Password (TOTP) solution can be implemented as a compensating control. It can be implemented with hardware tokens or with an app on a smartphone. The smart cards provide two-factor authentication, so the compensating control should provide two-factor control, and TOTP fills that need. None of the other answer choices provide an additional factor of authentication. An account lockout policy locks out users after entering an incorrect password too many times. The password policy can be used to increase password security. Requiring users to change their password more often is in the password policy as password expiration.",
+      "explanation": "C is correct. A Time-based One-Time Password (TOTP) solution delivered via a smartphone app or hardware token provides a 'something you have' factor alongside a password, making it an effective compensating control for unavailable smart cards. Account lockout policies, stronger password complexity rules, and shorter password expiration intervals only harden single-factor password authentication and do not provide a second authentication factor.",
       "objective": "Objective 4.6",
       "domain": 4
     },
