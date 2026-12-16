@@ -113,9 +113,24 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
           </button>
           <div class="topbar-search-box">
-            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/></svg>
-            <input type="text" id="global-search-input" placeholder="Search objectives, ciphers, acronyms, or ports..." oninput="app.handleGlobalSearch(this.value)" autocomplete="off">
-            <div id="global-search-results" class="global-search-dropdown hidden"></div>
+            <label for="global-search-input" class="visually-hidden">Search objectives, ciphers, acronyms, ports, and practice questions</label>
+            <svg class="search-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/></svg>
+            <input
+              type="search"
+              id="global-search-input"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded="false"
+              aria-controls="global-search-results"
+              aria-haspopup="listbox"
+              placeholder="Search objectives, ports, ciphers, acronyms, or questions..."
+              autocomplete="off"
+              spellcheck="false"
+            >
+            <kbd class="search-kbd-hint" id="global-search-kbd" aria-hidden="true">Ctrl K</kbd>
+            <button type="button" id="global-search-clear" class="search-clear-btn hidden" aria-label="Clear global search">&times;</button>
+            <div id="global-search-results" class="global-search-dropdown hidden" role="listbox" aria-label="Search results"></div>
+            <div id="search-live-status" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
           </div>
         </div>
         
@@ -176,7 +191,7 @@
               <span class="hero-tag">Official SY0-701 Standard</span>
               <h1 class="hero-heading">Security+ Exam Simulation Suite</h1>
               <p class="hero-desc">
-                An open-source, Pearson VUE-styled examination platform featuring <strong id="hero-total-questions">547 questions</strong>, 
+                An open-source, Pearson VUE-styled examination platform featuring <strong id="hero-total-questions">553 questions</strong>, 
                 <strong id="hero-total-pbqs">18 interactive PBQs</strong>, <strong id="hero-total-acronyms">314 official acronyms</strong>, and complete domain revision guides.
               </p>
               <div class="hero-actions">
@@ -216,7 +231,7 @@
                 </div>
                 <div class="stat-item">
                   <span class="stat-label">Unique Qs Seen:</span>
-                  <span class="stat-val" id="total-seen-stat">0 / 529 Qs</span>
+                  <span class="stat-val" id="total-seen-stat">0 / 535 Qs</span>
                 </div>
                 <div class="stat-item">
                   <span class="stat-label">Missed Bank:</span>
@@ -228,6 +243,9 @@
 
           <!-- Resume & Continue Studying Strip -->
           <div id="dashboard-resume-strip" class="dashboard-resume-strip"></div>
+
+          <!-- Evidence-Based Learning Science Panel (SRS Queue + Smart Interleaving) -->
+          <div id="learning-science-panel" class="learning-science-panel"></div>
 
           <!-- Honest 5-Point Exam-Ready Gate -->
           <div id="exam-ready-gate-card" class="exam-ready-gate-card"></div>
@@ -634,7 +652,10 @@
                 <span class="section-sub">Structured revision notes covering 100% of the CompTIA SY0-701 exam blueprint</span>
               </div>
               <div class="notes-search-wrap">
-                <input type="text" id="notes-search-input" class="notes-search-input" placeholder="Search topics (e.g. Zero Trust, OAuth, SQLi)..." oninput="app.searchNotes(this.value)">
+                <label for="notes-search-input" class="visually-hidden">Search all 5 domains and 28 objectives</label>
+                <svg class="inline-search-icon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/></svg>
+                <input type="search" id="notes-search-input" class="notes-search-input" placeholder="Search all 28 objectives (e.g. Zero Trust, OAuth, SQLi)..." oninput="app.searchNotes(this.value)" autocomplete="off">
+                <button type="button" id="notes-search-clear" class="search-clear-btn hidden" aria-label="Clear study guide search" onclick="app.clearNotesSearch()">&times;</button>
               </div>
             </div>
 
@@ -678,6 +699,17 @@
                 <h2 class="section-title">Targeted Domain Mastery Drills</h2>
                 <span class="section-sub">Zero in on your weak spots with customized drill sessions and instant feedback</span>
               </div>
+            </div>
+
+            <div class="interleaved-drill-banner">
+              <div class="idb-info">
+                <div class="idb-badge">Evidence-Based Retrieval + Interleaving</div>
+                <h3 class="idb-title">Smart Interleaved Session (15 Questions)</h3>
+                <p class="idb-desc">Mixes <strong>40% Due / Missed</strong> questions + <strong>40% Weakest Domain</strong> + <strong>20% Cross-Domain Retention</strong> so your brain learns to diagnose questions without chapter hints.</p>
+              </div>
+              <button type="button" class="btn-primary-action" onclick="app.startInterleavedSession(15)">
+                🧠 Launch Smart Interleaved (15 Qs) →
+              </button>
             </div>
 
             <div class="drills-setup-card">
@@ -770,10 +802,13 @@
               </div>
 
               <div class="acro-search-box">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/></svg>
-                <input type="text" id="acronym-search-input" placeholder="Search term, cipher, or concept..." oninput="app.searchAcronyms(this.value)">
+                <label for="acronym-search-input" class="visually-hidden">Search acronyms, expansions, or exam cues</label>
+                <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/></svg>
+                <input type="search" id="acronym-search-input" placeholder="Search acronym, term, or concept..." oninput="app.searchAcronyms(this.value)" autocomplete="off">
+                <button type="button" id="acronym-search-clear" class="search-clear-btn hidden" aria-label="Clear acronym search" onclick="app.clearAcronymSearch()">&times;</button>
               </div>
             </div>
+            <div id="acro-search-feedback" class="acro-search-feedback hidden" aria-live="polite"></div>
 
             <!-- Separated Decks: Learning (Unmastered) vs Mastered (Review Later) vs All Acronyms -->
             <div class="acro-deck-selector-strip">
@@ -970,6 +1005,12 @@
               <div>
                 <h2 class="section-title">CompTIA Security+ Reference & Quick Revision Sheets</h2>
                 <span class="section-sub">High-yield summaries of ports, cryptography, forensics volatility, network attacks, IAM federation, cloud SASE, regulations & risk formulas</span>
+              </div>
+              <div class="cheat-search-wrap">
+                <label for="cheat-search-input" class="visually-hidden">Filter current reference sheet</label>
+                <svg class="inline-search-icon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/></svg>
+                <input type="search" id="cheat-search-input" class="cheat-search-input" placeholder="Filter current sheet (e.g. 443, AES, GDPR)..." oninput="app.filterCheatSheet(this.value)" autocomplete="off">
+                <button type="button" id="cheat-search-clear" class="search-clear-btn hidden" aria-label="Clear reference sheet filter" onclick="app.clearCheatSearch()">&times;</button>
               </div>
             </div>
 

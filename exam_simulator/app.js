@@ -41,6 +41,18 @@ class SecPlusSimulator {
     this.seenMcqs = new Set(JSON.parse(localStorage.getItem("secplus_seen_mcqs") || "[]"));
     this.currentObjectiveQuizCode = null;
     this.cachedGradedResults = null;
+    this.srsSchedule = this.loadSRSSchedule();
+    this.recallMaskEnabled = false;
+
+    // Global Search state
+    this.searchIndex = [];
+    this.searchCategoryFilter = "all";
+    this.searchRenderedItems = [];
+    this.activeSearchIndex = -1;
+    this.searchDebounceTimer = null;
+    this.searchAnnounceTimer = null;
+    this.searchCurrentMatchedMcqIds = [];
+    this.recentSearches = JSON.parse(localStorage.getItem("secplus_recent_searches") || "[]");
 
     this.init();
   }
@@ -51,6 +63,7 @@ class SecPlusSimulator {
     this.setupKeyboardShortcuts();
     await this.loadDatabase();
     await this.loadStudyGuides();
+    this.buildSearchIndex();
     if (this.studyBookmark && this.studyBookmark.domain) {
       this.currentDomainNote = this.studyBookmark.domain;
     }
@@ -215,20 +228,45 @@ class SecPlusSimulator {
     const quickMockBtn = document.getElementById("quick-random-exam-btn");
     if (quickMockBtn) quickMockBtn.addEventListener("click", () => this.startRandomExam(90));
 
-    // Close search dropdown on click outside
-    document.addEventListener("click", (e) => {
-      const searchBox = document.querySelector(".topbar-search-box");
-      const resultsContainer = document.getElementById("global-search-results");
-      if (searchBox && !searchBox.contains(e.target) && resultsContainer) {
-        resultsContainer.classList.add("hidden");
-      }
-    });
+    // Accessible Global Search (combobox, debounced input, keyboard nav, delegated clicks)
+    this.setupGlobalSearch();
   }
 
   setupKeyboardShortcuts() {
     window.addEventListener("keydown", (e) => {
+      // Ctrl+K / Cmd+K focuses global search from anywhere
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        const searchInp = document.getElementById("global-search-input");
+        if (searchInp) {
+          searchInp.focus();
+          searchInp.select();
+          if ((searchInp.value || "").trim().length >= 2) {
+            this.handleGlobalSearch(searchInp.value);
+          } else {
+            this.renderSearchQuickAccess();
+          }
+        }
+        return;
+      }
+
       if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.tagName === "TEXTAREA") {
         return;
+      }
+
+      // Forward slash "/" focuses global search when outside inputs
+      if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const searchInp = document.getElementById("global-search-input");
+        if (searchInp) {
+          e.preventDefault();
+          searchInp.focus();
+          if ((searchInp.value || "").trim().length >= 2) {
+            this.handleGlobalSearch(searchInp.value);
+          } else {
+            this.renderSearchQuickAccess();
+          }
+          return;
+        }
       }
 
       // In active exam view
@@ -313,196 +351,934 @@ class SecPlusSimulator {
   }
 
   // --- GLOBAL SEARCH SYSTEM ---
-  handleGlobalSearch(query) {
+  normalizeSearchText(str) {
+    return String(str || "")
+      .toLowerCase()
+      .replace(/[\u2010-\u2015\ufffe]/g, "-")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  tokenizeSearchQuery(str) {
+    const norm = this.normalizeSearchText(str);
+    if (!norm) return [];
+    const tokens = norm.split(/[\s,;()]+/).filter(Boolean);
+    return [...new Set(tokens)];
+  }
+
+  escapeRegExp(str) {
+    return String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  highlightSearchHTML(text, tokens = []) {
+    const safe = this.escapeHTML(text || "");
+    const cleanTokens = (tokens || [])
+      .map(t => this.escapeHTML(t))
+      .filter(t => t.length >= 2)
+      .sort((a, b) => b.length - a.length);
+    if (cleanTokens.length === 0) return safe;
+    const re = new RegExp(`(${cleanTokens.map(t => this.escapeRegExp(t)).join("|")})`, "gi");
+    return safe.replace(re, '<mark class="search-hl">$1</mark>');
+  }
+
+  extractContextSnippet(text, tokens = [], maxLen = 115) {
+    const clean = String(text || "").replace(/\s+/g, " ").trim();
+    if (!clean) return "";
+    if (clean.length <= maxLen) return clean;
+    const lower = clean.toLowerCase();
+    let bestIdx = -1;
+    for (const tok of tokens) {
+      const idx = lower.indexOf(tok.toLowerCase());
+      if (idx !== -1 && (bestIdx === -1 || idx < bestIdx)) bestIdx = idx;
+    }
+    if (bestIdx === -1) return clean.slice(0, maxLen).trim() + "…";
+    const start = Math.max(0, bestIdx - Math.floor(maxLen * 0.35));
+    const end = Math.min(clean.length, start + maxLen);
+    return (start > 0 ? "…" : "") + clean.slice(start, end).trim() + (end < clean.length ? "…" : "");
+  }
+
+  levenshteinDistance(a, b) {
+    const m = a.length, n = b.length;
+    if (Math.abs(m - n) > 2) return 3;
+    const prev = Array.from({ length: n + 1 }, (_, j) => j);
+    for (let i = 1; i <= m; i++) {
+      let cur = [i];
+      for (let j = 1; j <= n; j++) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        cur[j] = Math.min(cur[j - 1] + 1, prev[j] + 1, prev[j - 1] + cost);
+      }
+      for (let j = 0; j <= n; j++) prev[j] = cur[j];
+    }
+    return prev[n];
+  }
+
+  buildSearchIndex() {
+    const records = [];
+    const norm = (s) => this.normalizeSearchText(s);
+
+    // 1. Acronyms (314)
+    (this.acronyms || []).forEach((a, idx) => {
+      const term = a.acronym || "";
+      const exp = a.expansion || a.definition || "";
+      const body = [a.explanation, a.exam_tip, a.category, a.domain ? `domain ${a.domain}` : ""].filter(Boolean).join(" ");
+      records.push({
+        uid: `acro_${idx}`,
+        category: "acronyms",
+        title: term,
+        subtitle: exp,
+        bodyRaw: a.explanation || a.exam_tip || "",
+        badge: `D${a.domain || "All"} • Acronym`,
+        domain: a.domain || 1,
+        exactKeys: [norm(term), norm(exp)].filter(Boolean),
+        primaryLower: norm(`${term} ${exp}`),
+        secondaryLower: norm(`${a.category || ""} ${a.exam_tip || ""}`),
+        bodyLower: norm(body),
+        payload: { term }
+      });
+    });
+
+    // 2. Cheat Sheets (all 11 reference tabs)
+    const cs = (this.db && this.db.cheatsheet) || {};
+    const addCheatRec = ({ tabKey, tabLabel, keyId, title, subtitle, bodyRaw, extraKeys = [] }) => {
+      records.push({
+        uid: `cs_${tabKey}_${keyId}`,
+        category: "cheatsheets",
+        title,
+        subtitle,
+        bodyRaw,
+        badge: `${tabLabel} • Sheet`,
+        domain: 0,
+        exactKeys: [norm(title), ...extraKeys.map(norm)].filter(Boolean),
+        primaryLower: norm(`${title} ${subtitle}`),
+        secondaryLower: norm(tabLabel),
+        bodyLower: norm(`${title} ${subtitle} ${bodyRaw} ${extraKeys.join(" ")}`),
+        payload: { tabKey, matchKey: keyId }
+      });
+    };
+
+    (cs.ports || []).forEach((p, idx) => {
+      const portTokens = String(p.port || "").split(/[\/,\-\s]+/).filter(Boolean);
+      const extraKeys = [...portTokens, ...portTokens.map(t => `port ${t}`), p.proto];
+      addCheatRec({
+        tabKey: "ports",
+        tabLabel: "Ports & Protocols",
+        keyId: `ports-${idx}`,
+        title: `Port ${p.port} — ${p.proto}`,
+        subtitle: p.desc,
+        bodyRaw: `TCP UDP Port ${p.port} ${p.proto} ${p.desc}`,
+        extraKeys
+      });
+    });
+
+    (cs.crypto || []).forEach((c, idx) => {
+      addCheatRec({
+        tabKey: "crypto",
+        tabLabel: "Cryptography",
+        keyId: `crypto-${idx}`,
+        title: c.term,
+        subtitle: this.extractContextSnippet(c.details, [], 85),
+        bodyRaw: c.details,
+        extraKeys: [c.term]
+      });
+    });
+
+    (cs.volatility || []).forEach((v, idx) => {
+      addCheatRec({
+        tabKey: "volatility",
+        tabLabel: "Order of Volatility",
+        keyId: `vol-${idx}`,
+        title: `${v.target} (Volatility Rank ${v.rank})`,
+        subtitle: `Lifespan: ${v.lifespan}`,
+        bodyRaw: v.context,
+        extraKeys: [v.target, "rfc 3227", "volatility"]
+      });
+    });
+
+    (cs.forensics_principles || []).forEach((fp, idx) => {
+      addCheatRec({
+        tabKey: "volatility",
+        tabLabel: "Forensics",
+        keyId: `fp-${idx}`,
+        title: fp.concept,
+        subtitle: fp.rule,
+        bodyRaw: fp.details,
+        extraKeys: [fp.concept, fp.rule]
+      });
+    });
+
+    (cs.attacks || []).forEach((att, idx) => {
+      addCheatRec({
+        tabKey: "attacks",
+        tabLabel: "Attacks & Mitigations",
+        keyId: `att-${idx}`,
+        title: att.attack,
+        subtitle: `${att.vector} — ${att.mitigation}`,
+        bodyRaw: `${att.mechanism} Indicators: ${att.indicators} Mitigation: ${att.mitigation}`,
+        extraKeys: [att.attack, att.vector]
+      });
+    });
+
+    (cs.iam || []).forEach((im, idx) => {
+      addCheatRec({
+        tabKey: "iam",
+        tabLabel: "IAM & Federation",
+        keyId: `iam-${idx}`,
+        title: im.protocol,
+        subtitle: im.category,
+        bodyRaw: im.summary,
+        extraKeys: [im.protocol, im.category]
+      });
+    });
+
+    (cs.cloud || []).forEach((cl, idx) => {
+      addCheatRec({
+        tabKey: "cloud",
+        tabLabel: "Cloud & Zero Trust",
+        keyId: `cloud-${idx}`,
+        title: cl.pillar,
+        subtitle: this.extractContextSnippet(cl.details, [], 85),
+        bodyRaw: cl.details,
+        extraKeys: [cl.pillar]
+      });
+    });
+
+    (cs.compliance || []).forEach((cmp, idx) => {
+      addCheatRec({
+        tabKey: "compliance",
+        tabLabel: "Compliance",
+        keyId: `cmp-${idx}`,
+        title: cmp.standard,
+        subtitle: cmp.scope,
+        bodyRaw: cmp.mandates,
+        extraKeys: [cmp.standard.split("(")[0].trim(), cmp.scope]
+      });
+    });
+
+    (cs.resilience || []).forEach((r, idx) => {
+      addCheatRec({
+        tabKey: "resilience",
+        tabLabel: "RAID & Resilience",
+        keyId: `raid-${idx}`,
+        title: r.level,
+        subtitle: `${r.min_disks} • ${r.fault_tolerance}`,
+        bodyRaw: `Usable capacity: ${r.usable_capacity}. ${r.best_use}`,
+        extraKeys: [r.level.split("(")[0].trim()]
+      });
+    });
+
+    (cs.dr_metrics || []).forEach((d, idx) => {
+      addCheatRec({
+        tabKey: "resilience",
+        tabLabel: "DR Metrics",
+        keyId: `dr-${idx}`,
+        title: d.metric,
+        subtitle: this.extractContextSnippet(d.definition, [], 85),
+        bodyRaw: d.definition,
+        extraKeys: [d.metric.split("(")[0].trim()]
+      });
+    });
+
+    (cs.incident_response || []).forEach((step, idx) => {
+      addCheatRec({
+        tabKey: "ir",
+        tabLabel: "Incident Response (PICERL)",
+        keyId: `ir-${idx}`,
+        title: step.phase,
+        subtitle: "PICERL Lifecycle Phase",
+        bodyRaw: step.focus,
+        extraKeys: [step.phase, "picerl"]
+      });
+    });
+
+    (cs.risk_formulas || []).forEach((rf, idx) => {
+      addCheatRec({
+        tabKey: "risk",
+        tabLabel: "Risk Formulas",
+        keyId: `risk-${idx}`,
+        title: `${rf.formula} (${rf.name})`,
+        subtitle: rf.name,
+        bodyRaw: rf.desc,
+        extraKeys: [rf.name, rf.formula.split("=")[0].trim()]
+      });
+    });
+
+    (cs.security_controls || []).forEach((sc, idx) => {
+      addCheatRec({
+        tabKey: "controls",
+        tabLabel: "Security Controls",
+        keyId: `ctrl-${idx}`,
+        title: `${sc.category} Controls`,
+        subtitle: "SY0-701 Control Category",
+        bodyRaw: sc.desc,
+        extraKeys: [sc.category, `${sc.category} controls`]
+      });
+    });
+
+    // 3. Domain Study Guides (28 SY0-701 objectives)
+    if (this.studyGuides) {
+      for (const domKey in this.studyGuides) {
+        const dom = this.studyGuides[domKey];
+        (dom.objectives || []).forEach(obj => {
+          const subText = (obj.subtopics || [])
+            .map(s => `${s.title} ${(s.items || []).join(" ")}`)
+            .join(" ");
+          const mnemText = (obj.mnemonics || [])
+            .map(m => `${m.acronym} ${m.stands_for} ${m.memory_hook}`)
+            .join(" ");
+          const tableText = obj.compare_table
+            ? `${obj.compare_table.caption || ""} ${(obj.compare_table.rows || []).map(r => r.join(" ")).join(" ")}`
+            : "";
+          const scenText = (obj.exam_scenarios || [])
+            .map(s => `${s.clue} ${s.answer} ${s.why}`)
+            .join(" ");
+          const recallText = (obj.quick_recall || [])
+            .map(qr => `${qr.q} ${qr.a}`)
+            .join(" ");
+          const expText = (obj.concept_explainers || [])
+            .map(ce => `${ce.topic} ${ce.plain_english} ${(ce.steps || []).join(" ")} ${ce.exam_rule}`)
+            .join(" ");
+          const bodyRaw = [obj.overview, obj.mental_model, expText, subText, mnemText, tableText, scenText, recallText, obj.exam_takeaway, (obj.key_acronyms || []).join(" ")]
+            .filter(Boolean)
+            .join(" ");
+          records.push({
+            uid: `note_${obj.code}`,
+            category: "notes",
+            title: `${obj.code} ${obj.title}`,
+            subtitle: dom.title || `Domain ${dom.domain}.0`,
+            bodyRaw,
+            badge: `Domain ${dom.domain}.0 • Guide`,
+            domain: dom.domain,
+            exactKeys: [norm(obj.code), norm(`objective ${obj.code}`), ...(obj.key_acronyms || []).map(norm)],
+            primaryLower: norm(`${obj.code} ${obj.title}`),
+            secondaryLower: norm(`${obj.overview || ""} ${(obj.key_acronyms || []).join(" ")}`),
+            bodyLower: norm(bodyRaw),
+            payload: { domain: dom.domain, code: obj.code }
+          });
+        });
+      }
+    }
+
+    // 4. PBQs (18)
+    (this.db && this.db.pbqs || []).forEach(pbq => {
+      const itemsText = (pbq.items || [])
+        .map(it => `${it.prompt || it.item || ""} ${(it.options || []).join(" ")}`)
+        .join(" ");
+      const bodyRaw = [pbq.scenario, itemsText, pbq.explanation].filter(Boolean).join(" ");
+      records.push({
+        uid: `pbq_${pbq.id}`,
+        category: "pbqs",
+        title: pbq.title,
+        subtitle: this.extractContextSnippet(pbq.scenario, [], 85),
+        bodyRaw,
+        badge: `D${pbq.domain || 1}.0 • PBQ`,
+        domain: pbq.domain || 1,
+        exactKeys: [norm(pbq.id), norm(pbq.title)],
+        primaryLower: norm(pbq.title),
+        secondaryLower: norm(pbq.scenario || ""),
+        bodyLower: norm(bodyRaw),
+        payload: { pbqId: pbq.id }
+      });
+    });
+
+    // 5. Practice MCQs (529)
+    (this.db && this.db.all_mcqs || []).forEach(q => {
+      const firstLine = (q.stem || "").split("\n")[0];
+      const optText = (q.options || []).map(o => o.text).join(" ");
+      const bodyRaw = `${q.stem || ""} ${optText} ${q.explanation || ""}`;
+      records.push({
+        uid: `mcq_${q.id}`,
+        category: "mcqs",
+        title: firstLine.length > 90 ? firstLine.slice(0, 90) + "…" : firstLine,
+        subtitle: q.objective || `Domain ${q.domain || 1}.0 Question`,
+        bodyRaw,
+        badge: `D${q.domain || 1}.0 • ${q.id}`,
+        domain: q.domain || 1,
+        exactKeys: [norm(q.id), norm(q.objective || "")].filter(Boolean),
+        primaryLower: norm(`${q.id} ${firstLine} ${q.objective || ""}`),
+        secondaryLower: norm(optText),
+        bodyLower: norm(bodyRaw),
+        payload: { qId: q.id }
+      });
+    });
+
+    this.searchIndex = records;
+  }
+
+  scoreSearchRecord(rec, fullQuery, tokens) {
+    // Every token must match at least one field (AND semantics)
+    for (const tok of tokens) {
+      if (
+        !rec.primaryLower.includes(tok) &&
+        !rec.secondaryLower.includes(tok) &&
+        !rec.bodyLower.includes(tok) &&
+        !rec.exactKeys.some(k => k.includes(tok))
+      ) {
+        return 0;
+      }
+    }
+
+    let score = 0;
+    if (rec.exactKeys.includes(fullQuery)) score += 140;
+    if (rec.exactKeys.some(k => k.startsWith(fullQuery))) score += 90;
+    if (rec.primaryLower.startsWith(fullQuery)) score += 75;
+
+    const boundaryRe = new RegExp(`(^|[^a-z0-9])${this.escapeRegExp(fullQuery)}([^a-z0-9]|$)`);
+    if (boundaryRe.test(rec.primaryLower)) score += 65;
+    else if (rec.primaryLower.includes(fullQuery)) score += 45;
+
+    if (rec.secondaryLower.includes(fullQuery)) score += 28;
+    else if (rec.bodyLower.includes(fullQuery)) score += 16;
+
+    for (const tok of tokens) {
+      if (rec.exactKeys.includes(tok)) score += 40;
+      else if (rec.primaryLower.includes(tok)) score += 20;
+      else if (rec.secondaryLower.includes(tok)) score += 12;
+      else score += 5;
+    }
+
+    const catBoost = { acronyms: 6, cheatsheets: 5, notes: 4, pbqs: 2, mcqs: 0 };
+    return score + (catBoost[rec.category] || 0);
+  }
+
+  fuzzyScoreRecord(rec, token) {
+    if (!token || token.length < 4 || token.length > 24) return 0;
+    const words = new Set([
+      ...rec.exactKeys,
+      ...rec.primaryLower.split(/[^a-z0-9.+/]+/).filter(w => w.length >= 4 && w.length <= 24)
+    ]);
+    for (const w of words) {
+      const d = this.levenshteinDistance(token, w);
+      if (d === 1) return 30;
+    }
+    return 0;
+  }
+
+  setupGlobalSearch() {
+    const input = document.getElementById("global-search-input");
+    const dropdown = document.getElementById("global-search-results");
+    const clearBtn = document.getElementById("global-search-clear");
+    const kbdHint = document.getElementById("global-search-kbd");
+    const box = document.querySelector(".topbar-search-box");
+    if (!input || !dropdown) return;
+
+    const syncButtons = () => {
+      const hasVal = (input.value || "").trim().length > 0;
+      if (clearBtn) clearBtn.classList.toggle("hidden", !hasVal);
+      if (kbdHint) kbdHint.classList.toggle("hidden", hasVal);
+    };
+
+    input.addEventListener("input", () => {
+      syncButtons();
+      clearTimeout(this.searchDebounceTimer);
+      this.searchDebounceTimer = setTimeout(() => {
+        const val = input.value.trim();
+        if (val.length === 0) {
+          this.renderSearchQuickAccess();
+        } else {
+          this.handleGlobalSearch(val);
+        }
+      }, 90);
+    });
+
+    input.addEventListener("focus", () => {
+      syncButtons();
+      if (input.value.trim().length >= 2) {
+        this.handleGlobalSearch(input.value);
+      } else {
+        this.renderSearchQuickAccess();
+      }
+    });
+
+    // IME-safe Enter handling & Arrow navigation per web accessibility guidelines
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") {
+        if (this.searchRenderedItems.length > 0) {
+          e.preventDefault();
+          const nextIdx = (this.activeSearchIndex + 1) % this.searchRenderedItems.length;
+          this.setActiveSearchOption(nextIdx);
+        }
+      } else if (e.key === "ArrowUp") {
+        if (this.searchRenderedItems.length > 0) {
+          e.preventDefault();
+          const prevIdx = this.activeSearchIndex <= 0
+            ? this.searchRenderedItems.length - 1
+            : this.activeSearchIndex - 1;
+          this.setActiveSearchOption(prevIdx);
+        }
+      } else if (e.key === "Enter") {
+        if (e.isComposing || e.keyCode === 229) return;
+        const isOpen = !dropdown.classList.contains("hidden");
+        if (isOpen && this.searchRenderedItems.length > 0) {
+          e.preventDefault();
+          const targetIdx = this.activeSearchIndex >= 0 ? this.activeSearchIndex : 0;
+          const item = this.searchRenderedItems[targetIdx];
+          if (item) this.activateSearchResult(item);
+        }
+      } else if (e.key === "Escape") {
+        if (!dropdown.classList.contains("hidden")) {
+          e.preventDefault();
+          this.closeGlobalSearchDropdown();
+        } else if (input.value) {
+          e.preventDefault();
+          input.value = "";
+          syncButtons();
+          this.closeGlobalSearchDropdown();
+        }
+      }
+    });
+
+    if (clearBtn) {
+      clearBtn.addEventListener("click", () => {
+        input.value = "";
+        syncButtons();
+        input.focus();
+        this.renderSearchQuickAccess();
+      });
+    }
+
+    dropdown.addEventListener("click", (e) => {
+      const chip = e.target.closest("[data-search-cat]");
+      if (chip) {
+        e.stopPropagation();
+        this.setGlobalSearchFilter(chip.dataset.searchCat);
+        return;
+      }
+
+      const quickBtn = e.target.closest("[data-quick-query]");
+      if (quickBtn) {
+        e.stopPropagation();
+        const qText = quickBtn.dataset.quickQuery || "";
+        input.value = qText;
+        syncButtons();
+        this.handleGlobalSearch(qText);
+        input.focus();
+        return;
+      }
+
+      const clearRecentBtn = e.target.closest("#clear-recent-searches-btn");
+      if (clearRecentBtn) {
+        e.stopPropagation();
+        this.clearRecentSearches();
+        return;
+      }
+
+      const drillBtn = e.target.closest("#search-drill-all-mcqs-btn");
+      if (drillBtn) {
+        e.stopPropagation();
+        this.startSearchTopicDrill(input.value.trim(), this.searchCurrentMatchedMcqIds);
+        return;
+      }
+
+      const opt = e.target.closest(".search-result-item[data-search-idx]");
+      if (opt) {
+        const idx = parseInt(opt.dataset.searchIdx, 10);
+        const rec = this.searchRenderedItems[idx];
+        if (rec) this.activateSearchResult(rec);
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      if (box && !box.contains(e.target)) {
+        this.closeGlobalSearchDropdown();
+      }
+    });
+
+    syncButtons();
+  }
+
+  openGlobalSearchDropdown() {
+    const dropdown = document.getElementById("global-search-results");
+    const input = document.getElementById("global-search-input");
+    if (dropdown) dropdown.classList.remove("hidden");
+    if (input) input.setAttribute("aria-expanded", "true");
+  }
+
+  closeGlobalSearchDropdown() {
+    const dropdown = document.getElementById("global-search-results");
+    const input = document.getElementById("global-search-input");
+    if (dropdown) dropdown.classList.add("hidden");
+    if (input) {
+      input.setAttribute("aria-expanded", "false");
+      input.removeAttribute("aria-activedescendant");
+    }
+    this.activeSearchIndex = -1;
+  }
+
+  announceSearchStatus(message) {
+    clearTimeout(this.searchAnnounceTimer);
+    this.searchAnnounceTimer = setTimeout(() => {
+      const live = document.getElementById("search-live-status");
+      if (live) live.textContent = message;
+    }, 250);
+  }
+
+  saveRecentSearch(term) {
+    const clean = String(term || "").trim();
+    if (clean.length < 2) return;
+    this.recentSearches = [clean, ...this.recentSearches.filter(r => r.toLowerCase() !== clean.toLowerCase())].slice(0, 5);
+    try {
+      localStorage.setItem("secplus_recent_searches", JSON.stringify(this.recentSearches));
+    } catch (e) {
+      // ignore storage errors
+    }
+  }
+
+  clearRecentSearches() {
+    this.recentSearches = [];
+    try {
+      localStorage.removeItem("secplus_recent_searches");
+    } catch (e) {
+      // ignore
+    }
+    this.renderSearchQuickAccess();
+  }
+
+  renderSearchQuickAccess() {
+    const dropdown = document.getElementById("global-search-results");
+    if (!dropdown) return;
+    this.searchRenderedItems = [];
+    this.activeSearchIndex = -1;
+
+    const suggested = ["Port 443", "AES", "Zero Trust", "Kerberos", "PICERL", "1.1", "SQLi", "SAML"];
+    const recents = this.recentSearches || [];
+
+    let html = `<div class="search-quick-panel">`;
+    if (recents.length > 0) {
+      html += `
+        <div class="search-quick-section">
+          <div class="search-quick-header">
+            <span>Recent Searches</span>
+            <button type="button" id="clear-recent-searches-btn" class="search-link-btn">Clear</button>
+          </div>
+          <div class="search-quick-chips">
+            ${recents.map(r => `<button type="button" class="search-quick-chip" data-quick-query="${this.escapeHTML(r)}">${this.escapeHTML(r)}</button>`).join("")}
+          </div>
+        </div>
+      `;
+    }
+    html += `
+      <div class="search-quick-section">
+        <div class="search-quick-header"><span>High-Yield Exam Lookups</span></div>
+        <div class="search-quick-chips">
+          ${suggested.map(s => `<button type="button" class="search-quick-chip suggested" data-quick-query="${this.escapeHTML(s)}">${this.escapeHTML(s)}</button>`).join("")}
+        </div>
+      </div>
+      <div class="search-footer-hints" aria-hidden="true">
+        <span><kbd>↑↓</kbd> Navigate</span>
+        <span><kbd>Enter</kbd> Jump to match</span>
+        <span><kbd>Esc</kbd> Close</span>
+        <span><kbd>Ctrl K</kbd> or <kbd>/</kbd> Focus</span>
+      </div>
+    </div>`;
+
+    dropdown.innerHTML = html;
+    this.openGlobalSearchDropdown();
+  }
+
+  setGlobalSearchFilter(cat) {
+    this.searchCategoryFilter = cat || "all";
+    const input = document.getElementById("global-search-input");
+    if (input && input.value.trim().length >= 2) {
+      this.handleGlobalSearch(input.value);
+    }
+  }
+
+  setActiveSearchOption(newIdx) {
+    const dropdown = document.getElementById("global-search-results");
+    const input = document.getElementById("global-search-input");
+    if (!dropdown) return;
+    const opts = dropdown.querySelectorAll(".search-result-item[role='option']");
+    opts.forEach((el, idx) => {
+      const isAct = idx === newIdx;
+      el.classList.toggle("active-option", isAct);
+      el.setAttribute("aria-selected", isAct ? "true" : "false");
+      if (isAct) {
+        if (input) input.setAttribute("aria-activedescendant", el.id);
+        el.scrollIntoView({ block: "nearest" });
+      }
+    });
+    this.activeSearchIndex = newIdx;
+  }
+
+  handleGlobalSearch(rawQuery) {
     const resultsContainer = document.getElementById("global-search-results");
     if (!resultsContainer) return;
-    
-    query = (query || "").toLowerCase().trim();
-    if (query.length < 2) {
-      resultsContainer.classList.add("hidden");
-      resultsContainer.innerHTML = "";
+
+    if (!this.searchIndex || this.searchIndex.length === 0) {
+      this.buildSearchIndex();
+    }
+
+    const fullQuery = this.normalizeSearchText(rawQuery);
+    const tokens = this.tokenizeSearchQuery(rawQuery);
+    if (fullQuery.length < 2 || tokens.length === 0) {
+      this.searchRenderedItems = [];
+      this.activeSearchIndex = -1;
+      this.renderSearchQuickAccess();
       return;
     }
 
-    const matches = {
+    let isFuzzyFallback = false;
+    let scored = [];
+    for (const rec of this.searchIndex) {
+      const s = this.scoreSearchRecord(rec, fullQuery, tokens);
+      if (s > 0) scored.push({ rec, score: s });
+    }
+
+    if (scored.length === 0 && tokens.length === 1) {
+      for (const rec of this.searchIndex) {
+        const fs = this.fuzzyScoreRecord(rec, tokens[0]);
+        if (fs > 0) scored.push({ rec, score: fs });
+      }
+      if (scored.length > 0) isFuzzyFallback = true;
+    }
+
+    scored.sort((a, b) => b.score - a.score);
+
+    const groups = {
       acronyms: [],
+      cheatsheets: [],
       notes: [],
       pbqs: [],
       mcqs: []
     };
+    scored.forEach(item => {
+      if (groups[item.rec.category]) groups[item.rec.category].push(item.rec);
+    });
 
-    // 1. Search Acronyms
-    if (this.acronyms) {
-      for (const a of this.acronyms) {
-        const term = (a.acronym || "").toLowerCase();
-        const exp = (a.expansion || a.definition || "").toLowerCase();
-        const plain = (a.explanation || "").toLowerCase();
-        if (term.includes(query) || exp.includes(query) || plain.includes(query)) {
-          matches.acronyms.push(a);
-          if (matches.acronyms.length >= 4) break;
-        }
-      }
-    }
+    const totalAll = scored.length;
+    this.searchCurrentMatchedMcqIds = groups.mcqs.map(m => m.payload.qId);
 
-    // 2. Search Domain Study Guides
-    if (this.studyGuides) {
-      for (const domKey in this.studyGuides) {
-        const dom = this.studyGuides[domKey];
-        if (dom.objectives) {
-          for (const obj of dom.objectives) {
-            const matchTitle = obj.code.toLowerCase().includes(query) || obj.title.toLowerCase().includes(query);
-            const matchOverview = obj.overview && obj.overview.toLowerCase().includes(query);
-            const matchSub = (obj.subtopics || []).some(s => s.title.toLowerCase().includes(query) || s.items.some(it => it.toLowerCase().includes(query)));
-            const matchMnemonic = (obj.mnemonics || []).some(m => m.acronym.toLowerCase().includes(query) || m.stands_for.toLowerCase().includes(query) || m.memory_hook.toLowerCase().includes(query));
-            const matchAcros = (obj.key_acronyms || []).some(ac => ac.toLowerCase().includes(query));
-            if (matchTitle || matchOverview || matchSub || matchMnemonic || matchAcros) {
-              matches.notes.push({ domain: dom.domain, code: obj.code, title: obj.title });
-              if (matches.notes.length >= 4) break;
-            }
-          }
-        }
-        if (matches.notes.length >= 4) break;
-      }
-    }
-
-    // 3. Search PBQs
-    if (this.db && this.db.pbqs) {
-      for (const pbq of this.db.pbqs) {
-        if (pbq.title.toLowerCase().includes(query) || (pbq.scenario && pbq.scenario.toLowerCase().includes(query))) {
-          matches.pbqs.push(pbq);
-          if (matches.pbqs.length >= 3) break;
-        }
-      }
-    }
-
-    // 4. Search MCQs
-    if (this.db && this.db.all_mcqs) {
-      for (const q of this.db.all_mcqs) {
-        if (q.stem && q.stem.toLowerCase().includes(query)) {
-          matches.mcqs.push(q);
-          if (matches.mcqs.length >= 3) break;
-        }
-      }
-    }
-
-    const totalMatches = matches.acronyms.length + matches.notes.length + matches.pbqs.length + matches.mcqs.length;
-    if (totalMatches === 0) {
-      resultsContainer.innerHTML = `<div style="padding: 12px 16px; font-size: 0.85rem; color: var(--text-muted); text-align: center;">No matches found for "${query}"</div>`;
-      resultsContainer.classList.remove("hidden");
+    if (totalAll === 0) {
+      this.searchRenderedItems = [];
+      this.activeSearchIndex = -1;
+      resultsContainer.innerHTML = `
+        <div class="search-empty-state">
+          <div class="search-empty-title">No matches found for "${this.escapeHTML(rawQuery.trim())}"</div>
+          <div class="search-empty-sub">Try a port number (443), cipher (AES), objective code (1.1), or fewer keywords.</div>
+        </div>
+      `;
+      this.openGlobalSearchDropdown();
+      this.announceSearchStatus(`No matches found for ${rawQuery.trim()}`);
       return;
     }
 
-    let html = "";
+    // Ensure selected filter still exists; fallback to all if 0 in selected bucket
+    if (this.searchCategoryFilter !== "all" && (groups[this.searchCategoryFilter] || []).length === 0) {
+      this.searchCategoryFilter = "all";
+    }
 
-    if (matches.acronyms.length > 0) {
-      html += `<div class="search-result-group"><div class="search-result-group-title">Acronyms</div>`;
-      matches.acronyms.forEach(a => {
-        const safeTerm = (a.acronym || "").replace(/'/g, "\\'");
+    const catMeta = [
+      { key: "all", label: "All", count: totalAll },
+      { key: "acronyms", label: "Acronyms", count: groups.acronyms.length },
+      { key: "cheatsheets", label: "Cheat Sheets", count: groups.cheatsheets.length },
+      { key: "notes", label: "Study Guides", count: groups.notes.length },
+      { key: "pbqs", label: "PBQs", count: groups.pbqs.length },
+      { key: "mcqs", label: "Questions", count: groups.mcqs.length }
+    ].filter(c => c.key === "all" || c.count > 0);
+
+    const limits = this.searchCategoryFilter === "all"
+      ? { acronyms: 4, cheatsheets: 4, notes: 4, pbqs: 3, mcqs: 4 }
+      : { acronyms: 12, cheatsheets: 12, notes: 12, pbqs: 12, mcqs: 12 };
+
+    let html = `
+      <div class="search-filter-bar" role="toolbar" aria-label="Filter results by category">
+        ${catMeta.map(c => `
+          <button type="button" class="search-filter-chip ${this.searchCategoryFilter === c.key ? 'active' : ''}" data-search-cat="${c.key}">
+            ${c.label} <span class="sfc-count">${c.count}</span>
+          </button>
+        `).join("")}
+      </div>
+    `;
+
+    if (isFuzzyFallback) {
+      html += `<div class="search-fuzzy-banner">Showing closest matches for "<strong>${this.escapeHTML(rawQuery.trim())}</strong>"</div>`;
+    }
+
+    this.searchRenderedItems = [];
+    this.activeSearchIndex = -1;
+
+    const sectionOrder = [
+      { key: "acronyms", title: "Acronyms" },
+      { key: "cheatsheets", title: "Reference Cheat Sheets" },
+      { key: "notes", title: "Domain Study Guides" },
+      { key: "pbqs", title: "PBQ Lab" },
+      { key: "mcqs", title: "Practice Questions" }
+    ];
+
+    sectionOrder.forEach(sec => {
+      if (this.searchCategoryFilter !== "all" && this.searchCategoryFilter !== sec.key) return;
+      const bucket = groups[sec.key] || [];
+      if (bucket.length === 0) return;
+      const shown = bucket.slice(0, limits[sec.key]);
+
+      html += `<div class="search-result-group">`;
+      html += `<div class="search-result-group-title">
+        <span>${sec.title} (${bucket.length})</span>
+        ${sec.key === "mcqs" && bucket.length >= 2 ? `<button type="button" id="search-drill-all-mcqs-btn" class="search-group-action-btn">Practice ${Math.min(20, bucket.length)} matching Qs ▶</button>` : ""}
+      </div>`;
+
+      shown.forEach(rec => {
+        const flatIdx = this.searchRenderedItems.length;
+        this.searchRenderedItems.push(rec);
+
+        const titleHtml = this.highlightSearchHTML(rec.title, tokens);
+        const subHtml = rec.subtitle ? this.highlightSearchHTML(rec.subtitle, tokens) : "";
+
+        // Show matched context snippet when body matched rather than title
+        let snippetHtml = "";
+        const titleNorm = this.normalizeSearchText(`${rec.title} ${rec.subtitle}`);
+        const bodyOnlyTokens = tokens.filter(t => !titleNorm.includes(t));
+        if (bodyOnlyTokens.length > 0 && rec.bodyRaw) {
+          const excerpt = this.extractContextSnippet(rec.bodyRaw, bodyOnlyTokens, 105);
+          snippetHtml = `<div class="search-result-snippet">${this.highlightSearchHTML(excerpt, tokens)}</div>`;
+        }
+
         html += `
-          <div class="search-result-item" onclick="app.jumpToAcronym('${safeTerm}')">
-            <span class="search-result-text"><strong>${a.acronym}</strong> — ${a.expansion || a.definition}</span>
-            <span class="search-result-badge">D${a.domain || 'All'}</span>
+          <div
+            class="search-result-item"
+            id="gs-opt-${flatIdx}"
+            role="option"
+            aria-selected="false"
+            data-search-idx="${flatIdx}"
+            tabindex="-1"
+          >
+            <div class="search-result-main">
+              <div class="search-result-text"><strong>${titleHtml}</strong>${subHtml ? ` — <span class="search-result-sub">${subHtml}</span>` : ""}</div>
+              ${snippetHtml}
+            </div>
+            <span class="search-result-badge">${this.escapeHTML(rec.badge)}</span>
           </div>
         `;
       });
-      html += `</div>`;
-    }
 
-    if (matches.notes.length > 0) {
-      html += `<div class="search-result-group"><div class="search-result-group-title">Domain Study Guides</div>`;
-      matches.notes.forEach(n => {
-        html += `
-          <div class="search-result-item" onclick="app.jumpToNote(${n.domain}, '${n.code}')">
-            <span class="search-result-text"><strong>${n.code}</strong> ${n.title}</span>
-            <span class="search-result-badge">Domain ${n.domain}.0</span>
-          </div>
-        `;
-      });
       html += `</div>`;
-    }
+    });
 
-    if (matches.pbqs.length > 0) {
-      html += `<div class="search-result-group"><div class="search-result-group-title">PBQ Lab</div>`;
-      matches.pbqs.forEach(p => {
-        html += `
-          <div class="search-result-item" onclick="app.jumpToPBQ('${p.id}')">
-            <span class="search-result-text"><strong>${p.title}</strong></span>
-            <span class="search-result-badge">Domain ${p.domain}.0 PBQ</span>
-          </div>
-        `;
-      });
-      html += `</div>`;
-    }
-
-    if (matches.mcqs.length > 0) {
-      html += `<div class="search-result-group"><div class="search-result-group-title">Practice Questions</div>`;
-      matches.mcqs.forEach(q => {
-        const shortStem = q.stem.split('\n')[0].substring(0, 75).replace(/"/g, '&quot;');
-        html += `
-          <div class="search-result-item" onclick="app.startTargetedQuestionDrill('${q.id}')">
-            <span class="search-result-text">${shortStem}...</span>
-            <span class="search-result-badge">D${q.domain}.0 MCQ</span>
-          </div>
-        `;
-      });
-      html += `</div>`;
-    }
+    html += `
+      <div class="search-footer-hints" aria-hidden="true">
+        <span><kbd>↑↓</kbd> Move</span>
+        <span><kbd>Enter</kbd> Open</span>
+        <span><kbd>Esc</kbd> Dismiss</span>
+      </div>
+    `;
 
     resultsContainer.innerHTML = html;
-    resultsContainer.classList.remove("hidden");
+    this.openGlobalSearchDropdown();
+    this.announceSearchStatus(`${totalAll} result${totalAll === 1 ? "" : "s"} found for ${rawQuery.trim()}`);
+  }
+
+  activateSearchResult(rec) {
+    const input = document.getElementById("global-search-input");
+    if (input && input.value.trim().length >= 2) {
+      this.saveRecentSearch(input.value.trim());
+    }
+    this.closeGlobalSearchDropdown();
+
+    if (rec.category === "acronyms") {
+      this.jumpToAcronym(rec.payload.term);
+    } else if (rec.category === "cheatsheets") {
+      this.jumpToCheatSheet(rec.payload.tabKey, rec.payload.matchKey);
+    } else if (rec.category === "notes") {
+      this.jumpToNote(rec.payload.domain, rec.payload.code);
+    } else if (rec.category === "pbqs") {
+      this.jumpToPBQ(rec.payload.pbqId);
+    } else if (rec.category === "mcqs") {
+      this.startTargetedQuestionDrill(rec.payload.qId);
+    }
+  }
+
+  applyJumpHighlight(el) {
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    el.classList.remove("search-jump-highlight");
+    void el.offsetWidth;
+    el.classList.add("search-jump-highlight");
+    setTimeout(() => el.classList.remove("search-jump-highlight"), 2200);
+  }
+
+  jumpToCheatSheet(tabKey, matchKey) {
+    this.closeGlobalSearchDropdown();
+    this.switchTab("cheatsheet");
+    this.clearCheatSearch(false);
+    this.showCheatTab(tabKey);
+    requestAnimationFrame(() => {
+      const target = document.querySelector(`#cheat-content-area [data-cs-key="${matchKey}"]`);
+      if (target) this.applyJumpHighlight(target);
+    });
   }
 
   jumpToAcronym(term) {
-    const res = document.getElementById("global-search-results");
-    if (res) res.classList.add("hidden");
+    this.closeGlobalSearchDropdown();
     this.switchTab("acronyms");
+    const searchInp = document.getElementById("acronym-search-input");
+    if (searchInp) searchInp.value = term;
+    const clearBtn = document.getElementById("acronym-search-clear");
+    if (clearBtn) clearBtn.classList.toggle("hidden", !term);
     this.setAcronymDeck("all");
     this.filterAcronymsByDomain("all");
     this.setAcronymMode("table");
-    const searchInp = document.getElementById("acronym-search-input");
-    if (searchInp) {
-      searchInp.value = term;
-      this.searchAcronyms(term);
-    }
   }
 
   jumpToNote(domainNum, objCode) {
-    const res = document.getElementById("global-search-results");
-    if (res) res.classList.add("hidden");
+    this.closeGlobalSearchDropdown();
     this.switchTab("notes");
-    this.selectDomainNotes(domainNum);
-    setTimeout(() => {
-      const card = document.getElementById(`note-card-${objCode.replace('.', '-')}`);
+    const notesInp = document.getElementById("notes-search-input");
+    if (notesInp) notesInp.value = "";
+    const clearBtn = document.getElementById("notes-search-clear");
+    if (clearBtn) clearBtn.classList.add("hidden");
+    this.selectDomainNotes(domainNum, objCode);
+    requestAnimationFrame(() => {
+      const card = document.getElementById(`note-card-${objCode.replace(".", "-")}`);
       if (card) {
         card.classList.add("open");
-        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        this.applyJumpHighlight(card);
       }
-    }, 120);
+    });
   }
 
   jumpToPBQ(pbqId) {
-    const res = document.getElementById("global-search-results");
-    if (res) res.classList.add("hidden");
+    this.closeGlobalSearchDropdown();
     this.switchTab("pbqs");
-    setTimeout(() => {
+    requestAnimationFrame(() => {
       const el = document.getElementById(`pbq-card-${pbqId}`);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }, 120);
+      if (el) this.applyJumpHighlight(el);
+    });
   }
 
   startTargetedQuestionDrill(qId) {
-    const res = document.getElementById("global-search-results");
-    if (res) res.classList.add("hidden");
-    const q = this.db.all_mcqs.find(m => m.id === qId);
+    this.closeGlobalSearchDropdown();
+    const q = (this.db && this.db.all_mcqs || []).find(m => m.id === qId);
     if (!q) return;
 
     this.questions = [q];
     this.currentExamId = `targeted_${qId}`;
+    this.currentObjectiveQuizCode = null;
     this.currentExamTitle = `Targeted Question Review (${q.id})`;
     this.currentIndex = 0;
     this.userAnswers = {};
     this.flagged.clear();
     this.timerSeconds = 120;
+    this.isPaused = false;
+    this.examMode = "study_drill";
+    this.launchExamSession();
+  }
+
+  startSearchTopicDrill(query, mcqIds = []) {
+    this.closeGlobalSearchDropdown();
+    if (!this.db || !this.db.all_mcqs || !mcqIds || mcqIds.length === 0) return;
+    const idSet = new Set(mcqIds);
+    const pool = this.db.all_mcqs.filter(q => idSet.has(q.id));
+    if (pool.length === 0) return;
+
+    const selected = this.prioritizeUnseen(pool, true).slice(0, 20);
+    this.questions = selected;
+    this.currentExamId = "search_topic_drill";
+    this.currentObjectiveQuizCode = null;
+    this.currentExamTitle = `Search Drill: "${query}" (${selected.length} Qs)`;
+    this.currentIndex = 0;
+    this.userAnswers = {};
+    this.flagged.clear();
+    this.timerSeconds = selected.length * 90;
     this.isPaused = false;
     this.examMode = "study_drill";
     this.launchExamSession();
@@ -538,7 +1314,7 @@ class SecPlusSimulator {
     document.getElementById("total-missed-stat").innerText = missedCnt;
     document.getElementById("missed-count-badge").innerText = missedCnt;
 
-    const totalPoolCount = this.db && this.db.all_mcqs ? this.db.all_mcqs.length : 529;
+    const totalPoolCount = this.db && this.db.all_mcqs ? this.db.all_mcqs.length : 535;
     const seenEl = document.getElementById("total-seen-stat");
     if (seenEl) {
       seenEl.innerText = `${this.seenMcqs.size} / ${totalPoolCount} Qs`;
@@ -597,7 +1373,275 @@ class SecPlusSimulator {
     });
 
     this.renderDashboardResumeStrip();
+    this.renderLearningSciencePanel();
     this.renderExamReadyGate();
+  }
+
+  // --- EVIDENCE-BASED LEARNING SCIENCE ENGINE (SRS, INTERLEAVING, RECALL MASK) ---
+  loadSRSSchedule() {
+    try {
+      const raw = localStorage.getItem("secplus_srs_schedule");
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (parsed && typeof parsed === "object") {
+        return {
+          objectives: parsed.objectives || {},
+          mcqs: parsed.mcqs || {}
+        };
+      }
+    } catch (e) { /* ignore malformed SRS */ }
+    return { objectives: {}, mcqs: {} };
+  }
+
+  saveSRSSchedule() {
+    try {
+      localStorage.setItem("secplus_srs_schedule", JSON.stringify(this.srsSchedule));
+    } catch (e) { /* ignore quota errors */ }
+  }
+
+  recordSRSReview(kind, id, quality = "good") {
+    if (!this.srsSchedule || !this.srsSchedule[kind] || !id) return;
+    const steps = [1, 3, 7, 14, 30];
+    const cur = this.srsSchedule[kind][id] || { intervalDays: 0, reps: 0, dueAt: 0 };
+    let nextInterval = 1;
+    let nextReps = cur.reps || 0;
+
+    if (quality === "again") {
+      nextInterval = 1;
+      nextReps = 0;
+    } else if (quality === "easy") {
+      const idx = steps.findIndex(d => d > (cur.intervalDays || 1));
+      nextInterval = idx === -1 ? 30 : steps[idx];
+      nextReps += 2;
+    } else {
+      const idx = steps.findIndex(d => d > (cur.intervalDays || 0));
+      nextInterval = idx === -1 ? 30 : steps[idx];
+      nextReps += 1;
+    }
+
+    this.srsSchedule[kind][id] = {
+      intervalDays: nextInterval,
+      reps: nextReps,
+      dueAt: Date.now() + nextInterval * 86400000,
+      lastQuality: quality,
+      updatedAt: new Date().toISOString()
+    };
+    this.saveSRSSchedule();
+  }
+
+  getDueSRSItems() {
+    const now = Date.now();
+    const srs = this.srsSchedule || { objectives: {}, mcqs: {} };
+    const dueObjectives = Object.entries(srs.objectives || {})
+      .filter(([, meta]) => meta && meta.dueAt <= now)
+      .map(([code]) => code);
+
+    const missedIds = Object.keys(this.missedQuestions || {});
+    const dueSrsMcqs = Object.entries(srs.mcqs || {})
+      .filter(([, meta]) => meta && meta.dueAt <= now)
+      .map(([id]) => id);
+    const dueMcqIds = [...new Set([...missedIds, ...dueSrsMcqs])];
+
+    return { dueObjectives, dueMcqIds };
+  }
+
+  renderLearningSciencePanel() {
+    const panel = document.getElementById("learning-science-panel");
+    if (!panel) return;
+
+    const { dueObjectives, dueMcqIds } = this.getDueSRSItems();
+    const weakest = this.getWeakestDomains(2);
+    const weakText = weakest.map(d => `D${d}.0`).join(" & ");
+
+    panel.innerHTML = `
+      <div class="ls-header">
+        <div>
+          <h3 class="section-title" style="margin:0">Science-Backed Fast-Pass Accelerator</h3>
+          <span class="section-sub">Built on Dunlosky high-utility principles: Active Recall, Spaced Repetition, Interleaving & Dual Coding</span>
+        </div>
+        <div class="ls-methods-strip">
+          <span class="ls-method-pill" title="Blur definitions & self-test before reading answers">👁️ Blurting Mask</span>
+          <span class="ls-method-pill" title="Review due cards just before forgetting">⏱️ Spaced Intervals (1→3→7→14→30d)</span>
+          <span class="ls-method-pill" title="Compare & contrast tables paired with text">📊 Side-by-Side Tables</span>
+          <span class="ls-method-pill" title="Mix topics across domains during drills">🔀 Mixed Interleaving</span>
+        </div>
+      </div>
+
+      <div class="ls-grid">
+        <div class="ls-card">
+          <div class="ls-card-top">
+            <span class="ls-card-tag srs">SPACED REPETITION QUEUE</span>
+            <span class="ls-due-badge ${dueObjectives.length + dueMcqIds.length > 0 ? 'has-due' : ''}">
+              ${dueObjectives.length + dueMcqIds.length} Due Today
+            </span>
+          </div>
+          <h4 class="ls-card-title">Daily Memory Reset</h4>
+          <p class="ls-card-desc">
+            <strong>${dueMcqIds.length}</strong> question${dueMcqIds.length === 1 ? "" : "s"} &bull;
+            <strong>${dueObjectives.length}</strong> objective guide${dueObjectives.length === 1 ? "" : "s"} ready for spaced recall check.
+          </p>
+          <div class="ls-card-actions">
+            <button type="button" class="btn-primary-action" onclick="app.startDueSRSReview()">
+              ${dueMcqIds.length > 0 ? `Review ${Math.min(15, dueMcqIds.length)} Due Qs ▶` : (dueObjectives.length > 0 ? `Review Objective ${dueObjectives[0]} ▶` : 'Start Proactive Recall (15 Qs) ▶')}
+            </button>
+            ${dueObjectives.length > 0 ? `<button type="button" class="btn-outline-sm" onclick="app.jumpToNote(${parseInt(dueObjectives[0], 10) || 1}, '${dueObjectives[0]}')">Open ${dueObjectives[0]}</button>` : ''}
+          </div>
+        </div>
+
+        <div class="ls-card">
+          <div class="ls-card-top">
+            <span class="ls-card-tag interleave">INTERLEAVED PRACTICE</span>
+            <span class="ls-due-badge">Focus: ${weakText}</span>
+          </div>
+          <h4 class="ls-card-title">Smart Interleaved 15-Q Session</h4>
+          <p class="ls-card-desc">
+            Blends <strong>40% Due/Missed</strong> + <strong>40% Weakest Domains (${weakText})</strong> + <strong>20% Retention</strong> with shuffled domains to train real-exam topic switching.
+          </p>
+          <div class="ls-card-actions">
+            <button type="button" class="btn-primary-action" onclick="app.startInterleavedSession(15)">
+              🧠 Launch Interleaved 15-Q →
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  getWeakestDomains(count = 2) {
+    const scored = [];
+    for (let d = 1; d <= 5; d++) {
+      const perf = (this.stats && this.stats.domainPerformance && this.stats.domainPerformance[d]) || { c: 0, t: 0 };
+      const acc = perf.t > 0 ? perf.c / perf.t : -1;
+      scored.push({ d, t: perf.t, acc });
+    }
+    const attempted = scored.filter(s => s.t > 0);
+    if (attempted.length === 0) return [4, 2].slice(0, count);
+    scored.sort((a, b) => {
+      if (a.t === 0 && b.t === 0) return a.d - b.d;
+      if (a.t === 0) return -1;
+      if (b.t === 0) return 1;
+      return a.acc - b.acc;
+    });
+    return scored.slice(0, count).map(s => s.d);
+  }
+
+  startDueSRSReview() {
+    if (!this.db || !this.db.all_mcqs) return;
+    const { dueObjectives, dueMcqIds } = this.getDueSRSItems();
+    if (dueMcqIds.length > 0) {
+      const idSet = new Set(dueMcqIds);
+      const pool = this.db.all_mcqs.filter(q => idSet.has(q.id));
+      if (pool.length > 0) {
+        const picked = pool.sort(() => 0.5 - Math.random()).slice(0, 15);
+        this.questions = picked;
+        this.currentExamId = "srs_due_review";
+        this.currentObjectiveQuizCode = null;
+        this.currentExamTitle = `Spaced Repetition Due Review (${picked.length} Qs)`;
+        this.currentIndex = 0;
+        this.userAnswers = {};
+        this.flagged.clear();
+        this.timerSeconds = picked.length * 90;
+        this.isPaused = false;
+        this.examMode = "study_drill";
+        this.launchExamSession();
+        return;
+      }
+    }
+    if (dueObjectives.length > 0) {
+      const code = dueObjectives[0];
+      this.jumpToNote(parseInt(code.split(".")[0], 10) || 1, code);
+      return;
+    }
+    this.startInterleavedSession(15);
+  }
+
+  startInterleavedSession(size = 15) {
+    if (!this.db || !this.db.all_mcqs) return;
+    const allMcqs = this.db.all_mcqs;
+    const { dueMcqIds } = this.getDueSRSItems();
+    const dueSet = new Set(dueMcqIds);
+    const chosenIds = new Set();
+    const selected = [];
+
+    const addFrom = (pool, limit) => {
+      const candidates = pool.filter(q => !chosenIds.has(q.id));
+      for (const q of candidates.slice(0, limit)) {
+        chosenIds.add(q.id);
+        selected.push(q);
+      }
+    };
+
+    const dueTarget = Math.round(size * 0.4);
+    const weakTarget = Math.round(size * 0.4);
+
+    // 1. Due SRS & Missed Bank questions (40%)
+    const duePool = allMcqs.filter(q => dueSet.has(q.id)).sort(() => 0.5 - Math.random());
+    addFrom(duePool, dueTarget);
+
+    // 2. Weakest 2 Domains unseen-first (40%)
+    const weakDoms = new Set(this.getWeakestDomains(2));
+    const weakPool = this.prioritizeUnseen(allMcqs.filter(q => weakDoms.has(q.domain || 1)), true);
+    addFrom(weakPool, size - selected.length >= weakTarget ? weakTarget : size - selected.length);
+
+    // 3. Cross-domain retention fill (remaining to reach target size)
+    const otherPool = this.prioritizeUnseen(allMcqs.filter(q => !chosenIds.has(q.id)), true);
+    addFrom(otherPool, size - selected.length);
+
+    if (selected.length === 0) return;
+
+    // Shuffle so topics are genuinely interleaved rather than domain-blocked
+    this.questions = selected.sort(() => 0.5 - Math.random());
+    this.currentExamId = "smart_interleaved";
+    this.currentObjectiveQuizCode = null;
+    this.currentExamTitle = `Smart Interleaved Session (${this.questions.length} Mixed Qs)`;
+    this.currentIndex = 0;
+    this.userAnswers = {};
+    this.flagged.clear();
+    this.timerSeconds = this.questions.length * 90;
+    this.isPaused = false;
+    this.examMode = "study_drill";
+    this.launchExamSession();
+  }
+
+  toggleRecallMask() {
+    this.recallMaskEnabled = !this.recallMaskEnabled;
+    const viewer = document.getElementById("notes-viewer-area");
+    if (viewer) {
+      viewer.classList.toggle("recall-mask-active", this.recallMaskEnabled);
+      viewer.querySelectorAll(".recall-blur-target.revealed").forEach(el => el.classList.remove("revealed"));
+    }
+    const btn = document.getElementById("recall-mask-toggle-btn");
+    if (btn) {
+      btn.classList.toggle("active", this.recallMaskEnabled);
+      btn.innerText = this.recallMaskEnabled ? "👁️ Active Recall Mask: ON (Click items to peek)" : "👁️ Active Recall Mask: OFF";
+    }
+  }
+
+  toggleQuickRecall(btn) {
+    if (!btn) return;
+    const card = btn.closest(".recall-card");
+    if (!card) return;
+    const ans = card.querySelector(".recall-answer-wrap");
+    if (!ans) return;
+    const isNowShown = ans.classList.toggle("hidden") === false;
+    btn.setAttribute("aria-expanded", isNowShown ? "true" : "false");
+    btn.innerText = isNowShown ? "Hide Answer" : "Test Yourself → Reveal Answer";
+  }
+
+  rateObjectiveRecall(objCode, quality, btnEl) {
+    this.recordSRSReview("objectives", objCode, quality);
+    if (btnEl) {
+      const row = btnEl.closest(".recall-rating-row");
+      if (row) {
+        row.querySelectorAll(".recall-rate-btn").forEach(b => b.classList.remove("selected"));
+      }
+      btnEl.classList.add("selected");
+      const meta = this.srsSchedule.objectives[objCode];
+      const note = row ? row.querySelector(".recall-next-msg") : null;
+      if (note && meta) {
+        note.textContent = `Scheduled next check in ${meta.intervalDays} day${meta.intervalDays === 1 ? "" : "s"}`;
+      }
+    }
+    this.renderDashboardStats();
   }
 
   getAllObjectiveCodes() {
@@ -918,6 +1962,7 @@ class SecPlusSimulator {
         this.objectiveQuizzes = JSON.parse(localStorage.getItem("secplus_objective_quizzes") || "{}");
         this.studyBookmark = JSON.parse(localStorage.getItem("secplus_study_bookmark") || "null");
         this.seenMcqs = new Set(JSON.parse(localStorage.getItem("secplus_seen_mcqs") || "[]"));
+        this.srsSchedule = this.loadSRSSchedule();
 
         this.applySavedAcronymState();
         this.renderDashboardStats();
@@ -1178,7 +2223,9 @@ class SecPlusSimulator {
     return String(str)
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
   formatStemHTML(stem) {
@@ -1712,6 +2759,10 @@ class SecPlusSimulator {
         };
       }
 
+      if (!isPBQ) {
+        this.recordSRSReview("mcqs", q.id, isCorrect ? "good" : "again");
+      }
+
       gradedResults.push({
         qIndex: idx + 1,
         question: q,
@@ -1742,6 +2793,7 @@ class SecPlusSimulator {
         this.studiedObjectives.add(code);
         localStorage.setItem("secplus_studied_objectives", JSON.stringify([...this.studiedObjectives]));
       }
+      this.recordSRSReview("objectives", code, rawPct >= 80 ? "good" : "again");
     }
 
     // Update stats
@@ -2109,11 +3161,15 @@ class SecPlusSimulator {
     const domainAcronyms = (this.acronyms || []).filter(a => a.domain === data.domain);
     const acroMap = new Map((this.acronyms || []).map(a => [a.acronym.toUpperCase(), a]));
 
+    viewer.classList.toggle("recall-mask-active", !!this.recallMaskEnabled);
     viewer.innerHTML = `
       <div class="notes-domain-banner">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 10px">
           <span class="domain-badge d${data.domain}">${data.weight} Weight on Exam</span>
           <div style="display: flex; gap: 8px; flex-wrap: wrap">
+            <button type="button" id="recall-mask-toggle-btn" class="btn-outline-sm recall-mask-btn ${this.recallMaskEnabled ? 'active' : ''}" onclick="app.toggleRecallMask()">
+              ${this.recallMaskEnabled ? '👁️ Active Recall Mask: ON (Click items to peek)' : '👁️ Active Recall Mask: OFF'}
+            </button>
             <button class="btn-outline-sm" onclick="app.toggleAllNoteObjectives()">Expand / Collapse All</button>
             <button class="btn-outline-sm" onclick="app.practiceDomainAcronyms(${data.domain})">🗂️ Flashcards: D${data.domain} Acronyms (${domainAcronyms.length})</button>
             <button class="primary-pill-btn" onclick="app.startDomainDrill(${data.domain})">⚡ Drill Domain ${data.domain} Questions</button>
@@ -2136,114 +3192,12 @@ class SecPlusSimulator {
       </div>
 
       <div class="notes-objective-accordion">
-        ${data.objectives.map((obj, idx) => {
-          const cardId = obj.code.replace('.', '-');
-          const status = this.getObjectiveStatus(obj.code);
-          const isRead = this.studiedObjectives.has(obj.code) || status === "mastered";
-          const qInfo = this.objectiveQuizzes[obj.code];
-          const shouldOpen = expandCode ? obj.code === expandCode : idx === 0;
-          const mnemonics = obj.mnemonics || [];
-          const keyAcronyms = (obj.key_acronyms || []).map(k => acroMap.get(k.toUpperCase())).filter(Boolean);
-          const subtopics = obj.subtopics || [];
-
-          let statusLabel = "Not Started";
-          if (status === "mastered") statusLabel = `Mastered (${qInfo.bestPct}%) ✓`;
-          else if (status === "read") statusLabel = "Read (Quiz Pending)";
-
-          return `
-          <div class="note-obj-card ${shouldOpen ? 'open' : ''} ${isRead ? 'is-studied' : ''} ${status === 'mastered' ? 'is-mastered' : ''}" id="note-card-${cardId}">
-            <div class="note-obj-header" onclick="app.toggleObjectiveCard(this.parentElement, ${data.domain}, '${obj.code}')">
-              <div class="noh-left">
-                <span class="noh-code">${obj.code}</span>
-                <span class="noh-title">${obj.title}</span>
-              </div>
-              <div class="noh-right">
-                <span class="note-status-pill ${status}">${statusLabel}</span>
-                <button class="note-studied-btn ${isRead ? 'studied' : ''}" onclick="event.stopPropagation(); app.toggleObjectiveStudied('${obj.code}')">
-                  ${isRead ? '✓ Read' : 'Mark Read'}
-                </button>
-                <span class="noh-toggle">▼</span>
-              </div>
-            </div>
-            <div class="note-obj-content">
-              ${obj.overview ? `<p class="note-overview">${obj.overview}</p>` : ''}
-
-              ${mnemonics.length > 0 ? `
-                <div class="note-mnemonic-section">
-                  <div class="note-mnemonic-header">
-                    <span>🧠 MEMORY HOOKS & RELATED-CONCEPT ACRONYMS</span>
-                  </div>
-                  <div class="note-mnemonic-grid">
-                    ${mnemonics.map(m => `
-                      <div class="note-mnemonic-card">
-                        <div class="mnemonic-badge">${m.acronym}</div>
-                        <div class="mnemonic-stands">${m.stands_for}</div>
-                        <p class="mnemonic-hook">${m.memory_hook}</p>
-                      </div>
-                    `).join('')}
-                  </div>
-                </div>
-              ` : ''}
-
-              ${keyAcronyms.length > 0 ? `
-                <div class="note-key-acronyms" id="note-acros-${cardId}">
-                  <div class="note-key-acronyms-label">KEY EXAM ACRONYMS IN ${obj.code} (Click any acronym to reveal plain-English definition):</div>
-                  <div class="note-acro-chips-row">
-                    ${keyAcronyms.map(ac => `
-                      <button class="note-acro-chip" data-acro="${ac.acronym}" onclick="app.toggleNoteAcronymDetail('${cardId}', '${ac.acronym.replace(/'/g, "\\'")}', this, ${data.domain}, '${obj.code}')">
-                        ${ac.acronym}
-                      </button>
-                    `).join('')}
-                  </div>
-                  <div class="note-acro-popover hidden" id="note-acro-popover-${cardId}"></div>
-                </div>
-              ` : ''}
-
-              ${subtopics.map((sub, subIdx) => {
-                const isSubChecked = this.checkedSubtopics.has(`${obj.code}::${subIdx}`);
-                return `
-                <div class="note-subtopic-block ${isSubChecked ? 'subtopic-done' : ''}">
-                  <div class="subtopic-header-row">
-                    <h4 class="note-subheading">${sub.title}</h4>
-                    <label class="subtopic-check-label">
-                      <input type="checkbox" ${isSubChecked ? 'checked' : ''} onchange="app.toggleSubtopicChecked(${data.domain}, '${obj.code}', ${subIdx}, ${subtopics.length})">
-                      <span>${isSubChecked ? 'Understood ✓' : 'Mark understood'}</span>
-                    </label>
-                  </div>
-                  <ol class="note-ordered-list">
-                    ${(sub.items || []).map(it => {
-                      const colonIdx = it.indexOf(':');
-                      if (colonIdx !== -1) {
-                        const term = it.substring(0, colonIdx);
-                        const desc = it.substring(colonIdx + 1);
-                        return `<li class="note-ordered-li"><strong>${term}:</strong>${desc}</li>`;
-                      }
-                      return `<li class="note-ordered-li">${it}</li>`;
-                    }).join('')}
-                  </ol>
-                </div>
-              `;
-              }).join('')}
-
-              ${obj.exam_takeaway ? `
-                <div class="note-exam-cue">
-                  <div class="note-cue-header">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 2.38 1.19 4.47 3 5.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26c1.81-1.27 3-3.36 3-5.74a7 7 0 0 0-7-7zM9 21a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-1H9v1z"/></svg>
-                    <span>SECURITY+ EXAM WATCH & HIGH-YIELD TRAP</span>
-                  </div>
-                  <p class="note-cue-body">${obj.exam_takeaway}</p>
-                </div>
-              ` : ''}
-
-              <div class="note-drill-action">
-                <button class="primary-pill-btn" onclick="app.startObjectiveQuiz('${obj.code}')">
-                  ${qInfo ? `Retake Objective ${obj.code} Check (Best: ${qInfo.bestPct}%) →` : `Take Objective ${obj.code} Check (≤10 Qs) →`}
-                </button>
-              </div>
-            </div>
-          </div>
-        `;
-        }).join('')}
+        ${data.objectives.map((obj, idx) => this.buildObjectiveCardHTML(obj, data.domain, {
+          shouldOpen: expandCode ? obj.code === expandCode : idx === 0,
+          showDomainBadge: false,
+          tokens: [],
+          acroMap
+        })).join('')}
       </div>
 
       ${domainAcronyms.length > 0 ? `
@@ -2282,6 +3236,221 @@ class SecPlusSimulator {
           </div>
         </div>
       ` : ''}
+    `;
+  }
+
+  buildObjectiveCardHTML(obj, domainNum, { shouldOpen = false, showDomainBadge = false, tokens = [], acroMap = null } = {}) {
+    const map = acroMap || new Map((this.acronyms || []).map(a => [a.acronym.toUpperCase(), a]));
+    const cardId = obj.code.replace('.', '-');
+    const status = this.getObjectiveStatus(obj.code);
+    const isRead = this.studiedObjectives.has(obj.code) || status === "mastered";
+    const qInfo = this.objectiveQuizzes[obj.code];
+    const mnemonics = obj.mnemonics || [];
+    const keyAcronyms = (obj.key_acronyms || []).map(k => map.get(k.toUpperCase())).filter(Boolean);
+    const subtopics = obj.subtopics || [];
+    const scenarios = obj.exam_scenarios || [];
+    const explainers = obj.concept_explainers || [];
+    const quickRecall = obj.quick_recall || [];
+    const cmp = obj.compare_table;
+    const srsObj = this.srsSchedule && this.srsSchedule.objectives ? this.srsSchedule.objectives[obj.code] : null;
+    const isDue = !!(srsObj && srsObj.dueAt <= Date.now());
+    const hl = (txt) => tokens.length > 0 ? this.highlightSearchHTML(txt, tokens) : this.escapeHTML(txt);
+
+    let statusLabel = "Not Started";
+    if (status === "mastered") statusLabel = `Mastered (${qInfo.bestPct}%) ✓`;
+    else if (status === "read") statusLabel = "Read (Quiz Pending)";
+
+    let compareHTML = "";
+    if (cmp && cmp.headers && cmp.rows && cmp.rows.length > 0) {
+      compareHTML = `
+        <div class="note-compare-section">
+          <div class="note-compare-heading">📊 COMPARE &amp; CONTRAST MATRIX</div>
+          <div tabindex="0" role="region" aria-labelledby="cmp-cap-${cardId}" class="note-table-wrapper">
+            <table class="note-compare-table">
+              <caption id="cmp-cap-${cardId}" class="visually-hidden">${this.escapeHTML(cmp.caption || `${obj.code} comparison table`)}</caption>
+              <thead>
+                <tr>
+                  ${cmp.headers.map(h => `<th scope="col">${this.escapeHTML(h)}</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody>
+                ${cmp.rows.map(row => `
+                  <tr>
+                    ${row.map((cell, ci) => ci === 0
+                      ? `<th scope="row">${hl(cell)}</th>`
+                      : `<td data-label="${this.escapeHTML(cmp.headers[ci] || '')}"><span class="recall-blur-target" onclick="event.stopPropagation(); this.classList.toggle('revealed')">${hl(cell)}</span></td>`
+                    ).join('')}
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="note-obj-card ${shouldOpen ? 'open' : ''} ${isRead ? 'is-studied' : ''} ${status === 'mastered' ? 'is-mastered' : ''}" id="note-card-${cardId}">
+        <div class="note-obj-header" onclick="app.toggleObjectiveCard(this.parentElement, ${domainNum}, '${obj.code}')">
+          <div class="noh-left">
+            ${showDomainBadge ? `<span class="domain-badge d${domainNum}">D${domainNum}.0</span>` : ''}
+            <span class="noh-code">${hl(obj.code)}</span>
+            <span class="noh-title">${hl(obj.title)}</span>
+          </div>
+          <div class="noh-right">
+            ${isDue ? `<span class="note-due-pill">⏰ Due Review</span>` : ''}
+            <span class="note-status-pill ${status}">${statusLabel}</span>
+            <button class="note-studied-btn ${isRead ? 'studied' : ''}" onclick="event.stopPropagation(); app.toggleObjectiveStudied('${obj.code}')">
+              ${isRead ? '✓ Read' : 'Mark Read'}
+            </button>
+            <span class="noh-toggle">▼</span>
+          </div>
+        </div>
+        <div class="note-obj-content">
+          ${obj.overview ? `<p class="note-overview">${hl(obj.overview)}</p>` : ''}
+
+          ${obj.mental_model ? `
+            <div class="note-mental-model">
+              <div class="nmm-label">💡 CORE MENTAL MODEL</div>
+              <p class="nmm-text">${hl(obj.mental_model)}</p>
+            </div>
+          ` : ''}
+
+          ${explainers.length > 0 ? `
+            <div class="note-explainers-section">
+              <div class="note-explainers-header">🧭 PLAIN-ENGLISH EXPLAINERS (NO-JARGON EXAM CLARITY)</div>
+              <div class="note-explainers-grid">
+                ${explainers.map(ce => `
+                  <div class="ce-card">
+                    <h4 class="ce-topic">${hl(ce.topic)}</h4>
+                    <p class="ce-plain">${hl(ce.plain_english)}</p>
+                    <ol class="ce-steps">
+                      ${(ce.steps || []).map(st => `<li>${hl(st)}</li>`).join('')}
+                    </ol>
+                    <div class="ce-exam-rule">
+                      <span class="recall-blur-target" onclick="event.stopPropagation(); this.classList.toggle('revealed')">${hl(ce.exam_rule)}</span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${mnemonics.length > 0 ? `
+            <div class="note-mnemonic-section">
+              <div class="note-mnemonic-header">
+                <span>🧠 MEMORY HOOKS &amp; RELATED-CONCEPT ACRONYMS</span>
+              </div>
+              <div class="note-mnemonic-grid">
+                ${mnemonics.map(m => `
+                  <div class="note-mnemonic-card">
+                    <div class="mnemonic-badge">${hl(m.acronym)}</div>
+                    <div class="mnemonic-stands"><span class="recall-blur-target" onclick="event.stopPropagation(); this.classList.toggle('revealed')">${hl(m.stands_for)}</span></div>
+                    <p class="mnemonic-hook">${hl(m.memory_hook)}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${keyAcronyms.length > 0 ? `
+            <div class="note-key-acronyms" id="note-acros-${cardId}">
+              <div class="note-key-acronyms-label">KEY EXAM ACRONYMS IN ${obj.code} (Click any acronym to reveal plain-English definition):</div>
+              <div class="note-acro-chips-row">
+                ${keyAcronyms.map(ac => `
+                  <button class="note-acro-chip" data-acro="${this.escapeHTML(ac.acronym)}" onclick="app.toggleNoteAcronymDetail('${cardId}', '${ac.acronym.replace(/'/g, "\\'")}', this, ${domainNum}, '${obj.code}')">
+                    ${hl(ac.acronym)}
+                  </button>
+                `).join('')}
+              </div>
+              <div class="note-acro-popover hidden" id="note-acro-popover-${cardId}"></div>
+            </div>
+          ` : ''}
+
+          ${subtopics.map((sub, subIdx) => {
+            const isSubChecked = this.checkedSubtopics.has(`${obj.code}::${subIdx}`);
+            return `
+              <div class="note-subtopic-block ${isSubChecked ? 'subtopic-done' : ''}">
+                <div class="subtopic-header-row">
+                  <h4 class="note-subheading">${hl(sub.title)}</h4>
+                  <label class="subtopic-check-label">
+                    <input type="checkbox" ${isSubChecked ? 'checked' : ''} onchange="app.toggleSubtopicChecked(${domainNum}, '${obj.code}', ${subIdx}, ${subtopics.length})">
+                    <span>${isSubChecked ? 'Understood ✓' : 'Mark understood'}</span>
+                  </label>
+                </div>
+                <ol class="note-ordered-list">
+                  ${(sub.items || []).map(it => {
+                    const colonIdx = it.indexOf(':');
+                    if (colonIdx !== -1) {
+                      const term = it.substring(0, colonIdx);
+                      const desc = it.substring(colonIdx + 1);
+                      return `<li class="note-ordered-li"><strong>${hl(term)}:</strong> <span class="recall-blur-target" onclick="event.stopPropagation(); this.classList.toggle('revealed')">${hl(desc.trimStart())}</span></li>`;
+                    }
+                    return `<li class="note-ordered-li"><span class="recall-blur-target" onclick="event.stopPropagation(); this.classList.toggle('revealed')">${hl(it)}</span></li>`;
+                  }).join('')}
+                </ol>
+              </div>
+            `;
+          }).join('')}
+
+          ${compareHTML}
+
+          ${scenarios.length > 0 ? `
+            <div class="note-scenarios-section">
+              <div class="note-scenarios-header">🎯 HOW COMPTIA TESTS THIS (WORKED EXAM SCENARIOS)</div>
+              <div class="note-scenarios-grid">
+                ${scenarios.map((sc, sIdx) => `
+                  <div class="note-scenario-card">
+                    <div class="ns-clue"><span class="ns-tag">Scenario ${sIdx + 1} Clue</span> ${hl(sc.clue)}</div>
+                    <div class="ns-answer"><span class="recall-blur-target" onclick="event.stopPropagation(); this.classList.toggle('revealed')"><strong>Answer:</strong> ${hl(sc.answer)}</span></div>
+                    <div class="ns-why">${hl(sc.why)}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${quickRecall.length > 0 ? `
+            <div class="note-recall-section">
+              <div class="note-recall-header">
+                <span>⚡ ACTIVE RECALL SELF-CHECK (Blurting Prompts — Test Before Quizzing)</span>
+              </div>
+              <div class="note-recall-grid">
+                ${quickRecall.map((qr, qIdx) => `
+                  <div class="recall-card">
+                    <div class="recall-q"><strong>Q${qIdx + 1}:</strong> ${hl(qr.q)}</div>
+                    <button type="button" class="recall-reveal-btn" aria-expanded="false" onclick="app.toggleQuickRecall(this)">Test Yourself → Reveal Answer</button>
+                    <div class="recall-answer-wrap hidden">
+                      <div class="recall-a">${hl(qr.a)}</div>
+                      <div class="recall-rating-row">
+                        <button type="button" class="recall-rate-btn again" onclick="app.rateObjectiveRecall('${obj.code}', 'again', this)">↻ Still Fuzzy (1d)</button>
+                        <button type="button" class="recall-rate-btn good" onclick="app.rateObjectiveRecall('${obj.code}', 'good', this)">✓ Got It (Space Out)</button>
+                        <span class="recall-next-msg"></span>
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${obj.exam_takeaway ? `
+            <div class="note-exam-cue">
+              <div class="note-cue-header">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 2.38 1.19 4.47 3 5.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26c1.81-1.27 3-3.36 3-5.74a7 7 0 0 0-7-7zM9 21a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-1H9v1z"/></svg>
+                <span>SECURITY+ EXAM WATCH &amp; HIGH-YIELD TRAP</span>
+              </div>
+              <p class="note-cue-body">${hl(obj.exam_takeaway)}</p>
+            </div>
+          ` : ''}
+
+          <div class="note-drill-action">
+            <button class="primary-pill-btn" onclick="app.startObjectiveQuiz('${obj.code}')">
+              ${qInfo ? `Retake Objective ${obj.code} Check (Best: ${qInfo.bestPct}%) →` : `Take Objective ${obj.code} Check (≤10 Qs) →`}
+            </button>
+          </div>
+        </div>
+      </div>
     `;
   }
 
@@ -2346,9 +3515,11 @@ class SecPlusSimulator {
   }
 
   filterDrawerAcronyms(query) {
-    const q = (query || "").toLowerCase().trim();
+    const tokens = this.tokenizeSearchQuery(query);
     document.querySelectorAll("#note-drawer-acro-tbody .note-drawer-acro-row").forEach(row => {
-      row.style.display = row.innerText.toLowerCase().includes(q) ? "" : "none";
+      const norm = this.normalizeSearchText(row.innerText);
+      const match = tokens.length === 0 || tokens.every(t => norm.includes(t));
+      row.style.display = match ? "" : "none";
     });
   }
 
@@ -2359,23 +3530,99 @@ class SecPlusSimulator {
     this.setAcronymMode("flashcard");
   }
 
+  clearNotesSearch() {
+    const inp = document.getElementById("notes-search-input");
+    const clr = document.getElementById("notes-search-clear");
+    if (inp) inp.value = "";
+    if (clr) clr.classList.add("hidden");
+    this.selectDomainNotes(this.currentDomainNote);
+    if (inp) inp.focus();
+  }
+
   searchNotes(keyword) {
-    keyword = keyword.toLowerCase().trim();
-    if (!keyword) {
+    const raw = (keyword || "").trim();
+    const clr = document.getElementById("notes-search-clear");
+    if (clr) clr.classList.toggle("hidden", raw.length === 0);
+
+    if (!raw) {
       this.selectDomainNotes(this.currentDomainNote);
       return;
     }
 
-    const cards = document.querySelectorAll(".note-obj-card");
-    cards.forEach(card => {
-      const text = card.innerText.toLowerCase();
-      if (text.includes(keyword)) {
-        card.style.display = "block";
-        card.classList.add("open");
-      } else {
-        card.style.display = "none";
-      }
-    });
+    const viewer = document.getElementById("notes-viewer-area");
+    if (!viewer || !this.studyGuides) return;
+
+    const fullQuery = this.normalizeSearchText(raw);
+    const tokens = this.tokenizeSearchQuery(raw);
+    if (tokens.length === 0) {
+      this.selectDomainNotes(this.currentDomainNote);
+      return;
+    }
+
+    const acroMap = new Map((this.acronyms || []).map(a => [a.acronym.toUpperCase(), a]));
+    const hits = [];
+
+    for (const domKey in this.studyGuides) {
+      const dom = this.studyGuides[domKey];
+      (dom.objectives || []).forEach(obj => {
+        const subText = (obj.subtopics || []).map(s => `${s.title} ${(s.items || []).join(" ")}`).join(" ");
+        const mnemText = (obj.mnemonics || []).map(m => `${m.acronym} ${m.stands_for} ${m.memory_hook}`).join(" ");
+        const tblText = obj.compare_table ? `${obj.compare_table.caption || ""} ${(obj.compare_table.rows || []).map(r => r.join(" ")).join(" ")}` : "";
+        const scenText = (obj.exam_scenarios || []).map(s => `${s.clue} ${s.answer} ${s.why}`).join(" ");
+        const recallText = (obj.quick_recall || []).map(qr => `${qr.q} ${qr.a}`).join(" ");
+        const expText = (obj.concept_explainers || []).map(ce => `${ce.topic} ${ce.plain_english} ${(ce.steps || []).join(" ")} ${ce.exam_rule}`).join(" ");
+        const titleLower = this.normalizeSearchText(`${obj.code} ${obj.title}`);
+        const hayLower = this.normalizeSearchText(
+          `${obj.code} ${obj.title} ${obj.overview || ""} ${obj.mental_model || ""} ${expText} ${subText} ${mnemText} ${tblText} ${scenText} ${recallText} ${obj.exam_takeaway || ""} ${(obj.key_acronyms || []).join(" ")}`
+        );
+
+        if (tokens.every(t => hayLower.includes(t))) {
+          let score = 0;
+          if (obj.code.toLowerCase() === fullQuery) score += 200;
+          if (titleLower.includes(fullQuery)) score += 90;
+          tokens.forEach(t => {
+            if (titleLower.includes(t)) score += 30;
+            else score += 8;
+          });
+          hits.push({ domNum: dom.domain, obj, score });
+        }
+      });
+    }
+
+    hits.sort((a, b) => b.score - a.score);
+
+    const banner = `
+      <div class="notes-search-banner">
+        <div>
+          <strong>Cross-Domain Search:</strong> Found <strong>${hits.length}</strong> objective${hits.length === 1 ? "" : "s"} across all 5 domains matching "<strong>${this.escapeHTML(raw)}</strong>"
+        </div>
+        <button type="button" class="btn-outline-sm" onclick="app.clearNotesSearch()">✕ Clear Search</button>
+      </div>
+    `;
+
+    if (hits.length === 0) {
+      viewer.innerHTML = `
+        ${banner}
+        <div class="search-empty-panel">
+          <div class="search-empty-title">No study guide objectives match "${this.escapeHTML(raw)}"</div>
+          <div class="search-empty-sub">Try searching a protocol (RADIUS, Kerberos), attack (SQLi, CSRF), or objective code (1.1 – 5.6).</div>
+        </div>
+      `;
+      return;
+    }
+
+    viewer.classList.toggle("recall-mask-active", !!this.recallMaskEnabled);
+    viewer.innerHTML = `
+      ${banner}
+      <div class="notes-objective-accordion">
+        ${hits.map(h => this.buildObjectiveCardHTML(h.obj, h.domNum, {
+          shouldOpen: true,
+          showDomainBadge: true,
+          tokens,
+          acroMap
+        })).join('')}
+      </div>
+    `;
   }
 
   // --- PBQ LABORATORY ---
@@ -2452,10 +3699,14 @@ class SecPlusSimulator {
 
     this.updateAcronymDeckList();
     this.currentAcronymIndex = 0;
-    this.renderAcronymFlashcard();
-
-    if (!document.getElementById("acro-table-view").classList.contains("hidden")) {
-      this.renderAcronymTable();
+    const activeQ = (document.getElementById("acronym-search-input")?.value || "").trim();
+    if (activeQ) {
+      this.searchAcronyms(activeQ);
+    } else {
+      this.renderAcronymFlashcard();
+      if (!document.getElementById("acro-table-view").classList.contains("hidden")) {
+        this.renderAcronymTable("");
+      }
     }
   }
 
@@ -2504,12 +3755,14 @@ class SecPlusSimulator {
     document.getElementById("acro-quiz-view").classList.toggle("hidden", mode !== "quiz");
     document.getElementById("acro-table-view").classList.toggle("hidden", mode !== "table");
 
+    const activeQ = (document.getElementById("acronym-search-input")?.value || "").trim();
     if (mode === "flashcard") {
-      this.renderAcronymFlashcard();
+      if (activeQ) this.searchAcronyms(activeQ);
+      else this.renderAcronymFlashcard();
     } else if (mode === "quiz") {
       this.startAcronymQuiz();
     } else if (mode === "table") {
-      this.renderAcronymTable();
+      this.renderAcronymTable(activeQ);
     }
   }
 
@@ -2523,10 +3776,14 @@ class SecPlusSimulator {
 
     this.updateAcronymDeckList();
     this.currentAcronymIndex = 0;
-    this.renderAcronymFlashcard();
-
-    if (!document.getElementById("acro-table-view").classList.contains("hidden")) {
-      this.renderAcronymTable();
+    const activeQ = (document.getElementById("acronym-search-input")?.value || "").trim();
+    if (activeQ) {
+      this.searchAcronyms(activeQ);
+    } else {
+      this.renderAcronymFlashcard();
+      if (!document.getElementById("acro-table-view").classList.contains("hidden")) {
+        this.renderAcronymTable("");
+      }
     }
   }
 
@@ -2826,69 +4083,150 @@ class SecPlusSimulator {
     if (!tbody || !this.acronyms) return;
     tbody.innerHTML = "";
 
-    const q = query.toLowerCase().trim();
+    const raw = (query || "").trim();
+    const fullQ = this.normalizeSearchText(raw);
+    const tokens = this.tokenizeSearchQuery(raw);
     const pool = this.filteredAcronyms || [];
 
     let filtered = pool;
-    if (q) {
-      filtered = pool.filter(a =>
-        a.acronym.toLowerCase().includes(q) ||
-        (a.expansion && a.expansion.toLowerCase().includes(q)) ||
-        (a.definition && a.definition.toLowerCase().includes(q)) ||
-        (a.explanation && a.explanation.toLowerCase().includes(q)) ||
-        (a.exam_tip && a.exam_tip.toLowerCase().includes(q))
-      );
+    if (tokens.length > 0) {
+      const scored = [];
+      pool.forEach(a => {
+        const termL = this.normalizeSearchText(a.acronym);
+        const expL = this.normalizeSearchText(a.expansion || a.definition);
+        const bodyL = this.normalizeSearchText(`${a.explanation || ""} ${a.exam_tip || ""} ${a.category || ""}`);
+        const combined = `${termL} ${expL} ${bodyL}`;
+        if (!tokens.every(t => combined.includes(t))) return;
+
+        let score = 0;
+        if (termL === fullQ) score += 150;
+        else if (termL.startsWith(fullQ)) score += 90;
+        else if (expL.includes(fullQ)) score += 45;
+        tokens.forEach(t => {
+          if (termL.includes(t)) score += 25;
+          else if (expL.includes(t)) score += 12;
+          else score += 4;
+        });
+        scored.push({ a, score });
+      });
+      scored.sort((a, b) => b.score - a.score);
+      filtered = scored.map(s => s.a);
     }
 
     if (filtered.length === 0) {
       tbody.innerHTML = `
         <tr>
           <td colspan="5" style="text-align:center; padding: 32px; color: var(--text-muted)">
-            No acronyms match the active deck filter${q ? ` and search "${query}"` : ''}.
+            No acronyms match the active deck filter${raw ? ` and search "${this.escapeHTML(raw)}"` : ''}.
           </td>
         </tr>
       `;
       return;
     }
 
+    const hl = (txt) => tokens.length > 0 ? this.highlightSearchHTML(txt, tokens) : this.escapeHTML(txt);
     filtered.forEach(a => {
       const tr = document.createElement("tr");
       const isMastered = this.acronymsMastered.has(a.acronym);
       tr.innerHTML = `
-        <td class="acro-col-term">${a.acronym} ${isMastered ? '<span style="color:#10b981" title="Mastered">✓</span>' : ''}</td>
-        <td class="acro-col-name">${a.expansion || a.definition}</td>
+        <td class="acro-col-term">${hl(a.acronym)} ${isMastered ? '<span style="color:#10b981" title="Mastered">✓</span>' : ''}</td>
+        <td class="acro-col-name">${hl(a.expansion || a.definition)}</td>
         <td>
           <span class="domain-badge d${a.domain || 1}">D${a.domain || 1}.0</span>
-          <div style="font-size:0.7rem; color:var(--text-muted); margin-top:4px">${a.category || 'General'}</div>
+          <div style="font-size:0.7rem; color:var(--text-muted); margin-top:4px">${hl(a.category || 'General')}</div>
         </td>
-        <td class="acro-col-desc">${a.explanation || ''}</td>
-        <td><div class="acro-col-cue">${a.exam_tip || ''}</div></td>
+        <td class="acro-col-desc">${hl(a.explanation || '')}</td>
+        <td><div class="acro-col-cue">${hl(a.exam_tip || '')}</div></td>
       `;
       tbody.appendChild(tr);
     });
   }
 
-  searchAcronyms(query) {
+  clearAcronymSearch() {
+    const inp = document.getElementById("acronym-search-input");
+    const clr = document.getElementById("acronym-search-clear");
+    const fb = document.getElementById("acro-search-feedback");
+    if (inp) inp.value = "";
+    if (clr) clr.classList.add("hidden");
+    if (fb) {
+      fb.classList.add("hidden");
+      fb.textContent = "";
+    }
     if (!document.getElementById("acro-table-view").classList.contains("hidden")) {
-      this.renderAcronymTable(query);
-    } else {
-      const q = query.toLowerCase().trim();
-      if (!q) return;
-      const pool = this.filteredAcronyms.length > 0 ? this.filteredAcronyms : this.acronyms;
-      const idx = pool.findIndex(a =>
-        a.acronym.toLowerCase().includes(q) ||
-        (a.expansion && a.expansion.toLowerCase().includes(q)) ||
-        (a.definition && a.definition.toLowerCase().includes(q))
-      );
-      if (idx !== -1) {
-        this.currentAcronymIndex = idx;
-        this.renderAcronymFlashcard();
+      this.renderAcronymTable("");
+    }
+    if (inp) inp.focus();
+  }
+
+  searchAcronyms(query) {
+    const raw = (query || "").trim();
+    const clr = document.getElementById("acronym-search-clear");
+    const fb = document.getElementById("acro-search-feedback");
+    if (clr) clr.classList.toggle("hidden", raw.length === 0);
+
+    if (!document.getElementById("acro-table-view").classList.contains("hidden")) {
+      this.renderAcronymTable(raw);
+      if (fb) fb.classList.add("hidden");
+      return;
+    }
+
+    if (!raw) {
+      if (fb) {
+        fb.classList.add("hidden");
+        fb.textContent = "";
       }
+      return;
+    }
+
+    const fullQ = this.normalizeSearchText(raw);
+    const tokens = this.tokenizeSearchQuery(raw);
+    const pool = this.filteredAcronyms.length > 0 ? this.filteredAcronyms : this.acronyms;
+
+    let bestIdx = -1;
+    let bestScore = -1;
+    let matchCount = 0;
+
+    pool.forEach((a, i) => {
+      const termL = this.normalizeSearchText(a.acronym);
+      const expL = this.normalizeSearchText(a.expansion || a.definition);
+      const bodyL = this.normalizeSearchText(`${a.explanation || ""} ${a.exam_tip || ""}`);
+      const combined = `${termL} ${expL} ${bodyL}`;
+      if (!tokens.every(t => combined.includes(t))) return;
+      matchCount++;
+
+      let score = 0;
+      if (termL === fullQ) score += 150;
+      else if (termL.startsWith(fullQ)) score += 90;
+      else if (expL.includes(fullQ)) score += 45;
+      tokens.forEach(t => {
+        if (termL.includes(t)) score += 25;
+        else if (expL.includes(t)) score += 12;
+        else score += 4;
+      });
+      if (score > bestScore) {
+        bestScore = score;
+        bestIdx = i;
+      }
+    });
+
+    if (bestIdx !== -1) {
+      this.currentAcronymIndex = bestIdx;
+      this.renderAcronymFlashcard();
+      if (fb) {
+        const matched = pool[bestIdx];
+        fb.textContent = `Showing best match "${matched.acronym}" (${matchCount} matching card${matchCount === 1 ? "" : "s"} in active deck)`;
+        fb.classList.remove("hidden", "no-match");
+      }
+    } else if (fb) {
+      fb.textContent = `No cards in this deck match "${raw}" — try switching to "All Cards" or "Searchable Knowledge Table".`;
+      fb.classList.remove("hidden");
+      fb.classList.add("no-match");
     }
   }
 
   // --- CHEAT SHEETS ---
   showCheatTab(tabKey) {
+    this.currentCheatTab = tabKey;
     document.querySelectorAll(".cs-tab-btn").forEach(b => b.classList.remove("active"));
     const activeBtn = Array.from(document.querySelectorAll(".cs-tab-btn")).find(b => b.getAttribute("onclick")?.includes(`'${tabKey}'`));
     if (activeBtn) activeBtn.classList.add("active");
@@ -2908,8 +4246,8 @@ class SecPlusSimulator {
             <tr><th style="width:14%">Port</th><th style="width:20%">Protocol</th><th>Description & Security Context</th></tr>
           </thead>
           <tbody>
-            ${ports.map(p => `
-              <tr>
+            ${ports.map((p, idx) => `
+              <tr class="cs-searchable-item" data-cs-key="ports-${idx}">
                 <td style="font-family: var(--font-mono); font-weight: 700; color: var(--accent-cyan)">${p.port}</td>
                 <td><strong>${p.proto}</strong></td>
                 <td>${p.desc}</td>
@@ -2926,8 +4264,8 @@ class SecPlusSimulator {
           <span style="font-size:0.8rem; color:var(--text-muted)">Symmetric vs Asymmetric, Hashing, Key Stretching & Quantum-Resistant</span>
         </div>
         <div style="display: flex; flex-direction: column; gap: 14px">
-          ${crypto.map(c => `
-            <div style="background: var(--bg-card); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-color)">
+          ${crypto.map((c, idx) => `
+            <div class="cs-searchable-item" data-cs-key="crypto-${idx}" style="background: var(--bg-card); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-color)">
               <h4 style="color: var(--accent-blue); margin-bottom: 6px">${c.term}</h4>
               <p style="font-size: 0.95rem; color: var(--text-secondary); line-height: 1.6">${c.details}</p>
             </div>
@@ -2954,7 +4292,7 @@ class SecPlusSimulator {
           </thead>
           <tbody>
             ${vol.map((v, i) => `
-              <tr>
+              <tr class="cs-searchable-item" data-cs-key="vol-${i}">
                 <td>
                   <span class="cs-rank-pill ${i === 0 ? 'high' : (i <= 2 ? 'med' : 'low')}">${v.rank}</span>
                 </td>
@@ -2968,8 +4306,8 @@ class SecPlusSimulator {
 
         <h4 style="margin: 20px 0 12px; color: var(--text-primary)">Core Digital Forensics Principles & Standards</h4>
         <div class="cs-card-grid">
-          ${principles.map(p => `
-            <div class="cs-feature-card">
+          ${principles.map((p, idx) => `
+            <div class="cs-feature-card cs-searchable-item" data-cs-key="fp-${idx}">
               <div class="cs-card-header">
                 <h5 class="cs-card-title">${p.concept}</h5>
                 <span class="cs-tag">${p.rule}</span>
@@ -2988,8 +4326,8 @@ class SecPlusSimulator {
         </div>
 
         <div class="cs-card-grid">
-          ${attacks.map(a => `
-            <div class="cs-feature-card">
+          ${attacks.map((a, idx) => `
+            <div class="cs-feature-card cs-searchable-item" data-cs-key="att-${idx}">
               <div class="cs-card-header">
                 <h5 class="cs-card-title">${a.attack}</h5>
                 <span class="cs-tag">${a.vector}</span>
@@ -3014,8 +4352,8 @@ class SecPlusSimulator {
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 14px">
-          ${iam.map(item => `
-            <div style="background: var(--bg-card); padding: 18px; border-radius: var(--radius-sm); border: 1px solid var(--border-color)">
+          ${iam.map((item, idx) => `
+            <div class="cs-searchable-item" data-cs-key="iam-${idx}" style="background: var(--bg-card); padding: 18px; border-radius: var(--radius-sm); border: 1px solid var(--border-color)">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px">
                 <h4 style="color: var(--accent-blue); margin: 0">${item.protocol}</h4>
                 <span class="cs-tag">${item.category}</span>
@@ -3034,8 +4372,8 @@ class SecPlusSimulator {
         </div>
 
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px">
-          ${cloud.map(c => `
-            <div style="background: var(--bg-card); padding: 18px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 8px">
+          ${cloud.map((c, idx) => `
+            <div class="cs-searchable-item" data-cs-key="cloud-${idx}" style="background: var(--bg-card); padding: 18px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 8px">
               <h4 style="color: var(--accent-cyan); margin: 0">${c.pillar}</h4>
               <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6; margin: 0">${c.details}</p>
             </div>
@@ -3059,8 +4397,8 @@ class SecPlusSimulator {
             </tr>
           </thead>
           <tbody>
-            ${compliance.map(c => `
-              <tr>
+            ${compliance.map((c, idx) => `
+              <tr class="cs-searchable-item" data-cs-key="cmp-${idx}">
                 <td style="font-weight: 700; color: var(--accent-purple)">${c.standard}</td>
                 <td><span class="cs-tag" style="background:rgba(168, 85, 247, 0.1); color:var(--accent-purple); border-color:rgba(168,85,247,0.3)">${c.scope}</span></td>
                 <td style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.55">${c.mandates}</td>
@@ -3089,8 +4427,8 @@ class SecPlusSimulator {
             </tr>
           </thead>
           <tbody>
-            ${raid.map(r => `
-              <tr>
+            ${raid.map((r, idx) => `
+              <tr class="cs-searchable-item" data-cs-key="raid-${idx}">
                 <td style="font-weight: 700; font-family: var(--font-mono); color: var(--accent-green)">${r.level}</td>
                 <td>${r.min_disks}</td>
                 <td><span class="cs-tag" style="background:rgba(16, 185, 129, 0.1); color:#059669; border-color:rgba(16,185,129,0.3)">${r.fault_tolerance}</span></td>
@@ -3103,8 +4441,8 @@ class SecPlusSimulator {
 
         <h4 style="margin: 20px 0 12px; color: var(--text-primary)">Disaster Recovery & Continuity Metrics</h4>
         <div class="cs-card-grid">
-          ${dr.map(d => `
-            <div class="cs-feature-card">
+          ${dr.map((d, idx) => `
+            <div class="cs-feature-card cs-searchable-item" data-cs-key="dr-${idx}">
               <h5 class="cs-card-title" style="color: var(--accent-blue)">${d.metric}</h5>
               <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.55; margin: 0">${d.definition}</p>
             </div>
@@ -3119,8 +4457,8 @@ class SecPlusSimulator {
           <span style="font-size:0.8rem; color:var(--text-muted)">Preparation, Identification, Containment, Eradication, Recovery, Lessons Learned</span>
         </div>
         <div style="display: flex; flex-direction: column; gap: 12px">
-          ${ir.map(step => `
-            <div style="background: var(--bg-card); padding: 16px; border-radius: var(--radius-sm); border-left: 4px solid var(--accent-purple)">
+          ${ir.map((step, idx) => `
+            <div class="cs-searchable-item" data-cs-key="ir-${idx}" style="background: var(--bg-card); padding: 16px; border-radius: var(--radius-sm); border-left: 4px solid var(--accent-purple)">
               <h4 style="margin-bottom: 4px">${step.phase}</h4>
               <p style="color: var(--text-secondary); font-size: 0.9rem">${step.focus}</p>
             </div>
@@ -3139,8 +4477,8 @@ class SecPlusSimulator {
             <tr><th>Formula / Acronym</th><th>Concept</th><th>Definition</th></tr>
           </thead>
           <tbody>
-            ${formulas.map(f => `
-              <tr>
+            ${formulas.map((f, idx) => `
+              <tr class="cs-searchable-item" data-cs-key="risk-${idx}">
                 <td style="font-family: var(--font-mono); font-weight: 700; color: var(--accent-green)">${f.formula}</td>
                 <td><strong>${f.name}</strong></td>
                 <td>${f.desc}</td>
@@ -3157,14 +4495,68 @@ class SecPlusSimulator {
           <span style="font-size:0.8rem; color:var(--text-muted)">Technical, Managerial, Operational, Physical & Functional Controls</span>
         </div>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
-          ${controls.map(c => `
-            <div style="background: var(--bg-card); padding: 18px; border-radius: var(--radius-sm); border: 1px solid var(--border-color)">
+          ${controls.map((c, idx) => `
+            <div class="cs-searchable-item" data-cs-key="ctrl-${idx}" style="background: var(--bg-card); padding: 18px; border-radius: var(--radius-sm); border: 1px solid var(--border-color)">
               <h4 style="color: var(--accent-amber); margin-bottom: 8px">${c.category} Controls</h4>
               <p style="font-size: 0.9rem; color: var(--text-secondary)">${c.desc}</p>
             </div>
           `).join('')}
         </div>
       `;
+    }
+
+    const filterVal = (document.getElementById("cheat-search-input")?.value || "").trim();
+    if (filterVal) {
+      this.filterCheatSheet(filterVal);
+    }
+  }
+
+  clearCheatSearch(refocus = true) {
+    const inp = document.getElementById("cheat-search-input");
+    const clr = document.getElementById("cheat-search-clear");
+    if (inp) inp.value = "";
+    if (clr) clr.classList.add("hidden");
+    this.filterCheatSheet("");
+    if (refocus && inp) inp.focus();
+  }
+
+  filterCheatSheet(query) {
+    const raw = (query || "").trim();
+    const clr = document.getElementById("cheat-search-clear");
+    if (clr) clr.classList.toggle("hidden", raw.length === 0);
+
+    const area = document.getElementById("cheat-content-area");
+    if (!area) return;
+
+    const existingEmpty = area.querySelector(".cs-filter-empty");
+    if (existingEmpty) existingEmpty.remove();
+
+    const items = area.querySelectorAll(".cs-searchable-item");
+    if (items.length === 0) return;
+
+    const tokens = this.tokenizeSearchQuery(raw);
+    let visibleCount = 0;
+
+    items.forEach(el => {
+      if (tokens.length === 0) {
+        el.style.display = "";
+        visibleCount++;
+      } else {
+        const norm = this.normalizeSearchText(el.innerText);
+        const isMatch = tokens.every(t => norm.includes(t));
+        el.style.display = isMatch ? "" : "none";
+        if (isMatch) visibleCount++;
+      }
+    });
+
+    if (tokens.length > 0 && visibleCount === 0) {
+      const emptyEl = document.createElement("div");
+      emptyEl.className = "cs-filter-empty search-empty-panel";
+      emptyEl.innerHTML = `
+        <div class="search-empty-title">No items in this sheet match "${this.escapeHTML(raw)}"</div>
+        <div class="search-empty-sub">Switch cheat sheet tabs above or press <strong>Ctrl+K</strong> to search across all 11 sheets at once.</div>
+      `;
+      area.appendChild(emptyEl);
     }
   }
 
