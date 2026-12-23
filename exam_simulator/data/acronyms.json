@@ -129,19 +129,19 @@
     "acronym": "ARP",
     "expansion": "Address Resolution Protocol",
     "definition": "Address Resolution Protocol",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "ARP stands for Address Resolution Protocol. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize ARP (Address Resolution Protocol) as an official objective standard under Domain 1.0."
+    "domain": 3,
+    "category": "Network Security & Architecture",
+    "explanation": "Layer 2/3 network protocol that resolves IPv4 addresses into physical MAC addresses on a local broadcast domain using broadcast ARP Requests and cached unicast ARP Replies.",
+    "exam_tip": "Stateless and unauthenticated—vulnerable to ARP Spoofing/Poisoning (on-path/MitM). Mitigate with Dynamic ARP Inspection (DAI) on managed switches and static ARP entries."
   },
   {
     "acronym": "ASLR",
     "expansion": "Address Space Layout Randomization",
     "definition": "Address Space Layout Randomization",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "ASLR stands for Address Space Layout Randomization. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize ASLR (Address Space Layout Randomization) as an official objective standard under Domain 1.0."
+    "domain": 2,
+    "category": "Application Security & Architecture",
+    "explanation": "OS memory-protection mechanism that randomizes the base memory addresses of a process's stack, heap, shared libraries, and executable code each time a program starts.",
+    "exam_tip": "Defeats buffer overflow and Return-Oriented Programming (ROP) exploits that rely on predictable memory addresses; pairs with DEP/NX (Data Execution Prevention)."
   },
   {
     "acronym": "AUP",
@@ -156,19 +156,19 @@
     "acronym": "AV",
     "expansion": "Antivirus",
     "definition": "Antivirus",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "AV stands for Antivirus. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize AV (Antivirus) as an official objective standard under Domain 1.0."
+    "domain": 4,
+    "category": "Security Operations & Monitoring",
+    "explanation": "Endpoint security software that detects, quarantines, and removes malicious files and processes using known malware signatures, heuristic code analysis, and behavioral monitoring.",
+    "exam_tip": "Signature-based AV cannot detect novel zero-day or polymorphic malware; modern enterprises pair or replace it with behavioral EDR/XDR agents."
   },
   {
     "acronym": "BASH",
     "expansion": "Bourne Again Shell",
     "definition": "Bourne Again Shell",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "BASH stands for Bourne Again Shell. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize BASH (Bourne Again Shell) as an official objective standard under Domain 1.0."
+    "domain": 4,
+    "category": "Security Operations & Monitoring",
+    "explanation": "Standard Unix/Linux POSIX-compliant command-line shell and scripting language used to automate administration, log parsing, incident response, and security orchestration workflows.",
+    "exam_tip": "CompTIA contrasts Bash (Linux/macOS) with PowerShell (Windows) and Python for SecOps automation; attackers also abuse Bash for Living-off-the-Land (LotL) and reverse shells."
   },
   {
     "acronym": "BCP",
@@ -210,19 +210,19 @@
     "acronym": "BPA",
     "expansion": "Business Partners Agreement",
     "definition": "Business Partners Agreement",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "BPA stands for Business Partners Agreement. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize BPA (Business Partners Agreement) as an official objective standard under Domain 1.0."
+    "domain": 5,
+    "category": "Risk Management & Compliance",
+    "explanation": "Legally binding commercial contract between collaborating business entities defining ownership stakes, financial liabilities, data-sharing boundaries, operational duties, and dispute resolution.",
+    "exam_tip": "Contrast third-party agreements: BPA (binding business partnership), MOU/MOA (non-binding intent), ISA (technical interconnection rules), SLA (uptime metrics), NDA (confidentiality)."
   },
   {
     "acronym": "BPDU",
     "expansion": "Bridge Protocol Data Unit",
     "definition": "Bridge Protocol Data Unit",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "BPDU stands for Bridge Protocol Data Unit. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize BPDU (Bridge Protocol Data Unit) as an official objective standard under Domain 1.0."
+    "domain": 3,
+    "category": "Network Security & Architecture",
+    "explanation": "Layer 2 Ethernet control frames exchanged every 2 seconds between switches running Spanning Tree Protocol (STP, IEEE 802.1D) to elect a root bridge and prevent switching loops.",
+    "exam_tip": "Attackers inject spoofed BPDUs with a lower Bridge ID to hijack the root bridge and intercept LAN traffic. Mitigate with BPDU Guard and Root Guard on switch access ports."
   },
   {
     "acronym": "BYOD",
@@ -282,19 +282,19 @@
     "acronym": "CCMP",
     "expansion": "Counter Mode/CBC-MAC Protocol",
     "definition": "Counter Mode/CBC-MAC Protocol",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "CCMP stands for Counter Mode/CBC-MAC Protocol. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize CCMP (Counter Mode/CBC-MAC Protocol) as an official objective standard under Domain 1.0."
+    "domain": 4,
+    "category": "Network Security & Architecture",
+    "explanation": "IEEE 802.11i wireless encryption protocol mandated by WPA2 that pairs AES in Counter Mode (CTR) for confidentiality with CBC-MAC for frame integrity and authentication using 128-bit keys.",
+    "exam_tip": "Replaced broken TKIP/RC4 from WPA1. WPA2 uses AES-CCMP; WPA3 upgrades key exchange to SAE (Dragonfly) and adds optional 192-bit GCMP-256 in Enterprise mode."
   },
   {
     "acronym": "CCTV",
     "expansion": "Closed-circuit Television",
     "definition": "Closed-circuit Television",
     "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "CCTV stands for Closed-circuit Television. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize CCTV (Closed-circuit Television) as an official objective standard under Domain 1.0."
+    "category": "Physical & Endpoint Security",
+    "explanation": "Private video surveillance system transmitting live camera feeds over dedicated coax or IP networks to authorized monitors and NVR/DVR storage for physical perimeter and facility oversight.",
+    "exam_tip": "Serves as both a detective and deterrent physical control. Eliminate blind spots, restrict physical tampering, and harden IP cameras by changing default credentials and isolating VLANs."
   },
   {
     "acronym": "CERT",
@@ -318,28 +318,28 @@
     "acronym": "CHAP",
     "expansion": "Challenge Handshake Authentication Protocol",
     "definition": "Challenge Handshake Authentication Protocol",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "CHAP stands for Challenge Handshake Authentication Protocol. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize CHAP (Challenge Handshake Authentication Protocol) as an official objective standard under Domain 1.0."
+    "domain": 4,
+    "category": "Identity & Access Management",
+    "explanation": "PPP authentication protocol using a three-way challenge-response handshake where the server sends a random nonce and the client hashes the nonce plus its shared secret (MD5) instead of sending cleartext passwords.",
+    "exam_tip": "Safer than cleartext PAP and resists replay attacks via periodic re-challenges, but requires reversible/plaintext server secret storage; replaced in modern networks by EAP-TLS."
   },
   {
     "acronym": "CIA",
     "expansion": "Confidentiality, Integrity, Availability",
     "definition": "Confidentiality, Integrity, Availability",
     "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "CIA stands for Confidentiality, Integrity, Availability. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize CIA (Confidentiality, Integrity, Availability) as an official objective standard under Domain 1.0."
+    "category": "Security Architecture & Defense",
+    "explanation": "Foundational cybersecurity triad defining the three core security goals: preventing unauthorized data disclosure (Confidentiality), preventing unauthorized alteration (Integrity), and guaranteeing reliable uptime/access (Availability).",
+    "exam_tip": "Map controls to CIA: Encryption & ACLs = Confidentiality; Hashing, Digital Signatures & FIM = Integrity; RAID, Failover, UPS & DDoS mitigation = Availability."
   },
   {
     "acronym": "CIO",
     "expansion": "Chief Information Officer",
     "definition": "Chief Information Officer",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "CIO stands for Chief Information Officer. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize CIO (Chief Information Officer) as an official objective standard under Domain 1.0."
+    "domain": 5,
+    "category": "Risk Management & Compliance",
+    "explanation": "Senior executive responsible for aligning internal enterprise IT strategy, infrastructure operations, business software systems, and technology budgets with corporate objectives.",
+    "exam_tip": "Know executive governance roles: CIO manages internal IT operations/strategy, CISO leads the information security program, and CTO drives external technology/product innovation."
   },
   {
     "acronym": "CIRT",
@@ -354,28 +354,28 @@
     "acronym": "CMS",
     "expansion": "Content Management System",
     "definition": "Content Management System",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "CMS stands for Content Management System. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize CMS (Content Management System) as an official objective standard under Domain 1.0."
+    "domain": 2,
+    "category": "Application Security & Architecture",
+    "explanation": "Database-backed web application platform (e.g., WordPress, Drupal, Joomla) that allows users to create, edit, and publish web content through web interfaces and extensible third-party plugins.",
+    "exam_tip": "High-frequency web attack surface on SY0-701: unpatched CMS cores, themes, and third-party plugins routinely introduce SQLi, XSS, RCE, and supply-chain vulnerabilities."
   },
   {
     "acronym": "COBO",
     "expansion": "Corporate-owned, Business-only",
     "definition": "Corporate-owned, Business-only",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "COBO stands for Corporate-owned, Business-only. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize COBO (Corporate-owned, Business-only) as an official objective standard under Domain 1.0."
+    "domain": 4,
+    "category": "Physical & Endpoint Security",
+    "explanation": "Enterprise mobile deployment model in which the organization purchases, owns, and fully manages the device via MDM/UEM while strictly prohibiting personal apps, accounts, or non-work usage.",
+    "exam_tip": "Offers maximum corporate control and minimum data-leakage risk. Compare: BYOD (user-owned), CYOD (user selects from approved list), COPE (corp-owned, personal use allowed)."
   },
   {
     "acronym": "COOP",
     "expansion": "Continuity of Operation Planning",
     "definition": "Continuity of Operation Planning",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "COOP stands for Continuity of Operation Planning. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize COOP (Continuity of Operation Planning) as an official objective standard under Domain 1.0."
+    "domain": 3,
+    "category": "Risk Management & Compliance",
+    "explanation": "Strategic organizational resilience plan detailing how mission-essential functions are sustained or rapidly resumed across alternate sites, personnel, and IT systems during major disruptions.",
+    "exam_tip": "Closely paired with BCP, DRP, and BIA recovery metrics (RTO, RPO, MTTR). Ensures uninterrupted delivery of critical operations during disasters, outages, or cyberattacks."
   },
   {
     "acronym": "COPE",
@@ -400,9 +400,9 @@
     "expansion": "Cyclical Redundancy Check",
     "definition": "Cyclical Redundancy Check",
     "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "CRC stands for Cyclical Redundancy Check. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize CRC (Cyclical Redundancy Check) as an official objective standard under Domain 1.0."
+    "category": "Cryptography & PKI",
+    "explanation": "Non-cryptographic polynomial error-detecting checksum appended to network frames (such as Ethernet FCS) and storage blocks to detect accidental bit corruption during transit or storage.",
+    "exam_tip": "Classic exam trap! CRC detects accidental transmission errors ONLY—it is NOT cryptographically secure and can be easily forged; use SHA-256 or HMAC for security integrity."
   },
   {
     "acronym": "CRL",
@@ -463,18 +463,18 @@
     "expansion": "Counter Mode",
     "definition": "Counter Mode",
     "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "CTM stands for Counter Mode. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize CTM (Counter Mode) as an official objective standard under Domain 1.0."
+    "category": "Cryptography & PKI",
+    "explanation": "Block cipher mode of operation (commonly abbreviated CTR) that converts a block cipher like AES into a parallelizable stream cipher by encrypting an incrementing nonce-plus-counter and XORing it with plaintext.",
+    "exam_tip": "Fast, supports random access without padding, and underpins AES-GCM and AES-CCMP—but reusing the same nonce with the same key fatally breaks confidentiality."
   },
   {
     "acronym": "CTO",
     "expansion": "Chief Technology Officer",
     "definition": "Chief Technology Officer",
-    "domain": 4,
-    "category": "General Security Concept",
-    "explanation": "CTO stands for Chief Technology Officer. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize CTO (Chief Technology Officer) as an official objective standard under Domain 4.0."
+    "domain": 5,
+    "category": "Risk Management & Compliance",
+    "explanation": "Senior executive leading external-facing technology vision, software/product architecture, engineering R&D, and adoption of emerging technologies to advance business products.",
+    "exam_tip": "Distinguish governance roles: CTO oversees customer-facing technology and product architecture; CIO manages internal corporate IT operations; CISO owns enterprise security risk."
   },
   {
     "acronym": "CVE",
@@ -498,10 +498,10 @@
     "acronym": "CYOD",
     "expansion": "Choose Your Own Device",
     "definition": "Choose Your Own Device",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "CYOD stands for Choose Your Own Device. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize CYOD (Choose Your Own Device) as an official objective standard under Domain 1.0."
+    "domain": 4,
+    "category": "Physical & Endpoint Security",
+    "explanation": "Mobile deployment model allowing employees to choose a device from an IT-vetted catalog of approved models that are typically corporate-owned or subsidized and enrolled in MDM/UEM before access.",
+    "exam_tip": "Strikes a balance between BYOD flexibility and COBO standardization—reduces OS fragmentation and unsupported-hardware risks while improving user adoption."
   },
   {
     "acronym": "DAC",
@@ -570,10 +570,10 @@
     "acronym": "DLL",
     "expansion": "Dynamic Link Library",
     "definition": "Dynamic Link Library",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "DLL stands for Dynamic Link Library. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize DLL (Dynamic Link Library) as an official objective standard under Domain 1.0."
+    "domain": 2,
+    "category": "Application Security & Architecture",
+    "explanation": "Microsoft Windows shared library module containing executable code, APIs, and resources loaded dynamically into a process's address space at runtime to enable modular code reuse.",
+    "exam_tip": "Abused via DLL Injection (forcing a running process to load malicious code) and DLL Hijacking/Search Order Hijacking (planting a rogue DLL ahead of legitimate system paths)."
   },
   {
     "acronym": "DLP",
@@ -625,9 +625,9 @@
     "expansion": "Data Privacy Officer",
     "definition": "Data Privacy Officer",
     "domain": 5,
-    "category": "General Security Concept",
-    "explanation": "DPO stands for Data Privacy Officer. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize DPO (Data Privacy Officer) as an official objective standard under Domain 5.0."
+    "category": "Risk Management & Compliance",
+    "explanation": "Independent privacy compliance leader (mandated under regulations such as GDPR) responsible for overseeing personal data governance, Data Protection Impact Assessments, breach notices, and regulator liaison.",
+    "exam_tip": "Key GDPR role (72-hour breach reporting, data subject rights). Distinct from Data Owner (business decision-maker) and Data Custodian (technical IT administrator)."
   },
   {
     "acronym": "DRP",
@@ -651,10 +651,10 @@
     "acronym": "DSL",
     "expansion": "Digital Subscriber Line",
     "definition": "Digital Subscriber Line",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "DSL stands for Digital Subscriber Line. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize DSL (Digital Subscriber Line) as an official objective standard under Domain 1.0."
+    "domain": 3,
+    "category": "Network Security & Architecture",
+    "explanation": "Broadband WAN connectivity technology transmitting high-speed digital data over existing copper POTS telephone lines on higher frequency bands simultaneously with analog voice service.",
+    "exam_tip": "Provides a dedicated local copper loop to the ISP central office (unlike shared coaxial cable), though speed degrades significantly with physical distance from the provider's CO."
   },
   {
     "acronym": "EAP",
@@ -732,10 +732,10 @@
     "acronym": "ESN",
     "expansion": "Electronic Serial Number",
     "definition": "Electronic Serial Number",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "ESN stands for Electronic Serial Number. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize ESN (Electronic Serial Number) as an official objective standard under Domain 1.0."
+    "domain": 4,
+    "category": "Physical & Endpoint Security",
+    "explanation": "Unique 32-bit hardware identifier permanently programmed by the manufacturer into legacy CDMA cellular devices (superseded by MEID and GSM's IMEI) to uniquely identify mobile hardware on carrier networks.",
+    "exam_tip": "Used for mobile asset inventory and carrier blacklisting; attackers historically cloned ESNs/IMEIs to spoof legitimate devices or bypass carrier network blocks."
   },
   {
     "acronym": "ESP",
@@ -750,10 +750,10 @@
     "acronym": "EULA",
     "expansion": "End User License Agreement",
     "definition": "End User License Agreement",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "EULA stands for End User License Agreement. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize EULA (End User License Agreement) as an official objective standard under Domain 1.0."
+    "domain": 5,
+    "category": "Risk Management & Compliance",
+    "explanation": "Legally binding software license contract between a vendor and end user specifying permitted installation seats, usage restrictions, telemetry consent, reverse-engineering bans, and liability limits.",
+    "exam_tip": "Violating EULA seat counts or redistribution rules creates legal and software licensing compliance exposure tracked through Software Asset Management (SAM)."
   },
   {
     "acronym": "FACL",
@@ -777,10 +777,10 @@
     "acronym": "FIM",
     "expansion": "File Integrity Management",
     "definition": "File Integrity Management",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "FIM stands for File Integrity Management. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize FIM (File Integrity Management) as an official objective standard under Domain 1.0."
+    "domain": 4,
+    "category": "Security Operations & Monitoring",
+    "explanation": "Host security control (also File Integrity Monitoring) that computes cryptographic hash baselines (e.g., SHA-256) of critical OS binaries, system files, and configurations and alerts whenever unauthorized changes occur.",
+    "exam_tip": "Detective integrity control (e.g., Tripwire, Wazuh, OSSEC) that catches rootkits, web shells, and unauthorized config drift; explicitly mandated by PCI-DSS."
   },
   {
     "acronym": "FPGA",
@@ -849,10 +849,10 @@
     "acronym": "GPO",
     "expansion": "Group Policy Object",
     "definition": "Group Policy Object",
-    "domain": 5,
-    "category": "General Security Concept",
-    "explanation": "GPO stands for Group Policy Object. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize GPO (Group Policy Object) as an official objective standard under Domain 5.0."
+    "domain": 4,
+    "category": "Security Operations & Monitoring",
+    "explanation": "Windows Active Directory policy container that centrally deploys, enforces, and audits OS security baselines, password/lockout rules, firewall profiles, and software restrictions across domains and OUs.",
+    "exam_tip": "Primary technical mechanism for Configuration Enforcement and Windows OS Hardening; periodically reapplies settings to automatically eliminate configuration drift."
   },
   {
     "acronym": "GPS",
@@ -894,10 +894,10 @@
     "acronym": "HDD",
     "expansion": "Hard Disk Drive",
     "definition": "Hard Disk Drive",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "HDD stands for Hard Disk Drive. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize HDD (Hard Disk Drive) as an official objective standard under Domain 1.0."
+    "domain": 4,
+    "category": "Physical & Endpoint Security",
+    "explanation": "Non-volatile electromechanical mass storage device recording binary data magnetically onto rapidly spinning disks (platters) read and written by moving read/write actuator heads.",
+    "exam_tip": "Critical SY0-701 sanitization contrast: magnetic HDDs CAN be sanitized by degaussing or overwriting; flash SSDs CANNOT be degaussed and require cryptographic erasure or physical shredding."
   },
   {
     "acronym": "HIDS",
@@ -1056,10 +1056,10 @@
     "acronym": "IM",
     "expansion": "Instant Messaging",
     "definition": "Instant Messaging",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "IM stands for Instant Messaging. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize IM (Instant Messaging) as an official objective standard under Domain 1.0."
+    "domain": 2,
+    "category": "Threat Actors & Attacks",
+    "explanation": "Real-time text, link, and file-transfer collaboration platforms (e.g., Slack, Microsoft Teams, WhatsApp) operating over IP networks for instant enterprise or consumer messaging.",
+    "exam_tip": "Message-based threat vector (Domain 2.2): exploited for social engineering, phishing links, malware delivery, and unmonitored shadow IT data exfiltration; control via DLP and policy."
   },
   {
     "acronym": "IMAP",
@@ -1137,10 +1137,10 @@
     "acronym": "ISSO",
     "expansion": "Information Systems Security Officer",
     "definition": "Information Systems Security Officer",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "ISSO stands for Information Systems Security Officer. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize ISSO (Information Systems Security Officer) as an official objective standard under Domain 1.0."
+    "domain": 5,
+    "category": "Risk Management & Compliance",
+    "explanation": "Operational security specialist assigned to oversee day-to-day security posture, continuous monitoring, control maintenance, and compliance evidence for specific designated information systems.",
+    "exam_tip": "Operates under the CISO or Authorizing Official (notably in NIST RMF/government programs) to maintain a system's ongoing compliance with its Authority to Operate (ATO)."
   },
   {
     "acronym": "IV",
@@ -1165,9 +1165,9 @@
     "expansion": "Key Encryption Key",
     "definition": "Key Encryption Key",
     "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "KEK stands for Key Encryption Key. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize KEK (Key Encryption Key) as an official objective standard under Domain 1.0."
+    "category": "Cryptography & PKI",
+    "explanation": "Dedicated cryptographic key used exclusively to encrypt (wrap) and protect Data Encryption Keys (DEKs) at rest or in transit within envelope encryption and HSM/KMS key hierarchies.",
+    "exam_tip": "Allows fast cryptographic key rotation without re-encrypting terabytes of stored data—rotate the KEK and re-wrap only the small DEKs. Safeguarded inside an HSM or Cloud KMS."
   },
   {
     "acronym": "L2TP",
@@ -1227,10 +1227,10 @@
     "acronym": "MBR",
     "expansion": "Master Boot Record",
     "definition": "Master Boot Record",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "MBR stands for Master Boot Record. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize MBR (Master Boot Record) as an official objective standard under Domain 1.0."
+    "domain": 2,
+    "category": "Threat Actors & Attacks",
+    "explanation": "Legacy first 512-byte sector of a partitioned disk storing the partition table and initial bootloader machine code invoked by BIOS prior to loading the operating system kernel.",
+    "exam_tip": "Targeted by bootkits/rootkits and destructive wiper malware (e.g., NotPetya) for pre-OS persistence or unbootable sabotage; mitigate by migrating to UEFI + GPT with Secure Boot."
   },
   {
     "acronym": "MD5",
@@ -1299,10 +1299,10 @@
     "acronym": "MMS",
     "expansion": "Multimedia Message Service",
     "definition": "Multimedia Message Service",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "MMS stands for Multimedia Message Service. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize MMS (Multimedia Message Service) as an official objective standard under Domain 1.0."
+    "domain": 2,
+    "category": "Threat Actors & Attacks",
+    "explanation": "Cellular messaging standard extending SMS to send rich multimedia payloads (images, audio, video, group messages) across mobile carrier packet data networks.",
+    "exam_tip": "Mobile message-based attack vector used in smishing and zero-click media-parsing exploits (e.g., Stagefright); carries greater binary exploitation risk than plain-text SMS."
   },
   {
     "acronym": "MOA",
@@ -1335,19 +1335,19 @@
     "acronym": "MSA",
     "expansion": "Master Service Agreement",
     "definition": "Master Service Agreement",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "MSA stands for Master Service Agreement. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize MSA (Master Service Agreement) as an official objective standard under Domain 1.0."
+    "domain": 5,
+    "category": "Risk Management & Compliance",
+    "explanation": "Overarching umbrella legal contract between a buyer and service provider establishing baseline commercial terms, liability caps, IP ownership, confidentiality, and security duties for future engagements.",
+    "exam_tip": "Eliminates renegotiating core legal terms for every engagement—individual projects are then executed quickly under the MSA via a Statement of Work (SOW) or Work Order (WO)."
   },
   {
     "acronym": "MSCHAP",
     "expansion": "Microsoft Challenge Handshake Authentication Protocol",
     "definition": "Microsoft Challenge Handshake Authentication Protocol",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "MSCHAP stands for Microsoft Challenge Handshake Authentication Protocol. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize MSCHAP (Microsoft Challenge Handshake Authentication Protocol) as an official objective standard under Domain 1.0."
+    "domain": 4,
+    "category": "Identity & Access Management",
+    "explanation": "Microsoft's proprietary extension to CHAP (v1 and v2) utilizing NTLM hashes and DES encryption for challenge-response authentication in legacy Windows PPTP VPNs and RADIUS/PEAP deployments.",
+    "exam_tip": "MS-CHAPv1 and MS-CHAPv2 are cryptographically weak (susceptible to offline DES cracking of captured handshakes); never deploy bare—wrap inside an outer TLS tunnel (PEAP) or use EAP-TLS."
   },
   {
     "acronym": "MSP",
@@ -1407,10 +1407,10 @@
     "acronym": "MX",
     "expansion": "Mail Exchange",
     "definition": "Mail Exchange",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "MX stands for Mail Exchange. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize MX (Mail Exchange) as an official objective standard under Domain 1.0."
+    "domain": 4,
+    "category": "Network Security & Architecture",
+    "explanation": "DNS resource record designating the authoritative mail servers and preference priorities responsible for receiving incoming SMTP email traffic for a domain.",
+    "exam_tip": "Secure email gateways inspect inbound mail by pointing the domain's MX record to the gateway first; works alongside DNS TXT records (SPF, DKIM, DMARC) to block email spoofing."
   },
   {
     "acronym": "NAC",
@@ -1453,9 +1453,9 @@
     "expansion": "Next-generation Firewall",
     "definition": "Next-generation Firewall",
     "domain": 3,
-    "category": "General Security Concept",
-    "explanation": "NGFW stands for Next-generation Firewall. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize NGFW (Next-generation Firewall) as an official objective standard under Domain 3.0."
+    "category": "Security Architecture & Defense",
+    "explanation": "Layer 7 (Application Layer) stateful firewall combining Deep Packet Inspection (DPI), application-level visibility, inline IPS, TLS decryption, user-identity policy, and threat-intelligence feeds.",
+    "exam_tip": "Unlike basic port/IP packet filters, an NGFW enforces app-specific policy (e.g., allow HTTPS while blocking Dropbox uploads) and inspects decrypted payloads for malware/C2."
   },
   {
     "acronym": "NIDS",
@@ -1489,9 +1489,9 @@
     "expansion": "New Technology File System",
     "definition": "New Technology File System",
     "domain": 4,
-    "category": "General Security Concept",
-    "explanation": "NTFS stands for New Technology File System. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize NTFS (New Technology File System) as an official objective standard under Domain 4.0."
+    "category": "Physical & Endpoint Security",
+    "explanation": "Default Microsoft Windows journaling file system providing granular ACL permissions, Encrypting File System (EFS), Volume Shadow Copies, disk quotas, and Alternate Data Streams (ADS).",
+    "exam_tip": "Exam traps: NTFS Alternate Data Streams (ADS) can conceal hidden malware payloads inside legitimate files; when combining NTFS + SMB Share permissions, the most restrictive permission applies."
   },
   {
     "acronym": "NTLM",
@@ -1560,19 +1560,19 @@
     "acronym": "OSPF",
     "expansion": "Open Shortest Path First",
     "definition": "Open Shortest Path First",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "OSPF stands for Open Shortest Path First. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize OSPF (Open Shortest Path First) as an official objective standard under Domain 1.0."
+    "domain": 3,
+    "category": "Network Security & Architecture",
+    "explanation": "Open-standard Layer 3 link-state Interior Gateway Protocol (IP protocol 89) using Dijkstra's shortest-path-first algorithm to dynamically calculate loop-free routing tables within an autonomous system.",
+    "exam_tip": "Unauthenticated OSPF is vulnerable to malicious route injection and traffic redirection; harden with cryptographic neighbor authentication (HMAC-SHA) and passive interfaces on access VLANs."
   },
   {
     "acronym": "OT",
     "expansion": "Operational Technology",
     "definition": "Operational Technology",
-    "domain": 4,
-    "category": "General Security Concept",
-    "explanation": "OT stands for Operational Technology. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize OT (Operational Technology) as an official objective standard under Domain 4.0."
+    "domain": 3,
+    "category": "Security Architecture & Defense",
+    "explanation": "Hardware and software systems (ICS, SCADA, PLCs, RTUs) that directly monitor and control physical industrial equipment, utilities, power grids, water plants, and manufacturing lines.",
+    "exam_tip": "Inverted CIA priority: OT prioritizes Availability and human Safety over Confidentiality. Often runs legacy unpatchable firmware—protect via air-gapping, Purdue Model segmentation, and data diodes."
   },
   {
     "acronym": "OTA",
@@ -1683,22 +1683,22 @@
     "exam_tip": "The primary artifact for digital network forensics, packet analysis, and reconstructing security incident payloads."
   },
   {
-    "acronym": "PCI",
-    "expansion": "DSS Payment Card Industry Data Security Standard",
-    "definition": "DSS Payment Card Industry Data Security Standard",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "PCI stands for DSS Payment Card Industry Data Security Standard. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize PCI (DSS Payment Card Industry Data Security Standard) as an official objective standard under Domain 1.0."
+    "acronym": "PCI-DSS",
+    "expansion": "Payment Card Industry Data Security Standard",
+    "definition": "Payment Card Industry Data Security Standard",
+    "domain": 5,
+    "category": "Risk Management & Compliance",
+    "explanation": "Global card-industry security standard requiring any merchant, processor, or service provider that stores, processes, or transmits cardholder data to enforce encryption, segmentation, FIM, and regular vulnerability scans.",
+    "exam_tip": "Contractual industry regulation (NOT a government statute like HIPAA or GDPR). Non-compliance leads to steep fines, increased processing fees, or loss of credit card processing rights."
   },
   {
     "acronym": "PDU",
     "expansion": "Power Distribution Unit",
     "definition": "Power Distribution Unit",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "PDU stands for Power Distribution Unit. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize PDU (Power Distribution Unit) as an official objective standard under Domain 1.0."
+    "domain": 3,
+    "category": "Physical & Endpoint Security",
+    "explanation": "Rack-mounted power distribution assembly that delivers conditioned electrical power from a UPS or generator to server rack equipment, with metered/switched models enabling load tracking and remote outlet cycling.",
+    "exam_tip": "Power resilience (Domain 3.4): deploy dual A/B PDUs fed from independent power circuits and UPS units into dual-PSU servers to eliminate single points of electrical failure."
   },
   {
     "acronym": "PEAP",
@@ -1713,46 +1713,46 @@
     "acronym": "PED",
     "expansion": "Personal Electronic Device",
     "definition": "Personal Electronic Device",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "PED stands for Personal Electronic Device. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize PED (Personal Electronic Device) as an official objective standard under Domain 1.0."
+    "domain": 4,
+    "category": "Physical & Endpoint Security",
+    "explanation": "Any portable consumer electronic device (smartphones, tablets, smartwatches, USB flash drives, personal laptops) capable of storing, capturing, or transmitting sensitive organizational data.",
+    "exam_tip": "High insider-exfiltration and rogue-wireless risk in restricted facilities (SCIFs, data centers). Mitigated via Acceptable Use Policies (AUP), MDM/UEM, NAC, and physical Faraday lockers."
   },
   {
     "acronym": "PEM",
     "expansion": "Privacy Enhanced Mail",
     "definition": "Privacy Enhanced Mail",
-    "domain": 5,
-    "category": "General Security Concept",
-    "explanation": "PEM stands for Privacy Enhanced Mail. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize PEM (Privacy Enhanced Mail) as an official objective standard under Domain 5.0."
+    "domain": 1,
+    "category": "Cryptography & PKI",
+    "explanation": "Base64-encoded ASCII text container format (.pem, .crt, .cer, .key) delimited by -----BEGIN CERTIFICATE----- headers used to store and transfer X.509 certificates, CA chains, and private keys.",
+    "exam_tip": "Human-readable ASCII format standard on Linux, Apache, and Nginx—contrast with raw binary .der files and password-protected binary .pfx/.p12 (PKCS#12) key bundles."
   },
   {
     "acronym": "PFS",
     "expansion": "Perfect Forward Secrecy",
     "definition": "Perfect Forward Secrecy",
     "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "PFS stands for Perfect Forward Secrecy. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize PFS (Perfect Forward Secrecy) as an official objective standard under Domain 1.0."
+    "category": "Cryptography & PKI",
+    "explanation": "Cryptographic security property achieved via ephemeral key exchange (ECDHE/DHE) that derives a unique, temporary session key for every TLS connection and immediately discards it afterward.",
+    "exam_tip": "Prevents 'harvest now, decrypt later' attacks: even if a server's long-term private key is later compromised, attackers CANNOT decrypt past recorded sessions. Mandatory in TLS 1.3."
   },
   {
     "acronym": "PGP",
     "expansion": "Pretty Good Privacy",
     "definition": "Pretty Good Privacy",
-    "domain": 5,
-    "category": "General Security Concept",
-    "explanation": "PGP stands for Pretty Good Privacy. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize PGP (Pretty Good Privacy) as an official objective standard under Domain 5.0."
+    "domain": 1,
+    "category": "Cryptography & PKI",
+    "explanation": "Hybrid cryptographic program combining fast symmetric encryption (e.g., AES) for payload confidentiality with asymmetric public-key encryption (RSA/ECC) and digital signatures for end-to-end email and file protection.",
+    "exam_tip": "Uses a decentralized 'Web of Trust' (peer-signed keys) rather than hierarchical CAs like S/MIME. Open-source equivalent implementing OpenPGP is GPG (GNU Privacy Guard)."
   },
   {
     "acronym": "PHI",
     "expansion": "Personal Health Information",
     "definition": "Personal Health Information",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "PHI stands for Personal Health Information. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize PHI (Personal Health Information) as an official objective standard under Domain 1.0."
+    "domain": 5,
+    "category": "Risk Management & Compliance",
+    "explanation": "Individually identifiable medical records, diagnoses, lab results, or healthcare billing details (also termed Protected Health Information; ePHI when electronic) subject to strict privacy and security safeguards.",
+    "exam_tip": "Regulated in the U.S. under HIPAA and HITECH. Mandates encryption at rest/in transit, Business Associate Agreements (BAAs) with third-party handlers, strict RBAC, and audit logs."
   },
   {
     "acronym": "PII",
@@ -1777,9 +1777,9 @@
     "expansion": "Public Key Cryptography Standards",
     "definition": "Public Key Cryptography Standards",
     "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "PKCS stands for Public Key Cryptography Standards. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize PKCS (Public Key Cryptography Standards) as an official objective standard under Domain 1.0."
+    "category": "Cryptography & PKI",
+    "explanation": "Family of widely deployed RSA Laboratories cryptographic standards defining interoperable data formats for keys, certificates, and requests—notably PKCS#7 (.p7b chains), PKCS#10 (CSRs), and PKCS#12 (.pfx/.p12).",
+    "exam_tip": "Must-know format: PKCS#12 (.p12 / .pfx) is an encrypted, password-protected binary bundle packaging BOTH a public X.509 certificate chain AND its matching private key."
   },
   {
     "acronym": "PKI",
@@ -1840,9 +1840,9 @@
     "expansion": "Pan-tilt-zoom",
     "definition": "Pan-tilt-zoom",
     "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "PTZ stands for Pan-tilt-zoom. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize PTZ (Pan-tilt-zoom) as an official objective standard under Domain 1.0."
+    "category": "Physical & Endpoint Security",
+    "explanation": "Motorized surveillance camera supporting remote horizontal rotation (pan), vertical tilt, and optical magnification (zoom) to actively follow subjects across large physical perimeters.",
+    "exam_tip": "Physical detective/deterrent control paired with security personnel or motion triggers; because a PTZ camera looks in one direction at a time, pair with fixed cameras to avoid blind spots."
   },
   {
     "acronym": "PUP",
@@ -1866,19 +1866,19 @@
     "acronym": "RACE",
     "expansion": "Research and Development in Advanced Communications Technologies in Europe",
     "definition": "Research and Development in Advanced Communications Technologies in Europe",
-    "domain": 4,
-    "category": "General Security Concept",
-    "explanation": "RACE stands for Research and Development in Advanced Communications Technologies in Europe. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize RACE (Research and Development in Advanced Communications Technologies in Europe) as an official objective standard under Domain 4.0."
+    "domain": 1,
+    "category": "Cryptography & PKI",
+    "explanation": "European Union telecommunications research program (1988–1995) that funded broadband networking standards and the RIPE cryptographic consortium behind the RIPEMD hash algorithm family.",
+    "exam_tip": "Tested on SY0-701 mainly as the acronym origin of RIPEMD (RACE Integrity Primitives Evaluation Message Digest), an open 160-bit alternative to SHA-1."
   },
   {
     "acronym": "RAD",
     "expansion": "Rapid Application Development",
     "definition": "Rapid Application Development",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "RAD stands for Rapid Application Development. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize RAD (Rapid Application Development) as an official objective standard under Domain 1.0."
+    "domain": 2,
+    "category": "Application Security & Architecture",
+    "explanation": "Iterative software engineering model emphasizing rapid functional prototyping, reusable components, and continuous user feedback rather than rigid upfront specifications and sequential waterfall phases.",
+    "exam_tip": "Security risk: accelerated prototyping can bypass formal threat modeling and code reviews unless automated SAST/DAST and DevSecOps security gates are built into every iteration."
   },
   {
     "acronym": "RADIUS",
@@ -1992,10 +1992,10 @@
     "acronym": "RTBH",
     "expansion": "Remotely Triggered Black Hole",
     "definition": "Remotely Triggered Black Hole",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "RTBH stands for Remotely Triggered Black Hole. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize RTBH (Remotely Triggered Black Hole) as an official objective standard under Domain 1.0."
+    "domain": 2,
+    "category": "Network Security & Architecture",
+    "explanation": "BGP-based DDoS mitigation technique where an ISP or edge router advertises a special route redirecting all traffic destined for a targeted IP address into a null interface (Null0) to silently drop it.",
+    "exam_tip": "Rapidly stops volumetric DDoS floods from saturating core links, but drops legitimate traffic to the victim IP too (blackholing/sinkholing)—contrast with scrubbing centers or BGP Flowspec."
   },
   {
     "acronym": "RTO",
@@ -2019,19 +2019,19 @@
     "acronym": "RTP",
     "expansion": "Real-time Transport Protocol",
     "definition": "Real-time Transport Protocol",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "RTP stands for Real-time Transport Protocol. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize RTP (Real-time Transport Protocol) as an official objective standard under Domain 1.0."
+    "domain": 3,
+    "category": "Network Security & Architecture",
+    "explanation": "UDP-based transport protocol (typically dynamic ports 16384–32767) delivering real-time VoIP audio and video streams with sequence numbers and timestamps to control packet jitter and ordering.",
+    "exam_tip": "Sends voice/video payloads in unencrypted CLEARTEXT by default! Always secure VoIP media with SRTP (AES encryption) and protect SIP call setup signaling with SIPS/TLS."
   },
   {
     "acronym": "S/MIME",
     "expansion": "Secure/Multipurpose Internet Mail Extensions",
     "definition": "Secure/Multipurpose Internet Mail Extensions",
     "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "S/MIME stands for Secure/Multipurpose Internet Mail Extensions. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize S/MIME (Secure/Multipurpose Internet Mail Extensions) as an official objective standard under Domain 1.0."
+    "category": "Cryptography & PKI",
+    "explanation": "Cryptographic email standard using X.509 PKI certificates issued by trusted Certificate Authorities to deliver end-to-end email encryption (confidentiality), digital signatures (integrity), and non-repudiation.",
+    "exam_tip": "Contrast with PGP: S/MIME relies on hierarchical PKI CAs and integrates natively with Outlook/Exchange; PGP uses a decentralized Web of Trust."
   },
   {
     "acronym": "SAE",
@@ -2064,10 +2064,10 @@
     "acronym": "SASE",
     "expansion": "Secure Access Service Edge",
     "definition": "Secure Access Service Edge",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "SASE stands for Secure Access Service Edge. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize SASE (Secure Access Service Edge) as an official objective standard under Domain 1.0."
+    "domain": 3,
+    "category": "Cloud & Virtualization",
+    "explanation": "Cloud-native architecture converging Software-Defined WAN (SD-WAN) with cloud-delivered network security controls—SWG, CASB, FWaaS, and Zero Trust Network Access (ZTNA)—at the network edge.",
+    "exam_tip": "Eliminates legacy hub-and-spoke VPN backhauling for remote/hybrid workforces by enforcing identity-based Zero Trust inspection at cloud edge PoPs closest to the user."
   },
   {
     "acronym": "SCADA",
@@ -2119,36 +2119,36 @@
     "expansion": "Software Development Lifecycle",
     "definition": "Software Development Lifecycle",
     "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "SDLC stands for Software Development Lifecycle. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize SDLC (Software Development Lifecycle) as an official objective standard under Domain 1.0."
+    "category": "Application Security & Architecture",
+    "explanation": "Structured engineering lifecycle (Planning, Requirements, Design, Development, Testing, Deployment, Maintenance) defining how software is architected, built, tested, released, and decommissioned securely.",
+    "exam_tip": "Shift-Left Security: embedding threat modeling, secure coding, and SAST/DAST early in SDLC design/build phases prevents costly production breaches and emergency patching."
   },
   {
     "acronym": "SDLM",
     "expansion": "Software Development Lifecycle Methodology",
     "definition": "Software Development Lifecycle Methodology",
-    "domain": 4,
-    "category": "General Security Concept",
-    "explanation": "SDLM stands for Software Development Lifecycle Methodology. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize SDLM (Software Development Lifecycle Methodology) as an official objective standard under Domain 4.0."
+    "domain": 1,
+    "category": "Application Security & Architecture",
+    "explanation": "Specific process framework selected to execute SDLC phases—such as Waterfall (sequential stages), Agile (iterative sprints), Spiral (risk-driven cycles), or DevSecOps (continuous CI/CD security automation).",
+    "exam_tip": "Know the security trade-offs: Waterfall leaves testing until late stages, whereas Agile and DevSecOps embed continuous automated security scans into every sprint and code commit."
   },
   {
     "acronym": "SDN",
     "expansion": "Software-defined Networking",
     "definition": "Software-defined Networking",
     "domain": 3,
-    "category": "General Security Concept",
-    "explanation": "SDN stands for Software-defined Networking. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize SDN (Software-defined Networking) as an official objective standard under Domain 3.0."
+    "category": "Network Security & Architecture",
+    "explanation": "Programmable virtualized network architecture separating the centralized Control Plane (routing and security policy orchestration) from the distributed Data Plane (packet-forwarding switches/routers) via APIs.",
+    "exam_tip": "Enables rapid microsegmentation and automated firewall policy enforcement—but the centralized SDN controller becomes a high-value target requiring strict MFA, RBAC, and hardening."
   },
   {
-    "acronym": "SE",
-    "expansion": "Linux Security-enhanced Linux",
-    "definition": "Linux Security-enhanced Linux",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "SE stands for Linux Security-enhanced Linux. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize SE (Linux Security-enhanced Linux) as an official objective standard under Domain 1.0."
+    "acronym": "SELinux",
+    "expansion": "Security-Enhanced Linux",
+    "definition": "Security-Enhanced Linux",
+    "domain": 4,
+    "category": "Physical & Endpoint Security",
+    "explanation": "Linux kernel security module enforcing Mandatory Access Control (MAC) via granular security context labels that confine processes and users to least-privilege boundaries even if root is compromised.",
+    "exam_tip": "Know its three modes: Enforcing (blocks & logs), Permissive (logs violations only—used for troubleshooting), and Disabled. Prime MAC example on SY0-701 (compare with AppArmor)."
   },
   {
     "acronym": "SED",
@@ -2183,7 +2183,7 @@
     "definition": "Secure Hash Algorithm",
     "domain": 1,
     "category": "Cryptography & PKI",
-    "explanation": "A family of cryptographic hash functions designed by the NSA and published by NIST.",
+    "explanation": "A NIST-published family of one-way cryptographic hash functions (SHA-1, SHA-2: SHA-256/SHA-512, and SHA-3/Keccak) producing fixed-length digests to verify data integrity and power digital signatures.",
     "exam_tip": "SHA-1 (160-bit) is broken and deprecated. SHA-2 (SHA-256, SHA-512) and SHA-3 are the current secure industry standards for data integrity and digital signatures."
   },
   {
@@ -2191,9 +2191,9 @@
     "expansion": "Secure Hypertext Transfer Protocol",
     "definition": "Secure Hypertext Transfer Protocol",
     "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "SHTTP stands for Secure Hypertext Transfer Protocol. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize SHTTP (Secure Hypertext Transfer Protocol) as an official objective standard under Domain 1.0."
+    "category": "Cryptography & PKI",
+    "explanation": "Obsolete 1990s HTTP protocol extension that cryptographically protected individual HTTP messages and headers independently rather than securing the entire underlying TCP session.",
+    "exam_tip": "Common SY0-701 exam distractor against HTTPS! SHTTP is deprecated and unused; modern encrypted web communications exclusively use HTTPS (HTTP over TLS on TCP port 443)."
   },
   {
     "acronym": "SIEM",
@@ -2262,10 +2262,10 @@
     "acronym": "SMTPS",
     "expansion": "Simple Mail Transfer Protocol Secure",
     "definition": "Simple Mail Transfer Protocol Secure",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "SMTPS stands for Simple Mail Transfer Protocol Secure. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize SMTPS (Simple Mail Transfer Protocol Secure) as an official objective standard under Domain 1.0."
+    "domain": 4,
+    "category": "Network Security & Architecture",
+    "explanation": "Encrypted email transmission wrapping SMTP inside a TLS tunnel—either via implicit TLS (TCP port 465) or explicit STARTTLS upgrade on mail submission (TCP port 587)—to protect credentials and messages in transit.",
+    "exam_tip": "Memorize secure vs. cleartext email ports: SMTP (25 cleartext), SMTPS/Submission (465/587 encrypted), IMAPS (993), POP3S (995)."
   },
   {
     "acronym": "SNMP",
@@ -2307,10 +2307,10 @@
     "acronym": "SOW",
     "expansion": "Statement of Work",
     "definition": "Statement of Work",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "SOW stands for Statement of Work. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize SOW (Statement of Work) as an official objective standard under Domain 1.0."
+    "domain": 5,
+    "category": "Risk Management & Compliance",
+    "explanation": "Project-specific contractual document detailing exact deliverables, technical scope boundaries, milestones, acceptance criteria, schedules, and pricing for a vendor or consulting engagement.",
+    "exam_tip": "Normally executed beneath an overarching Master Service Agreement (MSA). In penetration testing, clearly defines project deliverables alongside the Rules of Engagement (RoE)."
   },
   {
     "acronym": "SPF",
@@ -2397,10 +2397,10 @@
     "acronym": "SWG",
     "expansion": "Secure Web Gateway",
     "definition": "Secure Web Gateway",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "SWG stands for Secure Web Gateway. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize SWG (Secure Web Gateway) as an official objective standard under Domain 1.0."
+    "domain": 3,
+    "category": "Security Architecture & Defense",
+    "explanation": "Inline forward proxy or cloud security barrier positioned between internal users and the internet to enforce URL filtering, TLS decryption, malware inspection, application control, and outbound DLP.",
+    "exam_tip": "Core SASE pillar protecting outbound user web traffic from phishing, C2 callbacks, and shadow IT uploads—contrast with a WAF (reverse proxy protecting inbound web servers)."
   },
   {
     "acronym": "TACACS+",
@@ -2424,10 +2424,10 @@
     "acronym": "TCP/IP",
     "expansion": "Transmission Control Protocol/Internet Protocol",
     "definition": "Transmission Control Protocol/Internet Protocol",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "TCP/IP stands for Transmission Control Protocol/Internet Protocol. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize TCP/IP (Transmission Control Protocol/Internet Protocol) as an official objective standard under Domain 1.0."
+    "domain": 3,
+    "category": "Network Security & Architecture",
+    "explanation": "Core four-layer internet protocol suite pairing IP (logical addressing and packet routing) with TCP (reliable, ordered, connection-oriented delivery established via the three-way SYN/SYN-ACK/ACK handshake).",
+    "exam_tip": "Know TCP handshake abuse (SYN Flood exhausts half-open connection tables—mitigate with SYN cookies) and how the 4 TCP/IP layers map to the 7-layer OSI model."
   },
   {
     "acronym": "TGT",
@@ -2460,10 +2460,10 @@
     "acronym": "TOC",
     "expansion": "Time-of-check",
     "definition": "Time-of-check",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "TOC stands for Time-of-check. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize TOC (Time-of-check) as an official objective standard under Domain 1.0."
+    "domain": 2,
+    "category": "Application Security & Architecture",
+    "explanation": "Exact moment a program validates a security condition, permission, or resource state before authorizing an action—forming the first stage of a TOCTOU (Time-of-Check to Time-of-Use) race condition.",
+    "exam_tip": "Attackers exploit the microsecond window between TOC (verification) and TOU (execution) to swap a verified file or symlink with a malicious target for privilege escalation."
   },
   {
     "acronym": "TOTP",
@@ -2478,10 +2478,10 @@
     "acronym": "TOU",
     "expansion": "Time-of-use",
     "definition": "Time-of-use",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "TOU stands for Time-of-use. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize TOU (Time-of-use) as an official objective standard under Domain 1.0."
+    "domain": 2,
+    "category": "Application Security & Architecture",
+    "explanation": "Exact moment a program executes an operation or reads/writes a previously verified resource—forming the second stage of a TOCTOU race condition vulnerability.",
+    "exam_tip": "Prevent TOCTOU race conditions using atomic file operations, file-descriptor locking, and validating object handles at the instant of use instead of by mutable path names."
   },
   {
     "acronym": "TPM",
@@ -2515,18 +2515,18 @@
     "expansion": "User Acceptance Testing",
     "definition": "User Acceptance Testing",
     "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "UAT stands for User Acceptance Testing. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize UAT (User Acceptance Testing) as an official objective standard under Domain 1.0."
+    "category": "Application Security & Architecture",
+    "explanation": "Final pre-production testing phase in change management and SDLC where real business end users verify that a new or modified system satisfies functional, usability, and operational requirements before release.",
+    "exam_tip": "Executed in a staging/pre-production environment (NEVER directly in production) after unit/integration testing; UAT sign-off authorizes CAB approval for production cutover."
   },
   {
     "acronym": "UAV",
     "expansion": "Unmanned Aerial Vehicle",
     "definition": "Unmanned Aerial Vehicle",
     "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "UAV stands for Unmanned Aerial Vehicle. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize UAV (Unmanned Aerial Vehicle) as an official objective standard under Domain 1.0."
+    "category": "Physical & Endpoint Security",
+    "explanation": "Remotely piloted or autonomous aerial drone capable of flying over fences, walls, and guards to conduct optical/RF reconnaissance, deploy rogue Wi-Fi payloads, or breach physical perimeters.",
+    "exam_tip": "Physical security threat (Domain 1/2): traditional perimeter fences and bollards cannot block drones—mitigate with RF/radar drone detection, airspace monitoring, rooftop hardening, and RF shielding."
   },
   {
     "acronym": "UBA",
@@ -2559,10 +2559,10 @@
     "acronym": "UEM",
     "expansion": "Unified Endpoint Management",
     "definition": "Unified Endpoint Management",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "UEM stands for Unified Endpoint Management. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize UEM (Unified Endpoint Management) as an official objective standard under Domain 1.0."
+    "domain": 4,
+    "category": "Physical & Endpoint Security",
+    "explanation": "Centralized management platform unifying MDM (mobile devices), MAM (applications), and traditional laptop/desktop/IoT administration into a single console for patching, encryption, compliance, and remote wipe.",
+    "exam_tip": "Evolution of MDM/EMM: enforces consistent security baselines, conditional access, and data containerization across Windows, macOS, iOS, Android, and ChromeOS endpoints from one platform."
   },
   {
     "acronym": "UPS",
@@ -2658,10 +2658,10 @@
     "acronym": "VLSM",
     "expansion": "Variable Length Subnet Masking",
     "definition": "Variable Length Subnet Masking",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "VLSM stands for Variable Length Subnet Masking. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize VLSM (Variable Length Subnet Masking) as an official objective standard under Domain 1.0."
+    "domain": 3,
+    "category": "Network Security & Architecture",
+    "explanation": "IPv4 subnetting method allowing engineers to apply different CIDR subnet mask lengths across subnets within a single network block, right-sizing address pools to minimize wasted IP space.",
+    "exam_tip": "Supports clean network segmentation—carving tightly scoped subnets for DMZ, IoT, Guest, VoIP, and Management VLANs with precise firewall ACL boundaries."
   },
   {
     "acronym": "VM",
@@ -2677,9 +2677,9 @@
     "expansion": "Virtual Private Cloud",
     "definition": "Virtual Private Cloud",
     "domain": 3,
-    "category": "General Security Concept",
-    "explanation": "VPC stands for Virtual Private Cloud. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize VPC (Virtual Private Cloud) as an official objective standard under Domain 3.0."
+    "category": "Cloud & Virtualization",
+    "explanation": "Logically isolated virtual private network provisioned inside a public cloud (AWS VPC, Azure VNet, GCP VPC) giving customers full control over CIDR ranges, public/private subnets, route tables, NACLs, and Security Groups.",
+    "exam_tip": "Core cloud isolation boundary: host public web tiers in public subnets, keep databases in private subnets with no public IP, and link networks securely via VPC Peering, Transit Gateway, or VPN."
   },
   {
     "acronym": "VPN",
@@ -2712,10 +2712,10 @@
     "acronym": "WAP",
     "expansion": "Wireless Access Point",
     "definition": "Wireless Access Point",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "WAP stands for Wireless Access Point. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize WAP (Wireless Access Point) as an official objective standard under Domain 1.0."
+    "domain": 4,
+    "category": "Network Security & Architecture",
+    "explanation": "Layer 2 wireless networking device broadcasting an 802.11 Wi-Fi SSID to bridge wireless clients onto a wired Ethernet LAN while enforcing wireless encryption and authentication (WPA3-Enterprise/802.1X).",
+    "exam_tip": "Harden WAPs by disabling WPS, changing default credentials, using WPA3/802.1X with RADIUS, tuning transmit power to prevent signal bleed outside walls, and running WIPS against Rogue APs/Evil Twins."
   },
   {
     "acronym": "WEP",
@@ -2748,10 +2748,10 @@
     "acronym": "WO",
     "expansion": "Work Order",
     "definition": "Work Order",
-    "domain": 1,
-    "category": "General Security Concept",
-    "explanation": "WO stands for Work Order. It represents a core security concept, standard, or protocol in the CompTIA Security+ SY0-701 certification blueprint.",
-    "exam_tip": "Recognize WO (Work Order) as an official objective standard under Domain 1.0."
+    "domain": 5,
+    "category": "Risk Management & Compliance",
+    "explanation": "Formal operational authorization document detailing a discrete, bounded task, cost estimate, schedule, and technical instructions issued to an internal team or third-party contractor.",
+    "exam_tip": "Narrower and more tactical than a Statement of Work (SOW); commonly issued under an existing MSA to authorize specific repairs, cabling, or maintenance while preserving vendor accountability."
   },
   {
     "acronym": "WPA",

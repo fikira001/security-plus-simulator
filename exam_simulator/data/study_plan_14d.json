@@ -1,0 +1,921 @@
+{
+  "title": "14-Day CompTIA Security+ (SY0-701) Exam-Ready Master Path",
+  "totalDays": 14,
+  "description": "Strict day-by-day path covering 100% of OpenSecPlus: all 28 SY0-701 objectives & quizzes, 11 cheat sheets, 314 acronyms, 18 PBQs, daily Spaced Repetition & Interleaved practice, and full-length timed mock exams.",
+  "days": [
+    {
+      "day": 1,
+      "phase": "Phase 1: Foundations & Crypto (Domain 1.0)",
+      "title": "Baseline Diagnostic & Core Security Concepts",
+      "subtitle": "Measure your starting score, then master Controls, Zero Trust & Change Management",
+      "targetMinutes": 165,
+      "acronymTarget": 30,
+      "tasks": [
+        {
+          "id": "d1_diag",
+          "type": "exam",
+          "title": "Baseline Diagnostic: Pre-Assessment Exam (49 Qs)",
+          "detail": "Take untimed or timed without notes to reveal weak domains early. Don't worry about the score — it calibrates your focus.",
+          "minutes": 45,
+          "action": { "kind": "exam", "examId": "exam_gibson_pre" },
+          "autoCheck": { "kind": "exam", "examId": "exam_gibson_pre" }
+        },
+        {
+          "id": "d1_guide_1",
+          "type": "guide",
+          "title": "Read Objectives 1.1, 1.2 & 1.3 (Active Recall Mask ON)",
+          "detail": "Focus on Security Controls (Category vs. Type), Zero Trust Control vs. Data Plane, Deception Traps, and Change Management order.",
+          "minutes": 40,
+          "action": { "kind": "note", "domain": 1, "code": "1.1" },
+          "autoCheck": { "kind": "guide", "objectives": ["1.1", "1.2", "1.3"] }
+        },
+        {
+          "id": "d1_quiz_1",
+          "type": "quiz",
+          "title": "Pass Objective 1.1, 1.2 & 1.3 Checks (≥80% each)",
+          "detail": "Click Take Objective Check inside each objective card until all 3 hit ≥80% Mastered.",
+          "minutes": 25,
+          "action": { "kind": "obj_quiz", "code": "1.1" },
+          "autoCheck": { "kind": "quiz", "objectives": ["1.1", "1.2", "1.3"] }
+        },
+        {
+          "id": "d1_cs_controls",
+          "type": "cheatsheet",
+          "title": "Cheat Sheet: Security Controls Matrix",
+          "detail": "Review Technical/Managerial/Operational/Physical vs. Preventive/Detective/Corrective/Deterrent/Compensating/Directive.",
+          "minutes": 10,
+          "action": { "kind": "cheatsheet", "tab": "controls" },
+          "autoCheck": { "kind": "cheatsheet", "tabs": ["controls"] }
+        },
+        {
+          "id": "d1_pbq_a2",
+          "type": "pbq",
+          "title": "PBQ Lab: A2 (Physical & Technical Controls)",
+          "detail": "Match real-world safeguards to their exact category & function.",
+          "minutes": 10,
+          "action": { "kind": "pbq", "id": "A2" },
+          "autoCheck": { "kind": "pbq", "pbqIds": ["A2"] }
+        },
+        {
+          "id": "d1_pbq_a3",
+          "type": "pbq",
+          "title": "PBQ Lab: A3 (Security Control Categories)",
+          "detail": "Reinforce control classification accuracy for exam-day scenario drops.",
+          "minutes": 10,
+          "action": { "kind": "pbq", "id": "A3" },
+          "autoCheck": { "kind": "pbq", "pbqIds": ["A3"] }
+        },
+        {
+          "id": "d1_acro",
+          "type": "acronym",
+          "title": "Acronym Deck: Master First 30 Terms (D1)",
+          "detail": "Study Domain 1 Learning Deck flashcards and mark 30+ acronyms mastered.",
+          "minutes": 25,
+          "action": { "kind": "acronyms", "mode": "flashcard", "domain": 1 },
+          "autoCheck": { "kind": "acronym", "minMastered": 30 }
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "phase": "Phase 1: Foundations & Crypto (Domain 1.0)",
+      "title": "Cryptography, PKI, Threat Actors & Attack Vectors",
+      "subtitle": "Finish Domain 1.0 and kick off Domain 2.0 (22% exam weight)",
+      "targetMinutes": 170,
+      "acronymTarget": 60,
+      "tasks": [
+        {
+          "id": "d2_srs",
+          "type": "srs",
+          "title": "Daily Spaced Repetition Reset",
+          "detail": "Clear yesterday's missed questions and any due objectives before reading new material.",
+          "minutes": 15,
+          "action": { "kind": "srs" },
+          "autoCheck": { "kind": "srs" }
+        },
+        {
+          "id": "d2_guide",
+          "type": "guide",
+          "title": "Read Objectives 1.4, 2.1 & 2.2",
+          "detail": "Master Symmetric/Asymmetric/Hashing/PKI (.pfx vs .pem), Threat Actor profiles, and Phishing/Supply Chain vectors.",
+          "minutes": 45,
+          "action": { "kind": "note", "domain": 1, "code": "1.4" },
+          "autoCheck": { "kind": "guide", "objectives": ["1.4", "2.1", "2.2"] }
+        },
+        {
+          "id": "d2_quiz",
+          "type": "quiz",
+          "title": "Pass Objective 1.4, 2.1 & 2.2 Checks (≥80%)",
+          "detail": "Test yourself immediately after reading to lock long-term memory.",
+          "minutes": 25,
+          "action": { "kind": "obj_quiz", "code": "1.4" },
+          "autoCheck": { "kind": "quiz", "objectives": ["1.4", "2.1", "2.2"] }
+        },
+        {
+          "id": "d2_cs",
+          "type": "cheatsheet",
+          "title": "Cheat Sheets: Cryptography & Core Ports",
+          "detail": "Review ciphers, key stretching (Argon2/bcrypt/PBKDF2), and memorize all 26 core TCP/UDP ports.",
+          "minutes": 20,
+          "action": { "kind": "cheatsheet", "tab": "crypto" },
+          "autoCheck": { "kind": "cheatsheet", "tabs": ["crypto", "ports"] }
+        },
+        {
+          "id": "d2_pbq",
+          "type": "pbq",
+          "title": "PBQ Lab: B1, B4 & C4 (PKI, Crypto & Hardening)",
+          "detail": "Solve all 3 Domain 1 cryptography and certificate PBQs.",
+          "minutes": 30,
+          "action": { "kind": "pbq", "id": "B1" },
+          "autoCheck": { "kind": "pbq", "pbqIds": ["B1", "B4", "C4"] }
+        },
+        {
+          "id": "d2_acro",
+          "type": "acronym",
+          "title": "Acronym Deck: Reach 60 Total Mastered",
+          "detail": "Continue Domain 1 Crypto & PKI cards until 60 total acronyms are mastered.",
+          "minutes": 20,
+          "action": { "kind": "acronyms", "mode": "flashcard", "domain": 1 },
+          "autoCheck": { "kind": "acronym", "minMastered": 60 }
+        },
+        {
+          "id": "d2_interleave",
+          "type": "interleaved",
+          "title": "Smart Interleaved Drill (15 Qs)",
+          "detail": "End the day with shuffled cross-domain recall.",
+          "minutes": 15,
+          "action": { "kind": "interleaved", "size": 15 },
+          "autoCheck": { "kind": "interleaved" }
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "phase": "Phase 2: Threats & Mitigations (Domain 2.0)",
+      "title": "Vulnerabilities, Malware IoCs & Enterprise Mitigations",
+      "subtitle": "Complete Domain 2.0 (22% of the real SY0-701 exam)",
+      "targetMinutes": 165,
+      "acronymTarget": 90,
+      "tasks": [
+        {
+          "id": "d3_srs",
+          "type": "srs",
+          "title": "Daily Spaced Repetition Reset",
+          "detail": "Review due questions and missed items from Days 1–2.",
+          "minutes": 15,
+          "action": { "kind": "srs" },
+          "autoCheck": { "kind": "srs" }
+        },
+        {
+          "id": "d3_guide",
+          "type": "guide",
+          "title": "Read Objectives 2.3, 2.4 & 2.5",
+          "detail": "Drill SQLi/XSS/CSRF/SSRF, Malware strains, Password Spraying vs. Stuffing, DAI/DHCP Snooping & Allowlisting.",
+          "minutes": 45,
+          "action": { "kind": "note", "domain": 2, "code": "2.3" },
+          "autoCheck": { "kind": "guide", "objectives": ["2.3", "2.4", "2.5"] }
+        },
+        {
+          "id": "d3_quiz",
+          "type": "quiz",
+          "title": "Pass Objective 2.3, 2.4 & 2.5 Checks (≥80%)",
+          "detail": "Lock down Domain 2.0 indicators and mitigation triggers.",
+          "minutes": 25,
+          "action": { "kind": "obj_quiz", "code": "2.3" },
+          "autoCheck": { "kind": "quiz", "objectives": ["2.3", "2.4", "2.5"] }
+        },
+        {
+          "id": "d3_cs",
+          "type": "cheatsheet",
+          "title": "Cheat Sheet: Network Attacks & Mitigations",
+          "detail": "Associate every attack vector with its exact log indicator and primary defense.",
+          "minutes": 15,
+          "action": { "kind": "cheatsheet", "tab": "attacks" },
+          "autoCheck": { "kind": "cheatsheet", "tabs": ["attacks"] }
+        },
+        {
+          "id": "d3_pbq",
+          "type": "pbq",
+          "title": "PBQ Lab: A1 & C3 (Attack Types & Characteristics)",
+          "detail": "Complete both Domain 2 interactive identification labs.",
+          "minutes": 25,
+          "action": { "kind": "pbq", "id": "A1" },
+          "autoCheck": { "kind": "pbq", "pbqIds": ["A1", "C3"] }
+        },
+        {
+          "id": "d3_acro",
+          "type": "acronym",
+          "title": "Acronym Deck: Reach 90 Total Mastered (D2 Focus)",
+          "detail": "Clear all 21 Domain 2 acronyms plus continue Domain 1.",
+          "minutes": 25,
+          "action": { "kind": "acronyms", "mode": "flashcard", "domain": 2 },
+          "autoCheck": { "kind": "acronym", "minMastered": 90 }
+        },
+        {
+          "id": "d3_interleave",
+          "type": "interleaved",
+          "title": "Smart Interleaved Drill (15 Qs)",
+          "detail": "Mix Domains 1 & 2 together to build topic-switching reflexes.",
+          "minutes": 15,
+          "action": { "kind": "interleaved", "size": 15 },
+          "autoCheck": { "kind": "interleaved" }
+        }
+      ]
+    },
+    {
+      "day": 4,
+      "phase": "Phase 3: Security Architecture (Domain 3.0)",
+      "title": "Cloud, OT/SCADA, Firewalls, Proxies & ACLs",
+      "subtitle": "Heavy PBQ day — master firewall rules, Fail-Open/Closed & boundary defense",
+      "targetMinutes": 175,
+      "acronymTarget": 120,
+      "tasks": [
+        {
+          "id": "d4_srs",
+          "type": "srs",
+          "title": "Daily Spaced Repetition Reset",
+          "detail": "Clear due SRS reviews before tackling Architecture.",
+          "minutes": 15,
+          "action": { "kind": "srs" },
+          "autoCheck": { "kind": "srs" }
+        },
+        {
+          "id": "d4_guide",
+          "type": "guide",
+          "title": "Read Objectives 3.1 & 3.2",
+          "detail": "IaaS/PaaS/SaaS, ICS/SCADA/RTOS, Stateful vs. NGFW vs. WAF, Forward/Reverse Proxy, Fail-Open/Closed & IPsec.",
+          "minutes": 35,
+          "action": { "kind": "note", "domain": 3, "code": "3.1" },
+          "autoCheck": { "kind": "guide", "objectives": ["3.1", "3.2"] }
+        },
+        {
+          "id": "d4_quiz",
+          "type": "quiz",
+          "title": "Pass Objective 3.1 & 3.2 Checks (≥80%)",
+          "detail": "Verify cloud shared responsibility & boundary device mastery.",
+          "minutes": 20,
+          "action": { "kind": "obj_quiz", "code": "3.1" },
+          "autoCheck": { "kind": "quiz", "objectives": ["3.1", "3.2"] }
+        },
+        {
+          "id": "d4_cs",
+          "type": "cheatsheet",
+          "title": "Cheat Sheet: Cloud, SASE & Zero Trust",
+          "detail": "Mark reviewed once you can draw IaaS/PaaS/SaaS responsibility cold.",
+          "minutes": 15,
+          "action": { "kind": "cheatsheet", "tab": "cloud" },
+          "autoCheck": { "kind": "cheatsheet", "tabs": ["cloud"] }
+        },
+        {
+          "id": "d4_pbq",
+          "type": "pbq",
+          "title": "PBQ Lab: A5, C1, C2 & C5 (Firewalls, ACLs & Proxies)",
+          "detail": "Big practical win: solve all 4 core network boundary & ACL labs.",
+          "minutes": 45,
+          "action": { "kind": "pbq", "id": "A5" },
+          "autoCheck": { "kind": "pbq", "pbqIds": ["A5", "C1", "C2", "C5"] }
+        },
+        {
+          "id": "d4_acro",
+          "type": "acronym",
+          "title": "Acronym Deck: Reach 120 Total Mastered (D3 Focus)",
+          "detail": "Work through Domain 3 Architecture acronyms.",
+          "minutes": 30,
+          "action": { "kind": "acronyms", "mode": "flashcard", "domain": 3 },
+          "autoCheck": { "kind": "acronym", "minMastered": 120 }
+        },
+        {
+          "id": "d4_interleave",
+          "type": "interleaved",
+          "title": "Smart Interleaved Drill (15 Qs)",
+          "detail": "Cross-check Domains 1, 2 & 3 together.",
+          "minutes": 15,
+          "action": { "kind": "interleaved", "size": 15 },
+          "autoCheck": { "kind": "interleaved" }
+        }
+      ]
+    },
+    {
+      "day": 5,
+      "phase": "Phase 3: Security Architecture (Domain 3.0)",
+      "title": "Data Protection, RAID, Backups & Recovery Sites",
+      "subtitle": "Complete Domain 3.0 (18% exam weight) with hands-on labs",
+      "targetMinutes": 155,
+      "acronymTarget": 155,
+      "tasks": [
+        {
+          "id": "d5_srs",
+          "type": "srs",
+          "title": "Daily Spaced Repetition Reset",
+          "detail": "Clear due SRS flashcards & questions.",
+          "minutes": 15,
+          "action": { "kind": "srs" },
+          "autoCheck": { "kind": "srs" }
+        },
+        {
+          "id": "d5_guide",
+          "type": "guide",
+          "title": "Read Objectives 3.3 & 3.4",
+          "detail": "Data States, Tokenization vs. Masking vs. Anonymization, RAID 0/1/5/6/10, Incremental vs. Differential & Hot/Warm/Cold sites.",
+          "minutes": 35,
+          "action": { "kind": "note", "domain": 3, "code": "3.3" },
+          "autoCheck": { "kind": "guide", "objectives": ["3.3", "3.4"] }
+        },
+        {
+          "id": "d5_quiz",
+          "type": "quiz",
+          "title": "Pass Objective 3.3 & 3.4 Checks (≥80%)",
+          "detail": "Verify backup restore math & data classification recall.",
+          "minutes": 20,
+          "action": { "kind": "obj_quiz", "code": "3.3" },
+          "autoCheck": { "kind": "quiz", "objectives": ["3.3", "3.4"] }
+        },
+        {
+          "id": "d5_cs",
+          "type": "cheatsheet",
+          "title": "Cheat Sheet: RAID, High Availability & DR Metrics",
+          "detail": "Compare RAID fault tolerance, usable capacity, RTO/RPO, and recovery site tiers.",
+          "minutes": 15,
+          "action": { "kind": "cheatsheet", "tab": "resilience" },
+          "autoCheck": { "kind": "cheatsheet", "tabs": ["resilience"] }
+        },
+        {
+          "id": "d5_pbq",
+          "type": "pbq",
+          "title": "PBQ Lab: B2 & B5 (Mobile Controls & Data States)",
+          "detail": "Complete both remaining Domain 3 labs.",
+          "minutes": 25,
+          "action": { "kind": "pbq", "id": "B2" },
+          "autoCheck": { "kind": "pbq", "pbqIds": ["B2", "B5"] }
+        },
+        {
+          "id": "d5_acro",
+          "type": "acronym",
+          "title": "Acronym Deck: Reach 155 Total Mastered (50% Done!)",
+          "detail": "Push past the halfway mark across Domain 3.",
+          "minutes": 30,
+          "action": { "kind": "acronyms", "mode": "flashcard", "domain": 3 },
+          "autoCheck": { "kind": "acronym", "minMastered": 155 }
+        },
+        {
+          "id": "d5_interleave",
+          "type": "interleaved",
+          "title": "Smart Interleaved Drill (15 Qs)",
+          "detail": "Rapid mixed recall across Domains 1–3.",
+          "minutes": 15,
+          "action": { "kind": "interleaved", "size": 15 },
+          "autoCheck": { "kind": "interleaved" }
+        }
+      ]
+    },
+    {
+      "day": 6,
+      "phase": "Phase 4: Security Operations (Domain 4.0 — 28%!)",
+      "title": "Hardening, Wireless, Disposal & Vulnerability Mgmt",
+      "subtitle": "Start the largest exam domain (28% of your SY0-701 score!)",
+      "targetMinutes": 165,
+      "acronymTarget": 190,
+      "tasks": [
+        {
+          "id": "d6_srs",
+          "type": "srs",
+          "title": "Daily Spaced Repetition Reset",
+          "detail": "Clear due review queue to protect Days 1–5 retention.",
+          "minutes": 15,
+          "action": { "kind": "srs" },
+          "autoCheck": { "kind": "srs" }
+        },
+        {
+          "id": "d6_guide",
+          "type": "guide",
+          "title": "Read Objectives 4.1, 4.2 & 4.3",
+          "detail": "WPA3/EAP-TLS, BYOD/COPE/CYOD, Degauss vs. Crypto-Shredding, Credentialed Scans & CVSS/False Negatives.",
+          "minutes": 45,
+          "action": { "kind": "note", "domain": 4, "code": "4.1" },
+          "autoCheck": { "kind": "guide", "objectives": ["4.1", "4.2", "4.3"] }
+        },
+        {
+          "id": "d6_quiz",
+          "type": "quiz",
+          "title": "Pass Objective 4.1, 4.2 & 4.3 Checks (≥80%)",
+          "detail": "Confirm hardening, NIST 800-88 disposal, and vuln prioritization.",
+          "minutes": 25,
+          "action": { "kind": "obj_quiz", "code": "4.1" },
+          "autoCheck": { "kind": "quiz", "objectives": ["4.1", "4.2", "4.3"] }
+        },
+        {
+          "id": "d6_cs_ports",
+          "type": "cheatsheet",
+          "title": "Speed Review: Core Ports & Protocols (Recall Test)",
+          "detail": "Filter ports mentally before reading descriptions — lock 22, 23, 53, 67/68, 80, 88, 123, 161/162, 389/636, 443, 445, 514, 1812, 3389.",
+          "minutes": 15,
+          "action": { "kind": "cheatsheet", "tab": "ports" },
+          "autoCheck": { "kind": "cheatsheet", "tabs": ["ports"] }
+        },
+        {
+          "id": "d6_missed",
+          "type": "missed",
+          "title": "Midpoint Missed Bank Cleanup Drill",
+          "detail": "Turn Week 1 mistakes into mastered concepts right now.",
+          "minutes": 20,
+          "action": { "kind": "missed" },
+          "autoCheck": { "kind": "missed" }
+        },
+        {
+          "id": "d6_acro",
+          "type": "acronym",
+          "title": "Acronym Deck: Reach 190 Total Mastered (D4 Focus)",
+          "detail": "Master all 33 Domain 4 Security Operations acronyms.",
+          "minutes": 30,
+          "action": { "kind": "acronyms", "mode": "flashcard", "domain": 4 },
+          "autoCheck": { "kind": "acronym", "minMastered": 190 }
+        },
+        {
+          "id": "d6_interleave",
+          "type": "interleaved",
+          "title": "Smart Interleaved Drill (15 Qs)",
+          "detail": "Daily mixed retention check.",
+          "minutes": 15,
+          "action": { "kind": "interleaved", "size": 15 },
+          "autoCheck": { "kind": "interleaved" }
+        }
+      ]
+    },
+    {
+      "day": 7,
+      "phase": "Phase 4: Security Operations (Domain 4.0 — 28%!)",
+      "title": "SIEM/EDR, Email Auth (SPF/DKIM/DMARC) & IAM",
+      "subtitle": "Highest-yield exam day — IAM, Federation, MFA & Email Security",
+      "targetMinutes": 175,
+      "acronymTarget": 225,
+      "tasks": [
+        {
+          "id": "d7_srs",
+          "type": "srs",
+          "title": "Daily Spaced Repetition Reset",
+          "detail": "Knock out today's due reviews first.",
+          "minutes": 15,
+          "action": { "kind": "srs" },
+          "autoCheck": { "kind": "srs" }
+        },
+        {
+          "id": "d7_guide",
+          "type": "guide",
+          "title": "Read Objectives 4.4, 4.5 & 4.6",
+          "detail": "SIEM/SOAR/UEBA/NetFlow/PCAP, SPF/DKIM/DMARC/NAC, SAML/OAuth/OIDC/SCIM, RADIUS vs. TACACS+, Kerberos & MAC/DAC/RBAC/ABAC.",
+          "minutes": 45,
+          "action": { "kind": "note", "domain": 4, "code": "4.4" },
+          "autoCheck": { "kind": "guide", "objectives": ["4.4", "4.5", "4.6"] }
+        },
+        {
+          "id": "d7_quiz",
+          "type": "quiz",
+          "title": "Pass Objective 4.4, 4.5 & 4.6 Checks (≥80%)",
+          "detail": "Make sure you never confuse SAML vs. OAuth or RADIUS vs. TACACS+.",
+          "minutes": 25,
+          "action": { "kind": "obj_quiz", "code": "4.4" },
+          "autoCheck": { "kind": "quiz", "objectives": ["4.4", "4.5", "4.6"] }
+        },
+        {
+          "id": "d7_cs",
+          "type": "cheatsheet",
+          "title": "Cheat Sheet: IAM & Federation Standards",
+          "detail": "Memorize ports (49, 88, 389/636, 1812/1813) and XML vs. JWT tokens.",
+          "minutes": 15,
+          "action": { "kind": "cheatsheet", "tab": "iam" },
+          "autoCheck": { "kind": "cheatsheet", "tabs": ["iam"] }
+        },
+        {
+          "id": "d7_pbq",
+          "type": "pbq",
+          "title": "PBQ Lab: A4 & D4_MAIL_1 (MFA & SPF/DKIM/DMARC)",
+          "detail": "Hands-on practice classifying MFA factors and tuning DMARC headers.",
+          "minutes": 30,
+          "action": { "kind": "pbq", "id": "A4" },
+          "autoCheck": { "kind": "pbq", "pbqIds": ["A4", "D4_MAIL_1"] }
+        },
+        {
+          "id": "d7_acro",
+          "type": "acronym",
+          "title": "Acronym Deck: Reach 225 Total Mastered",
+          "detail": "Keep clearing unmastered Learning Deck cards across D1/D3/D4.",
+          "minutes": 30,
+          "action": { "kind": "acronyms", "mode": "flashcard", "domain": "all" },
+          "autoCheck": { "kind": "acronym", "minMastered": 225 }
+        },
+        {
+          "id": "d7_interleave",
+          "type": "interleaved",
+          "title": "Smart Interleaved Drill (15 Qs)",
+          "detail": "Daily mixed domain switching.",
+          "minutes": 15,
+          "action": { "kind": "interleaved", "size": 15 },
+          "autoCheck": { "kind": "interleaved" }
+        }
+      ]
+    },
+    {
+      "day": 8,
+      "phase": "Phase 4: Security Operations (Domain 4.0 — 28%!)",
+      "title": "Automation, Incident Response, Forensics & Logs",
+      "subtitle": "Complete Domain 4.0! Lock PICERL, Order of Volatility & Log Event IDs",
+      "targetMinutes": 175,
+      "acronymTarget": 260,
+      "tasks": [
+        {
+          "id": "d8_srs",
+          "type": "srs",
+          "title": "Daily Spaced Repetition Reset",
+          "detail": "Review due objectives & questions from Week 1.",
+          "minutes": 15,
+          "action": { "kind": "srs" },
+          "autoCheck": { "kind": "srs" }
+        },
+        {
+          "id": "d8_guide",
+          "type": "guide",
+          "title": "Read Objectives 4.7, 4.8 & 4.9",
+          "detail": "SOAR/CI-CD/SAST/DAST/SCA, PICERL, RFC 3227 Order of Volatility, Chain of Custody, Event IDs (4624/4625/4688/4720/1102).",
+          "minutes": 45,
+          "action": { "kind": "note", "domain": 4, "code": "4.7" },
+          "autoCheck": { "kind": "guide", "objectives": ["4.7", "4.8", "4.9"] }
+        },
+        {
+          "id": "d8_quiz",
+          "type": "quiz",
+          "title": "Pass Objective 4.7, 4.8 & 4.9 Checks (≥80%)",
+          "detail": "Finish all 9 objective quizzes in Domain 4.0.",
+          "minutes": 25,
+          "action": { "kind": "obj_quiz", "code": "4.7" },
+          "autoCheck": { "kind": "quiz", "objectives": ["4.7", "4.8", "4.9"] }
+        },
+        {
+          "id": "d8_cs",
+          "type": "cheatsheet",
+          "title": "Cheat Sheets: Incident Response & Order of Volatility",
+          "detail": "Memorize PICERL order and CPU -> RAM -> Swap -> Disk -> Remote Logs -> Tape.",
+          "minutes": 20,
+          "action": { "kind": "cheatsheet", "tab": "ir" },
+          "autoCheck": { "kind": "cheatsheet", "tabs": ["ir", "volatility"] }
+        },
+        {
+          "id": "d8_pbq",
+          "type": "pbq",
+          "title": "PBQ Lab: B3 & D4_LOG_1 (PICERL & SIEM Log Triage)",
+          "detail": "Practice real log triage and sequencing the IR lifecycle.",
+          "minutes": 25,
+          "action": { "kind": "pbq", "id": "B3" },
+          "autoCheck": { "kind": "pbq", "pbqIds": ["B3", "D4_LOG_1"] }
+        },
+        {
+          "id": "d8_acro",
+          "type": "acronym",
+          "title": "Acronym Deck: Reach 260 Total Mastered",
+          "detail": "Only ~54 cards left after today!",
+          "minutes": 30,
+          "action": { "kind": "acronyms", "mode": "flashcard", "domain": "all" },
+          "autoCheck": { "kind": "acronym", "minMastered": 260 }
+        },
+        {
+          "id": "d8_interleave",
+          "type": "interleaved",
+          "title": "Smart Interleaved Drill (15 Qs)",
+          "detail": "Mixed drill across Domains 1–4.",
+          "minutes": 15,
+          "action": { "kind": "interleaved", "size": 15 },
+          "autoCheck": { "kind": "interleaved" }
+        }
+      ]
+    },
+    {
+      "day": 9,
+      "phase": "Phase 5: Governance, Risk & Compliance (Domain 5.0)",
+      "title": "Governance, Risk Math (ALE/SLE) & Third-Party Risk",
+      "subtitle": "Lock every formula, contract (SLA/ISA/BAA/NDA/MOU) & data role",
+      "targetMinutes": 165,
+      "acronymTarget": 290,
+      "tasks": [
+        {
+          "id": "d9_srs",
+          "type": "srs",
+          "title": "Daily Spaced Repetition Reset",
+          "detail": "Clear today's due spaced-repetition items.",
+          "minutes": 15,
+          "action": { "kind": "srs" },
+          "autoCheck": { "kind": "srs" }
+        },
+        {
+          "id": "d9_guide",
+          "type": "guide",
+          "title": "Read Objectives 5.1, 5.2 & 5.3",
+          "detail": "Policy/Standard/Procedure/Guideline, SLE/ALE/ARO math, RTO/RPO/MTBF/MTTR, Vendor Due Diligence & Agreements.",
+          "minutes": 45,
+          "action": { "kind": "note", "domain": 5, "code": "5.1" },
+          "autoCheck": { "kind": "guide", "objectives": ["5.1", "5.2", "5.3"] }
+        },
+        {
+          "id": "d9_quiz",
+          "type": "quiz",
+          "title": "Pass Objective 5.1, 5.2 & 5.3 Checks (≥80%)",
+          "detail": "Test yourself on risk calculations and legal agreements.",
+          "minutes": 25,
+          "action": { "kind": "obj_quiz", "code": "5.1" },
+          "autoCheck": { "kind": "quiz", "objectives": ["5.1", "5.2", "5.3"] }
+        },
+        {
+          "id": "d9_cs",
+          "type": "cheatsheet",
+          "title": "Cheat Sheet: Risk Formulas (ALE, SLE, ARO, MTBF, MTTR)",
+          "detail": "Write each formula from memory before clicking Mark Reviewed.",
+          "minutes": 15,
+          "action": { "kind": "cheatsheet", "tab": "risk" },
+          "autoCheck": { "kind": "cheatsheet", "tabs": ["risk"] }
+        },
+        {
+          "id": "d9_pbq",
+          "type": "pbq",
+          "title": "PBQ Lab: D5_1 (Governance, Agreements & Risk)",
+          "detail": "Final PBQ in the catalog — completes 18/18 PBQs!",
+          "minutes": 20,
+          "action": { "kind": "pbq", "id": "D5_1" },
+          "autoCheck": { "kind": "pbq", "pbqIds": ["D5_1"] }
+        },
+        {
+          "id": "d9_acro",
+          "type": "acronym",
+          "title": "Acronym Deck: Reach 290 Total Mastered (D5 Focus)",
+          "detail": "Knock out all 30 Domain 5 acronyms.",
+          "minutes": 30,
+          "action": { "kind": "acronyms", "mode": "flashcard", "domain": 5 },
+          "autoCheck": { "kind": "acronym", "minMastered": 290 }
+        },
+        {
+          "id": "d9_interleave",
+          "type": "interleaved",
+          "title": "Smart Interleaved Drill (15 Qs)",
+          "detail": "Full 5-domain mixed recall!",
+          "minutes": 15,
+          "action": { "kind": "interleaved", "size": 15 },
+          "autoCheck": { "kind": "interleaved" }
+        }
+      ]
+    },
+    {
+      "day": 10,
+      "phase": "Phase 5: Governance, Risk & Compliance (Domain 5.0)",
+      "title": "Compliance, Audits, Pen Testing & Awareness (Syllabus Complete!)",
+      "subtitle": "Hit 28/28 Objectives, 11/11 Cheat Sheets, 18/18 PBQs & 314/314 Acronyms!",
+      "targetMinutes": 160,
+      "acronymTarget": 314,
+      "tasks": [
+        {
+          "id": "d10_srs",
+          "type": "srs",
+          "title": "Daily Spaced Repetition Reset",
+          "detail": "Keep earlier domains razor sharp.",
+          "minutes": 15,
+          "action": { "kind": "srs" },
+          "autoCheck": { "kind": "srs" }
+        },
+        {
+          "id": "d10_guide",
+          "type": "guide",
+          "title": "Read Objectives 5.4, 5.5 & 5.6",
+          "detail": "GDPR/HIPAA/PCI-DSS/SOX, SOC 2 Type I vs. II, ISO 27001, Known/Partially Known/Unknown Pen Tests & Awareness metrics.",
+          "minutes": 40,
+          "action": { "kind": "note", "domain": 5, "code": "5.4" },
+          "autoCheck": { "kind": "guide", "objectives": ["5.4", "5.5", "5.6"] }
+        },
+        {
+          "id": "d10_quiz",
+          "type": "quiz",
+          "title": "Pass Objective 5.4, 5.5 & 5.6 Checks (≥80%)",
+          "detail": "Completes ALL 28/28 SY0-701 Blueprint Objective Checks!",
+          "minutes": 25,
+          "action": { "kind": "obj_quiz", "code": "5.4" },
+          "autoCheck": { "kind": "quiz", "objectives": ["5.4", "5.5", "5.6"] }
+        },
+        {
+          "id": "d10_cs",
+          "type": "cheatsheet",
+          "title": "Cheat Sheet: Governance & Compliance Frameworks",
+          "detail": "Final unread sheet — completes ALL 11/11 Reference Cheat Sheets!",
+          "minutes": 15,
+          "action": { "kind": "cheatsheet", "tab": "compliance" },
+          "autoCheck": { "kind": "cheatsheet", "tabs": ["compliance"] }
+        },
+        {
+          "id": "d10_acro",
+          "type": "acronym",
+          "title": "Acronym Deck: Finish ALL 314 / 314 Acronyms!",
+          "detail": "Clear the final remaining Learning Deck cards today.",
+          "minutes": 30,
+          "action": { "kind": "acronyms", "mode": "flashcard", "domain": "all" },
+          "autoCheck": { "kind": "acronym", "minMastered": 314 }
+        },
+        {
+          "id": "d10_missed",
+          "type": "missed",
+          "title": "Pre-Mock Missed Bank Sweep",
+          "detail": "Clear stubborn errors before entering 4 days of timed simulations.",
+          "minutes": 20,
+          "action": { "kind": "missed" },
+          "autoCheck": { "kind": "missed" }
+        },
+        {
+          "id": "d10_interleave",
+          "type": "interleaved",
+          "title": "Smart Interleaved Drill (15 Qs)",
+          "detail": "Confidence check across all 5 domains.",
+          "minutes": 15,
+          "action": { "kind": "interleaved", "size": 15 },
+          "autoCheck": { "kind": "interleaved" }
+        }
+      ]
+    },
+    {
+      "day": 11,
+      "phase": "Phase 6: Full Timed Simulations & Exam Calibration",
+      "title": "Full Simulation 1 (Exam A — 90 Qs / 90 Min)",
+      "subtitle": "Real Pearson VUE pacing — flag tough PBQs and review every single wrong answer",
+      "targetMinutes": 165,
+      "acronymTarget": 314,
+      "tasks": [
+        {
+          "id": "d11_exam",
+          "type": "exam",
+          "title": "Take Full Timed Exam A (90 Qs • 90 Min)",
+          "detail": "Target ≥750/900 (83.3%). Practice strict time management: 1 minute per question.",
+          "minutes": 90,
+          "action": { "kind": "exam", "examId": "exam_a" },
+          "autoCheck": { "kind": "exam", "examId": "exam_a" }
+        },
+        {
+          "id": "d11_missed",
+          "type": "missed",
+          "title": "Deep Review & Re-Drill Missed Questions from Exam A",
+          "detail": "Read every rationale carefully and re-test weak objectives until understood.",
+          "minutes": 40,
+          "action": { "kind": "missed" },
+          "autoCheck": { "kind": "missed" }
+        },
+        {
+          "id": "d11_acro_quiz",
+          "type": "acronym",
+          "title": "4-Option Acronym Recall Quiz (20+ Questions)",
+          "detail": "Fast recognition drill — acronyms appear raw inside real SY0-701 exam stems.",
+          "minutes": 15,
+          "action": { "kind": "acronyms", "mode": "quiz", "domain": "all" },
+          "autoCheck": { "kind": "acronym", "minMastered": 250 }
+        },
+        {
+          "id": "d11_srs",
+          "type": "srs",
+          "title": "Spaced Repetition Check on Weak Objectives",
+          "detail": "Verify any due objectives flagged earlier this week.",
+          "minutes": 20,
+          "action": { "kind": "srs" },
+          "autoCheck": { "kind": "srs" }
+        }
+      ]
+    },
+    {
+      "day": 12,
+      "phase": "Phase 6: Full Timed Simulations & Exam Calibration",
+      "title": "Full Simulation 2 (Exam B — 90 Qs / 90 Min)",
+      "subtitle": "Eliminate careless reading errors & strengthen weakest blueprint domains",
+      "targetMinutes": 165,
+      "acronymTarget": 314,
+      "tasks": [
+        {
+          "id": "d12_exam",
+          "type": "exam",
+          "title": "Take Full Timed Exam B (90 Qs • 90 Min)",
+          "detail": "Watch out for CompTIA modifiers: BEST, FIRST, MOST, LEAST, EXCEPT.",
+          "minutes": 90,
+          "action": { "kind": "exam", "examId": "exam_b" },
+          "autoCheck": { "kind": "exam", "examId": "exam_b" }
+        },
+        {
+          "id": "d12_missed",
+          "type": "missed",
+          "title": "Clear Missed Bank & Re-Read Weak Objective Tables",
+          "detail": "Open the Compare & Contrast table for any missed objective.",
+          "minutes": 40,
+          "action": { "kind": "missed" },
+          "autoCheck": { "kind": "missed" }
+        },
+        {
+          "id": "d12_interleave",
+          "type": "interleaved",
+          "title": "Smart Interleaved Targeted Drill (20 Qs)",
+          "detail": "Auto-targets your 2 lowest-scoring domains.",
+          "minutes": 20,
+          "action": { "kind": "interleaved", "size": 20 },
+          "autoCheck": { "kind": "interleaved" }
+        },
+        {
+          "id": "d12_acro_quiz",
+          "type": "acronym",
+          "title": "4-Option Acronym Speed Quiz",
+          "detail": "Sharpen instant decoding speed for exam stems.",
+          "minutes": 15,
+          "action": { "kind": "acronyms", "mode": "quiz", "domain": "all" },
+          "autoCheck": { "kind": "acronym", "minMastered": 250 }
+        }
+      ]
+    },
+    {
+      "day": 13,
+      "phase": "Phase 6: Full Timed Simulations & Exam Calibration",
+      "title": "Full Simulation 3 (Exam C) + High-Yield 100 Stretch",
+      "subtitle": "Build peak stamina and hit consistent 780–840+ scores",
+      "targetMinutes": 180,
+      "acronymTarget": 314,
+      "tasks": [
+        {
+          "id": "d13_exam_c",
+          "type": "exam",
+          "title": "Take Full Timed Exam C (90 Qs • 90 Min)",
+          "detail": "Target ≥780/900 to leave a comfortable real-exam safety margin.",
+          "minutes": 90,
+          "action": { "kind": "exam", "examId": "exam_c" },
+          "autoCheck": { "kind": "exam", "examId": "exam_c" }
+        },
+        {
+          "id": "d13_missed",
+          "type": "missed",
+          "title": "Zero-Out Missed Bank Review",
+          "detail": "Drive unrecovered missed questions below 5 items.",
+          "minutes": 30,
+          "action": { "kind": "missed" },
+          "autoCheck": { "kind": "missed" }
+        },
+        {
+          "id": "d13_exam_poly",
+          "type": "exam",
+          "title": "High-Yield 100 Rapid Calibration (Optional Stretch / Recommended)",
+          "detail": "Tests core exam-day definitions and terminology across 100 fast questions.",
+          "minutes": 45,
+          "action": { "kind": "exam", "examId": "exam_polynko" },
+          "autoCheck": { "kind": "exam", "examId": "exam_polynko" }
+        },
+        {
+          "id": "d13_srs",
+          "type": "srs",
+          "title": "Final Spaced Repetition Sweep",
+          "detail": "Verify all due items are scheduled safely past exam day.",
+          "minutes": 15,
+          "action": { "kind": "srs" },
+          "autoCheck": { "kind": "srs" }
+        }
+      ]
+    },
+    {
+      "day": 14,
+      "phase": "Phase 6: Full Timed Simulations & Exam Calibration",
+      "title": "Final Dress Rehearsal & Honest Readiness Gate",
+      "subtitle": "Light confidence lock-in, final timed check, and calm rest before Pearson VUE!",
+      "targetMinutes": 145,
+      "acronymTarget": 314,
+      "tasks": [
+        {
+          "id": "d14_exam_post",
+          "type": "exam",
+          "title": "Final Dress Rehearsal: Post-Assessment Master Exam (89 Qs)",
+          "detail": "Aim for ≥800/900 under strict quiet exam conditions.",
+          "minutes": 90,
+          "action": { "kind": "exam", "examId": "exam_gibson_post" },
+          "autoCheck": { "kind": "exam", "examId": "exam_gibson_post" }
+        },
+        {
+          "id": "d14_missed",
+          "type": "missed",
+          "title": "Final Missed Bank Clear (≤5 Remaining)",
+          "detail": "Review only the handful of items that still feel shaky — do NOT cram new topics.",
+          "minutes": 20,
+          "action": { "kind": "missed" },
+          "autoCheck": { "kind": "missed" }
+        },
+        {
+          "id": "d14_cs_sweep",
+          "type": "cheatsheet",
+          "title": "Rapid Cheat Sheet Formula & Port Glance (Ports, Risk, Volatility, IAM)",
+          "detail": "15-minute visual skim: SLE/ALE math, Order of Volatility, SPF/DKIM/DMARC, core ports.",
+          "minutes": 15,
+          "action": { "kind": "cheatsheet", "tab": "ports" },
+          "autoCheck": { "kind": "cheatsheet", "tabs": ["ports", "risk", "volatility", "iam"] }
+        },
+        {
+          "id": "d14_gate",
+          "type": "recall",
+          "title": "Verify Honest 5-Point Exam-Ready Gate & Rest!",
+          "detail": "Check all 5 readiness blockers are green, pack your 2 IDs, hydrate, and get 7–8 hours of sleep!",
+          "minutes": 20,
+          "action": { "kind": "gate" },
+          "autoCheck": { "kind": "gate" }
+        }
+      ]
+    }
+  ]
+}

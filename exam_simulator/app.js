@@ -44,6 +44,16 @@ class SecPlusSimulator {
     this.srsSchedule = this.loadSRSSchedule();
     this.recallMaskEnabled = false;
 
+    // 14-Day Exam-Ready Master Path state
+    this.studyPlanData = null;
+    this.studyPlanState = this.loadStudyPlanState();
+    this.dailyStudyLog = this.loadDailyStudyLog();
+    this.reviewedCheatsheets = new Set(JSON.parse(localStorage.getItem("secplus_reviewed_cheatsheets") || "[]"));
+    this.completedPbqs = new Set(JSON.parse(localStorage.getItem("secplus_completed_pbqs") || "[]"));
+    this.studyFocusRunning = false;
+    this.studyFocusInterval = null;
+    this.examStartedAtMs = null;
+
     // Global Search state
     this.searchIndex = [];
     this.searchCategoryFilter = "all";
@@ -63,6 +73,7 @@ class SecPlusSimulator {
     this.setupKeyboardShortcuts();
     await this.loadDatabase();
     await this.loadStudyGuides();
+    await this.loadStudyPlan();
     this.buildSearchIndex();
     if (this.studyBookmark && this.studyBookmark.domain) {
       this.currentDomainNote = this.studyBookmark.domain;
@@ -120,6 +131,16 @@ class SecPlusSimulator {
       console.log("Domain study guides loaded successfully.");
     } catch (err) {
       console.warn("Domain study guides not yet available:", err);
+    }
+  }
+
+  async loadStudyPlan() {
+    try {
+      const res = await fetch("data/study_plan_14d.json");
+      this.studyPlanData = await res.json();
+      console.log(`14-Day Master Path loaded (${(this.studyPlanData.days || []).length} days).`);
+    } catch (err) {
+      console.warn("14-Day study plan not available:", err);
     }
   }
 
@@ -188,18 +209,6 @@ class SecPlusSimulator {
     if (flagCb) {
       flagCb.addEventListener("change", () => {
         this.toggleFlag(flagCb.checked);
-      });
-    }
-
-    // Flag button in question body
-    const flagBtn = document.getElementById("exam-flag-btn");
-    if (flagBtn) {
-      flagBtn.addEventListener("click", () => {
-        const q = this.questions[this.currentIndex];
-        if (q) {
-          const isFlagged = !this.flagged.has(q.id);
-          this.toggleFlag(isFlagged);
-        }
       });
     }
 
@@ -317,13 +326,34 @@ class SecPlusSimulator {
 
   switchTab(tabId) {
     document.querySelectorAll(".nav-item-btn, .nav-tab-btn").forEach(b => {
-      b.classList.toggle("active", b.dataset.tab === tabId);
+      const isActive = b.dataset.tab === tabId;
+      b.classList.toggle("active", isActive);
+      if (b.classList.contains("nav-item-btn")) {
+        if (isActive) b.setAttribute("aria-current", "page");
+        else b.removeAttribute("aria-current");
+      }
     });
     document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
     const target = document.getElementById(`view-${tabId}`);
     if (target) {
       target.classList.add("active");
     }
+
+    const viewTitles = {
+      dashboard: "Dashboard",
+      plan: "14-Day Exam Path",
+      exam: "Active Exam",
+      "review-grid": "Exam Review",
+      results: "Score Report",
+      drills: "Domain Drills",
+      pbq: "PBQ Lab",
+      notes: "Domain Study Guides",
+      acronyms: "Acronym Flashcards",
+      cheatsheet: "Cheat Sheets",
+      missed: "Missed Questions Bank"
+    };
+    const pageLabel = viewTitles[tabId] || "Exam Simulator";
+    document.title = `${pageLabel} | OpenSecPlus SY0-701`;
 
     // Close mobile sidebar if open
     const sidebar = document.getElementById("app-sidebar");
@@ -337,6 +367,8 @@ class SecPlusSimulator {
 
     if (tabId === "dashboard") {
       this.renderDashboardStats();
+    } else if (tabId === "plan") {
+      this.renderStudyPlanView();
     } else if (tabId === "missed") {
       this.renderMissedBank();
     } else if (tabId === "notes") {
@@ -347,7 +379,8 @@ class SecPlusSimulator {
     } else if (tabId === "acronyms") {
       this.renderAcronymFlashcard();
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const reducedMotion = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
   }
 
   // --- GLOBAL SEARCH SYSTEM ---
@@ -1372,9 +1405,574 @@ class SecPlusSimulator {
       }
     });
 
+    this.renderTodaysMissionCard();
     this.renderDashboardResumeStrip();
     this.renderLearningSciencePanel();
     this.renderExamReadyGate();
+  }
+
+  // --- 14-DAY EXAM-READY MASTER PATH ENGINE ---
+  getLocalDateISO(dateObj = new Date()) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+    const d = String(dateObj.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  addDaysISO(isoStr, daysOffset) {
+    const parts = String(isoStr || this.getLocalDateISO()).split("-").map(Number);
+    const dt = new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
+    dt.setDate(dt.getDate() + daysOffset);
+    return this.getLocalDateISO(dt);
+  }
+
+  formatShortDate(isoStr) {
+    const parts = String(isoStr || "").split("-").map(Number);
+    if (parts.length !== 3) return isoStr;
+    const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+    return dt.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  }
+
+  loadStudyPlanState() {
+    const today = this.getLocalDateISO();
+    const defaultState = {
+      startDate: today,
+      examDate: this.addDaysISO(today, 14),
+      selectedDay: 1,
+      manualChecks: {},
+      autoEvents: {}
+    };
+    try {
+      const raw = localStorage.getItem("secplus_study_plan");
+      if (!raw) return defaultState;
+      const parsed = JSON.parse(raw);
+      return {
+        startDate: parsed.startDate || today,
+        examDate: parsed.examDate || this.addDaysISO(parsed.startDate || today, 14),
+        selectedDay: Math.min(14, Math.max(1, parseInt(parsed.selectedDay, 10) || 1)),
+        manualChecks: parsed.manualChecks || {},
+        autoEvents: parsed.autoEvents || {}
+      };
+    } catch (e) {
+      return defaultState;
+    }
+  }
+
+  saveStudyPlanState() {
+    try {
+      localStorage.setItem("secplus_study_plan", JSON.stringify(this.studyPlanState));
+    } catch (e) { /* ignore quota errors */ }
+  }
+
+  loadDailyStudyLog() {
+    try {
+      return JSON.parse(localStorage.getItem("secplus_daily_study_log") || "{}") || {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  saveDailyStudyLog() {
+    try {
+      localStorage.setItem("secplus_daily_study_log", JSON.stringify(this.dailyStudyLog));
+    } catch (e) { /* ignore quota errors */ }
+  }
+
+  logStudySeconds(seconds) {
+    const sec = Math.max(0, Math.round(seconds || 0));
+    if (sec === 0) return;
+    const today = this.getLocalDateISO();
+    this.dailyStudyLog[today] = (this.dailyStudyLog[today] || 0) + sec;
+    this.saveDailyStudyLog();
+  }
+
+  quickLogStudyMinutes(mins = 15) {
+    this.logStudySeconds(mins * 60);
+    this.renderStudyPlanView();
+    this.renderTodaysMissionCard();
+  }
+
+  toggleStudyFocusTimer() {
+    if (this.studyFocusRunning) {
+      this.studyFocusRunning = false;
+      clearInterval(this.studyFocusInterval);
+      this.studyFocusInterval = null;
+    } else {
+      this.studyFocusRunning = true;
+      clearInterval(this.studyFocusInterval);
+      this.studyFocusInterval = setInterval(() => {
+        if (!this.studyFocusRunning) return;
+        this.logStudySeconds(1);
+        this.updateFocusTimerDOM();
+      }, 1000);
+    }
+    this.updateFocusTimerDOM();
+  }
+
+  updateFocusTimerDOM() {
+    const todaySec = this.dailyStudyLog[this.getLocalDateISO()] || 0;
+    const mins = Math.floor(todaySec / 60);
+    const secs = todaySec % 60;
+    const timeStr = `${mins}m ${String(secs).padStart(2, "0")}s`;
+
+    const readout = document.getElementById("plan-focus-readout");
+    if (readout) readout.textContent = timeStr;
+    const btn = document.getElementById("plan-focus-toggle-btn");
+    if (btn) {
+      btn.textContent = this.studyFocusRunning ? "⏸ Pause Timer" : "▶ Start Focus Timer";
+      btn.classList.toggle("running", this.studyFocusRunning);
+    }
+
+    const curDayObj = this.getPlanDayData(this.getCurrentPlanDayNumber());
+    const targetMins = curDayObj ? curDayObj.targetMinutes : 165;
+    const prog = document.getElementById("plan-today-time-progress");
+    if (prog) {
+      prog.max = targetMins;
+      prog.value = Math.min(targetMins, Math.round(todaySec / 60));
+    }
+    const label = document.getElementById("plan-today-time-label");
+    if (label) {
+      label.textContent = `${mins} / ${targetMins} min logged today`;
+    }
+  }
+
+  getCurrentPlanDayNumber() {
+    const startParts = String(this.studyPlanState.startDate || this.getLocalDateISO()).split("-").map(Number);
+    const now = new Date();
+    const startDt = new Date(startParts[0], (startParts[1] || 1) - 1, startParts[2] || 1);
+    const todayDt = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const diffDays = Math.floor((todayDt - startDt) / 86400000);
+    return Math.min(14, Math.max(1, diffDays + 1));
+  }
+
+  getDaysUntilExam() {
+    const parts = String(this.studyPlanState.examDate || "").split("-").map(Number);
+    if (parts.length !== 3) return 14;
+    const now = new Date();
+    const examDt = new Date(parts[0], parts[1] - 1, parts[2]);
+    const todayDt = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.max(0, Math.ceil((examDt - todayDt) / 86400000));
+  }
+
+  getPlanDayData(dayNum) {
+    if (!this.studyPlanData || !this.studyPlanData.days) return null;
+    return this.studyPlanData.days.find(d => d.day === dayNum) || null;
+  }
+
+  setPlanExamDate(isoDate) {
+    if (!isoDate) return;
+    this.studyPlanState.examDate = isoDate;
+    this.studyPlanState.startDate = this.addDaysISO(isoDate, -14);
+    this.studyPlanState.selectedDay = this.getCurrentPlanDayNumber();
+    this.saveStudyPlanState();
+    this.renderStudyPlanView();
+    this.renderTodaysMissionCard();
+  }
+
+  resetPlanToToday() {
+    if (!confirm("Reset the 14-day calendar start date to today? (Your read objectives, quizzes, PBQs, acronyms, and mock scores will NOT be erased.)")) return;
+    const today = this.getLocalDateISO();
+    this.studyPlanState.startDate = today;
+    this.studyPlanState.examDate = this.addDaysISO(today, 14);
+    this.studyPlanState.selectedDay = 1;
+    this.saveStudyPlanState();
+    this.renderStudyPlanView();
+    this.renderTodaysMissionCard();
+  }
+
+  selectPlanDay(dayNum) {
+    this.studyPlanState.selectedDay = Math.min(14, Math.max(1, parseInt(dayNum, 10) || 1));
+    this.saveStudyPlanState();
+    this.renderStudyPlanView();
+  }
+
+  togglePlanTask(taskId, dayNum) {
+    const dayObj = this.getPlanDayData(dayNum);
+    const task = dayObj ? (dayObj.tasks || []).find(t => t.id === taskId) : null;
+    if (!task) return;
+    const status = this.isPlanTaskCompleted(task, dayNum);
+    this.studyPlanState.manualChecks[taskId] = !status.done;
+    this.saveStudyPlanState();
+    this.renderStudyPlanView();
+    this.renderTodaysMissionCard();
+  }
+
+  isPlanTaskCompleted(task, dayNum) {
+    const ac = task.autoCheck || {};
+    let autoDone = false;
+    let progressText = "";
+
+    if (ac.kind === "guide" && ac.objectives) {
+      const done = ac.objectives.filter(c => this.studiedObjectives.has(c) || this.getObjectiveStatus(c) === "mastered").length;
+      autoDone = done >= ac.objectives.length;
+      progressText = `${done}/${ac.objectives.length} read`;
+    } else if (ac.kind === "quiz" && ac.objectives) {
+      const done = ac.objectives.filter(c => this.objectiveQuizzes[c] && this.objectiveQuizzes[c].bestPct >= 80).length;
+      autoDone = done >= ac.objectives.length;
+      progressText = `${done}/${ac.objectives.length} passed ≥80%`;
+    } else if (ac.kind === "cheatsheet" && ac.tabs) {
+      const done = ac.tabs.filter(t => this.reviewedCheatsheets.has(t)).length;
+      autoDone = done >= ac.tabs.length;
+      progressText = `${done}/${ac.tabs.length} reviewed`;
+    } else if (ac.kind === "pbq" && ac.pbqIds) {
+      const done = ac.pbqIds.filter(id => this.completedPbqs.has(id)).length;
+      autoDone = done >= ac.pbqIds.length;
+      progressText = `${done}/${ac.pbqIds.length} solved`;
+    } else if (ac.kind === "acronym") {
+      const cnt = this.acronymsMastered ? this.acronymsMastered.size : 0;
+      const goal = ac.minMastered || 30;
+      autoDone = cnt >= goal;
+      progressText = `${cnt}/${goal} mastered`;
+    } else if (ac.kind === "exam") {
+      const tries = (this.stats.attempts || []).filter(a => a.examId === ac.examId);
+      autoDone = tries.length > 0;
+      if (autoDone) {
+        const best = Math.max(...tries.map(a => a.scaledScore || 0));
+        progressText = `Best: ${best}/900`;
+      } else {
+        progressText = "Not attempted";
+      }
+    } else if (ac.kind === "srs" || ac.kind === "interleaved" || ac.kind === "missed") {
+      const key = `d${dayNum}_${ac.kind}`;
+      autoDone = !!(this.studyPlanState.autoEvents && this.studyPlanState.autoEvents[key]);
+      progressText = autoDone ? "Completed today" : (ac.kind === "missed" ? `${Object.keys(this.missedQuestions || {}).length} in bank` : "Ready to run");
+    } else if (ac.kind === "gate") {
+      autoDone = false;
+      progressText = "Final check";
+    }
+
+    const manual = this.studyPlanState.manualChecks ? this.studyPlanState.manualChecks[task.id] : undefined;
+    if (manual === true) return { done: true, auto: false, progressText };
+    if (manual === false) return { done: false, auto: false, progressText };
+    return { done: autoDone, auto: autoDone, progressText };
+  }
+
+  recordPlanAutoEvent(kind) {
+    const dayNum = this.getCurrentPlanDayNumber();
+    if (!this.studyPlanState.autoEvents) this.studyPlanState.autoEvents = {};
+    this.studyPlanState.autoEvents[`d${dayNum}_${kind}`] = new Date().toISOString();
+    this.saveStudyPlanState();
+  }
+
+  toggleCheatSheetReviewed(tabKey) {
+    if (this.reviewedCheatsheets.has(tabKey)) {
+      this.reviewedCheatsheets.delete(tabKey);
+    } else {
+      this.reviewedCheatsheets.add(tabKey);
+    }
+    try {
+      localStorage.setItem("secplus_reviewed_cheatsheets", JSON.stringify([...this.reviewedCheatsheets]));
+    } catch (e) { /* ignore */ }
+    this.showCheatTab(tabKey);
+    this.renderTodaysMissionCard();
+  }
+
+  launchPBQById(pbqId) {
+    if (!this.db || !this.db.pbqs) return;
+    const pbq = this.db.pbqs.find(p => p.id === pbqId);
+    if (!pbq) {
+      this.switchTab("pbqs");
+      return;
+    }
+    this.questions = [pbq];
+    this.currentExamId = `pbq_${pbq.id}`;
+    this.currentObjectiveQuizCode = null;
+    this.currentExamTitle = pbq.title;
+    this.currentIndex = 0;
+    this.userAnswers = {};
+    this.flagged.clear();
+    this.timerSeconds = 15 * 60;
+    this.isPaused = false;
+    this.examMode = "study_drill";
+    this.launchExamSession();
+  }
+
+  executePlanTaskAction(taskId, dayNum) {
+    const dayObj = this.getPlanDayData(dayNum);
+    const task = dayObj ? (dayObj.tasks || []).find(t => t.id === taskId) : null;
+    if (!task || !task.action) return;
+    const act = task.action;
+
+    if (act.kind === "note") {
+      this.jumpToNote(act.domain, act.code);
+    } else if (act.kind === "obj_quiz") {
+      this.startObjectiveQuiz(act.code);
+    } else if (act.kind === "cheatsheet") {
+      this.switchTab("cheatsheet");
+      this.clearCheatSearch(false);
+      this.showCheatTab(act.tab);
+    } else if (act.kind === "pbq") {
+      this.launchPBQById(act.id);
+    } else if (act.kind === "acronyms") {
+      this.switchTab("acronyms");
+      this.setAcronymDeck(act.mode === "quiz" ? "all" : "learning");
+      this.filterAcronymsByDomain(act.domain === "all" ? "all" : act.domain);
+      this.setAcronymMode(act.mode || "flashcard");
+    } else if (act.kind === "srs") {
+      this.startDueSRSReview();
+    } else if (act.kind === "interleaved") {
+      this.startInterleavedSession(act.size || 15);
+    } else if (act.kind === "missed") {
+      const cnt = Object.keys(this.missedQuestions || {}).length;
+      if (cnt > 0) this.drillMissedQuestions();
+      else this.switchTab("missed");
+    } else if (act.kind === "exam") {
+      this.startExam(act.examId);
+    } else if (act.kind === "random_exam") {
+      this.startRandomExam(act.size || 90);
+    } else if (act.kind === "gate") {
+      this.switchTab("dashboard");
+      const gate = document.getElementById("exam-ready-gate-card");
+      if (gate) gate.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
+  getPlanCoverageStats() {
+    const allObjs = this.getAllObjectiveCodes();
+    const totalObjs = allObjs.length || 28;
+    const readObjs = allObjs.filter(o => this.studiedObjectives.has(o.code) || this.getObjectiveStatus(o.code) === "mastered").length;
+    const quizObjs = allObjs.filter(o => this.getObjectiveStatus(o.code) === "mastered").length;
+    const totalAcros = (this.acronyms || []).length || 314;
+    const masteredAcros = this.acronymsMastered ? this.acronymsMastered.size : 0;
+    const totalPbqs = (this.db && this.db.pbqs ? this.db.pbqs.length : 18);
+    const solvedPbqs = this.completedPbqs ? this.completedPbqs.size : 0;
+    const totalSheets = 11;
+    const revSheets = this.reviewedCheatsheets ? this.reviewedCheatsheets.size : 0;
+    return { readObjs, totalObjs, quizObjs, masteredAcros, totalAcros, solvedPbqs, totalPbqs, revSheets, totalSheets };
+  }
+
+  renderTodaysMissionCard() {
+    const badge = document.getElementById("sidebar-plan-badge");
+    const curDayNum = this.getCurrentPlanDayNumber();
+    if (badge) badge.textContent = `Day ${curDayNum}/14`;
+
+    const el = document.getElementById("dashboard-todays-mission");
+    if (!el) return;
+    if (!this.studyPlanData || !this.studyPlanData.days) {
+      el.innerHTML = "";
+      return;
+    }
+
+    const dayObj = this.getPlanDayData(curDayNum);
+    if (!dayObj) return;
+    const daysLeft = this.getDaysUntilExam();
+    const todayMins = Math.round((this.dailyStudyLog[this.getLocalDateISO()] || 0) / 60);
+
+    const taskStates = (dayObj.tasks || []).map(t => ({ task: t, st: this.isPlanTaskCompleted(t, curDayNum) }));
+    const doneCnt = taskStates.filter(x => x.st.done).length;
+    const totalCnt = taskStates.length;
+    const nextItem = taskStates.find(x => !x.st.done) || null;
+
+    el.innerHTML = `
+      <div class="dtm-card">
+        <div class="dtm-left">
+          <div class="dtm-badges">
+            <span class="dtm-day-pill">DAY ${curDayNum} OF 14</span>
+            <span class="dtm-countdown-pill">${daysLeft === 0 ? "EXAM DAY!" : `${daysLeft} Day${daysLeft === 1 ? "" : "s"} Left`}</span>
+            <span class="dtm-time-pill">⏱ ${todayMins} / ${dayObj.targetMinutes} min today</span>
+          </div>
+          <h3 class="dtm-title">${this.escapeHTML(dayObj.title)}</h3>
+          <p class="dtm-sub">
+            ${nextItem
+              ? `Next Step: <strong>${this.escapeHTML(nextItem.task.title)}</strong> (${nextItem.task.minutes} min)`
+              : `🎉 All ${totalCnt} tasks completed for Day ${curDayNum}! Feel free to explore or start Day ${Math.min(14, curDayNum + 1)}.`}
+          </p>
+          <div class="dtm-progress-row">
+            <progress class="plan-progress-bar" aria-label="Today's study path progress" max="${totalCnt}" value="${doneCnt}"></progress>
+            <span class="dtm-progress-label">${doneCnt} / ${totalCnt} tasks done</span>
+          </div>
+        </div>
+        <div class="dtm-actions">
+          ${nextItem
+            ? `<button type="button" class="btn-primary-action" onclick="app.executePlanTaskAction('${nextItem.task.id}', ${curDayNum})">▶ Do Next Step</button>`
+            : `<button type="button" class="btn-primary-action" onclick="app.selectPlanDay(${Math.min(14, curDayNum + 1)}); app.switchTab('plan')">Preview Day ${Math.min(14, curDayNum + 1)} →</button>`}
+          <button type="button" class="btn-outline-sm" onclick="app.switchTab('plan')">Open 14-Day Path →</button>
+        </div>
+      </div>
+    `;
+  }
+
+  renderStudyPlanView() {
+    const root = document.getElementById("study-plan-root");
+    if (!root) return;
+    if (!this.studyPlanData || !this.studyPlanData.days) {
+      root.innerHTML = `<div style="padding:36px; text-align:center; color:var(--text-muted)">Loading 14-Day Master Path...</div>`;
+      return;
+    }
+
+    const curDayNum = this.getCurrentPlanDayNumber();
+    const selDayNum = Math.min(14, Math.max(1, this.studyPlanState.selectedDay || curDayNum));
+    const selDay = this.getPlanDayData(selDayNum) || this.studyPlanData.days[0];
+    const daysLeft = this.getDaysUntilExam();
+    const cov = this.getPlanCoverageStats();
+
+    const todaySec = this.dailyStudyLog[this.getLocalDateISO()] || 0;
+    const todayMins = Math.floor(todaySec / 60);
+    const todaySecs = todaySec % 60;
+    const curDayObj = this.getPlanDayData(curDayNum);
+    const todayTarget = curDayObj ? curDayObj.targetMinutes : 165;
+
+    const totalTasksAll = this.studyPlanData.days.reduce((sum, d) => sum + d.tasks.length, 0);
+    const doneTasksAll = this.studyPlanData.days.reduce((sum, d) => sum + d.tasks.filter(t => this.isPlanTaskCompleted(t, d.day).done).length, 0);
+
+    const typeLabels = {
+      exam: "Timed Exam",
+      guide: "Domain Guide",
+      quiz: "Objective Check",
+      cheatsheet: "Cheat Sheet",
+      pbq: "PBQ Lab",
+      acronym: "Acronyms",
+      srs: "Spaced Rep",
+      interleaved: "Interleaved",
+      missed: "Missed Bank",
+      recall: "Readiness Gate"
+    };
+
+    const stepperHTML = this.studyPlanData.days.map(d => {
+      const doneCnt = d.tasks.filter(t => this.isPlanTaskCompleted(t, d.day).done).length;
+      const totCnt = d.tasks.length;
+      const allDone = doneCnt === totCnt;
+      const isCur = d.day === curDayNum;
+      const isSel = d.day === selDayNum;
+      const dateStr = this.formatShortDate(this.addDaysISO(this.studyPlanState.startDate, d.day - 1));
+      return `
+        <button
+          type="button"
+          class="plan-day-pill ${isSel ? 'selected' : ''} ${isCur ? 'is-today' : ''} ${allDone ? 'is-complete' : ''}"
+          ${isCur ? 'aria-current="step"' : ''}
+          onclick="app.selectPlanDay(${d.day})"
+        >
+          <div class="pdp-top">
+            <span class="pdp-num">Day ${d.day}</span>
+            <span class="pdp-date">${allDone ? '✓' : dateStr}</span>
+          </div>
+          <div class="pdp-mini-title">${this.escapeHTML(d.title.split(':')[0].split('(')[0].trim())}</div>
+          <div class="pdp-meta">${doneCnt}/${totCnt} • ${d.targetMinutes}m</div>
+          <progress class="plan-progress-bar mini" aria-label="Day ${d.day} completion" max="${totCnt}" value="${doneCnt}"></progress>
+        </button>
+      `;
+    }).join("");
+
+    const tasksHTML = selDay.tasks.map((t, idx) => {
+      const st = this.isPlanTaskCompleted(t, selDay.day);
+      return `
+        <div class="plan-task-row ${st.done ? 'done' : ''}">
+          <label class="plan-task-check-wrap">
+            <input type="checkbox" ${st.done ? 'checked' : ''} onchange="app.togglePlanTask('${t.id}', ${selDay.day})" aria-label="Mark task ${this.escapeHTML(t.title)} complete">
+            <span class="plan-step-num">${idx + 1}</span>
+          </label>
+          <div class="plan-task-body">
+            <div class="plan-task-top-line">
+              <span class="plan-task-type-pill type-${t.type}">${typeLabels[t.type] || t.type}</span>
+              <span class="plan-task-min">⏱ ${t.minutes} min</span>
+              <span class="plan-task-status ${st.done ? 'is-done' : ''}">${st.done && st.auto ? 'Auto-tracked ✓' : this.escapeHTML(st.progressText)}</span>
+            </div>
+            <div class="plan-task-title">${this.escapeHTML(t.title)}</div>
+            <p class="plan-task-detail">${this.escapeHTML(t.detail)}</p>
+          </div>
+          <div class="plan-task-action">
+            <button type="button" class="${st.done ? 'btn-outline-sm' : 'btn-primary-action'}" onclick="app.executePlanTaskAction('${t.id}', ${selDay.day})">
+              ${st.done ? 'Review' : '▶ Launch'}
+            </button>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    const hrsStr = `${Math.floor(selDay.targetMinutes / 60)}h ${selDay.targetMinutes % 60}m`;
+
+    root.innerHTML = `
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">14-Day SY0-701 Exam-Ready Master Path</h2>
+          <span class="section-sub">Follow strictly Day 1 → Day 14 to cover 100% of OpenSecPlus — you can still explore any tab freely and progress syncs automatically.</span>
+        </div>
+      </div>
+
+      <div class="plan-hero-card">
+        <div class="plan-countdown-col">
+          <div class="plan-countdown-val">${daysLeft} <span>Day${daysLeft === 1 ? '' : 's'} Left</span></div>
+          <div class="plan-date-controls">
+            <label for="plan-exam-date" class="plan-date-label">Target Exam Date</label>
+            <input type="date" id="plan-exam-date" class="plan-date-input" value="${this.escapeHTML(this.studyPlanState.examDate)}" onchange="app.setPlanExamDate(this.value)">
+            <button type="button" class="btn-outline-sm" onclick="app.resetPlanToToday()">Start Today</button>
+          </div>
+          <div class="plan-overall-row">
+            <progress class="plan-progress-bar" aria-label="Overall 14-day path progress" max="${totalTasksAll}" value="${doneTasksAll}"></progress>
+            <span><strong>${doneTasksAll}/${totalTasksAll}</strong> total steps completed</span>
+          </div>
+        </div>
+
+        <div class="plan-timer-box">
+          <div class="ptb-top">
+            <span class="ptb-tag">DAILY FOCUS TIMER</span>
+            <span id="plan-focus-readout" class="ptb-readout">${todayMins}m ${String(todaySecs).padStart(2, '0')}s</span>
+          </div>
+          <progress id="plan-today-time-progress" class="plan-progress-bar" aria-label="Today's study minutes logged" max="${todayTarget}" value="${Math.min(todayTarget, todayMins)}"></progress>
+          <div id="plan-today-time-label" class="ptb-sub">${todayMins} / ${todayTarget} min logged today (auto-logs completed quizzes/exams too)</div>
+          <div class="ptb-actions">
+            <button type="button" id="plan-focus-toggle-btn" class="btn-primary-action ${this.studyFocusRunning ? 'running' : ''}" onclick="app.toggleStudyFocusTimer()">
+              ${this.studyFocusRunning ? '⏸ Pause Timer' : '▶ Start Focus Timer'}
+            </button>
+            <button type="button" class="btn-outline-sm" onclick="app.quickLogStudyMinutes(15)">+15 min</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="plan-coverage-strip">
+        <div class="cov-card">
+          <div class="cov-val">${cov.readObjs} / ${cov.totalObjs}</div>
+          <div class="cov-lbl">Guides Read</div>
+          <progress class="plan-progress-bar mini" aria-label="Domain guides read" max="${cov.totalObjs}" value="${cov.readObjs}"></progress>
+        </div>
+        <div class="cov-card">
+          <div class="cov-val">${cov.quizObjs} / ${cov.totalObjs}</div>
+          <div class="cov-lbl">Quizzes ≥80%</div>
+          <progress class="plan-progress-bar mini" aria-label="Objective quizzes mastered" max="${cov.totalObjs}" value="${cov.quizObjs}"></progress>
+        </div>
+        <div class="cov-card">
+          <div class="cov-val">${cov.revSheets} / ${cov.totalSheets}</div>
+          <div class="cov-lbl">Cheat Sheets</div>
+          <progress class="plan-progress-bar mini" aria-label="Cheat sheets reviewed" max="${cov.totalSheets}" value="${cov.revSheets}"></progress>
+        </div>
+        <div class="cov-card">
+          <div class="cov-val">${cov.masteredAcros} / ${cov.totalAcros}</div>
+          <div class="cov-lbl">Acronyms</div>
+          <progress class="plan-progress-bar mini" aria-label="Acronyms mastered" max="${cov.totalAcros}" value="${cov.masteredAcros}"></progress>
+        </div>
+        <div class="cov-card">
+          <div class="cov-val">${cov.solvedPbqs} / ${cov.totalPbqs}</div>
+          <div class="cov-lbl">PBQs Solved</div>
+          <progress class="plan-progress-bar mini" aria-label="PBQs solved" max="${cov.totalPbqs}" value="${cov.solvedPbqs}"></progress>
+        </div>
+      </div>
+
+      <div class="plan-stepper-grid" role="navigation" aria-label="14-day study schedule">
+        ${stepperHTML}
+      </div>
+
+      <div class="plan-day-detail-card">
+        <div class="pdd-header">
+          <div>
+            <div class="pdd-phase">${this.escapeHTML(selDay.phase)}</div>
+            <h3 class="pdd-title">Day ${selDay.day}: ${this.escapeHTML(selDay.title)}</h3>
+            <p class="pdd-sub">${this.escapeHTML(selDay.subtitle)}</p>
+          </div>
+          <div class="pdd-targets">
+            <span class="pdd-chip">⏱ Target: <strong>${hrsStr}</strong> (${selDay.targetMinutes}m)</span>
+            <span class="pdd-chip">🗂 Acronym Goal: <strong>${selDay.acronymTarget}/314</strong></span>
+          </div>
+        </div>
+        <div class="plan-tasks-list">
+          ${tasksHTML}
+        </div>
+        <div class="pdd-footer-nav">
+          <button type="button" class="btn-outline-sm" ${selDay.day <= 1 ? 'disabled' : ''} onclick="app.selectPlanDay(${Math.max(1, selDay.day - 1)})">← Previous Day</button>
+          <span class="pdd-free-note">💡 Exploring freely outside the path? Every read, quiz, PBQ, acronym &amp; cheat sheet still checks off here automatically!</span>
+          <button type="button" class="btn-primary-action" ${selDay.day >= 14 ? 'disabled' : ''} onclick="app.selectPlanDay(${Math.min(14, selDay.day + 1)})">Next Day →</button>
+        </div>
+      </div>
+    `;
   }
 
   // --- EVIDENCE-BASED LEARNING SCIENCE ENGINE (SRS, INTERLEAVING, RECALL MASK) ---
@@ -1963,9 +2561,14 @@ class SecPlusSimulator {
         this.studyBookmark = JSON.parse(localStorage.getItem("secplus_study_bookmark") || "null");
         this.seenMcqs = new Set(JSON.parse(localStorage.getItem("secplus_seen_mcqs") || "[]"));
         this.srsSchedule = this.loadSRSSchedule();
+        this.studyPlanState = this.loadStudyPlanState();
+        this.dailyStudyLog = this.loadDailyStudyLog();
+        this.reviewedCheatsheets = new Set(JSON.parse(localStorage.getItem("secplus_reviewed_cheatsheets") || "[]"));
+        this.completedPbqs = new Set(JSON.parse(localStorage.getItem("secplus_completed_pbqs") || "[]"));
 
         this.applySavedAcronymState();
         this.renderDashboardStats();
+        this.renderStudyPlanView();
         this.renderAcronymFlashcard();
         this.renderMissedBank();
         this.selectDomainNotes(this.studyBookmark ? this.studyBookmark.domain : this.currentDomainNote);
@@ -2169,6 +2772,7 @@ class SecPlusSimulator {
     }
 
     this.switchTab("exam");
+    this.examStartedAtMs = Date.now();
     this.startTimer();
     this.saveActiveExamSession();
     this.renderCurrentQuestion();
@@ -2341,11 +2945,6 @@ class SecPlusSimulator {
     const isFlagged = this.flagged.has(q.id);
     const cb = document.getElementById("vue-flag-checkbox");
     if (cb) cb.checked = isFlagged;
-    const flagBtn = document.getElementById("exam-flag-btn");
-    if (flagBtn) {
-      flagBtn.classList.toggle("flagged", isFlagged);
-      document.getElementById("flag-btn-text").innerText = isFlagged ? "Flagged" : "Flag for Review";
-    }
 
     // Hide instant feedback initially
     const feedbackBox = document.getElementById("instant-feedback-card");
@@ -2563,11 +3162,6 @@ class SecPlusSimulator {
     }
     const cb = document.getElementById("vue-flag-checkbox");
     if (cb) cb.checked = isFlagged;
-    const flagBtn = document.getElementById("exam-flag-btn");
-    if (flagBtn) {
-      flagBtn.classList.toggle("flagged", isFlagged);
-      document.getElementById("flag-btn-text").innerText = isFlagged ? "Flagged" : "Flag for Review";
-    }
     this.saveActiveExamSession();
   }
 
@@ -2750,6 +3344,9 @@ class SecPlusSimulator {
       if (isCorrect) {
         domainScores[d].c++;
         delete this.missedQuestions[q.id];
+        if (isPBQ) {
+          this.completedPbqs.add(q.id);
+        }
       } else {
         this.missedQuestions[q.id] = {
           stem: q.stem || q.title,
@@ -2774,6 +3371,17 @@ class SecPlusSimulator {
 
     this.saveMissedQuestions();
     this.saveSeenMcqs();
+    try {
+      localStorage.setItem("secplus_completed_pbqs", JSON.stringify([...this.completedPbqs]));
+    } catch (e) { /* ignore */ }
+    if (this.examStartedAtMs) {
+      const elapsedSec = Math.min(7200, Math.max(15, Math.round((Date.now() - this.examStartedAtMs) / 1000)));
+      this.logStudySeconds(elapsedSec);
+      this.examStartedAtMs = null;
+    }
+    if (this.currentExamId === "srs_due_review") this.recordPlanAutoEvent("srs");
+    else if (this.currentExamId === "smart_interleaved") this.recordPlanAutoEvent("interleaved");
+    else if (this.currentExamId === "missed_drill") this.recordPlanAutoEvent("missed");
 
     const rawPct = Math.round((correctCount / totalCount) * 100);
     const scaledScore = Math.round(100 + ((correctCount / totalCount) * 800));
@@ -3094,8 +3702,27 @@ class SecPlusSimulator {
     }, 80);
   }
 
+  stripLeadingListNumber(str) {
+    return String(str || "").replace(/^\s*\d+[\.\)]\s+/, "");
+  }
+
+  formatExplainerStepHTML(step, hl) {
+    const clean = this.stripLeadingListNumber(step);
+    const colonIdx = clean.indexOf(":");
+    if (colonIdx > 0 && colonIdx <= 32) {
+      const prefix = clean.substring(0, colonIdx);
+      if (!prefix.includes("?") && !prefix.includes("→")) {
+        const rest = clean.substring(colonIdx + 1).trimStart();
+        return `<strong>${hl(prefix)}:</strong> ${hl(rest)}`;
+      }
+    }
+    return hl(clean);
+  }
+
   toggleObjectiveCard(cardEl, domainNum, objCode) {
     const isNowOpen = cardEl.classList.toggle("open");
+    const header = cardEl.querySelector(".note-obj-header");
+    if (header) header.setAttribute("aria-expanded", isNowOpen ? "true" : "false");
     if (isNowOpen && this.studyGuides) {
       const dom = this.studyGuides[domainNum.toString()];
       const obj = dom && dom.objectives ? dom.objectives.find(o => o.code === objCode) : null;
@@ -3103,6 +3730,24 @@ class SecPlusSimulator {
         this.setStudyBookmark(domainNum, obj.code, obj.title);
         this.renderSyllabusTracker();
       }
+    }
+  }
+
+  handleAccordionHeaderKeydown(e, headerEl, domainNum, objCode) {
+    if (e.target !== headerEl && e.target.closest("button, a, input")) return;
+    if (e.key === "Enter") {
+      e.preventDefault();
+      this.toggleObjectiveCard(headerEl.parentElement, domainNum, objCode);
+    } else if (e.key === " ") {
+      e.preventDefault();
+    }
+  }
+
+  handleAccordionHeaderKeyup(e, headerEl, domainNum, objCode) {
+    if (e.target !== headerEl && e.target.closest("button, a, input")) return;
+    if (e.key === " ") {
+      e.preventDefault();
+      this.toggleObjectiveCard(headerEl.parentElement, domainNum, objCode);
     }
   }
 
@@ -3291,7 +3936,7 @@ class SecPlusSimulator {
 
     return `
       <div class="note-obj-card ${shouldOpen ? 'open' : ''} ${isRead ? 'is-studied' : ''} ${status === 'mastered' ? 'is-mastered' : ''}" id="note-card-${cardId}">
-        <div class="note-obj-header" onclick="app.toggleObjectiveCard(this.parentElement, ${domainNum}, '${obj.code}')">
+        <div class="note-obj-header" role="button" tabindex="0" aria-expanded="${shouldOpen ? 'true' : 'false'}" onclick="app.toggleObjectiveCard(this.parentElement, ${domainNum}, '${obj.code}')" onkeydown="app.handleAccordionHeaderKeydown(event, this, ${domainNum}, '${obj.code}')" onkeyup="app.handleAccordionHeaderKeyup(event, this, ${domainNum}, '${obj.code}')">
           <div class="noh-left">
             ${showDomainBadge ? `<span class="domain-badge d${domainNum}">D${domainNum}.0</span>` : ''}
             <span class="noh-code">${hl(obj.code)}</span>
@@ -3325,7 +3970,7 @@ class SecPlusSimulator {
                     <h4 class="ce-topic">${hl(ce.topic)}</h4>
                     <p class="ce-plain">${hl(ce.plain_english)}</p>
                     <ol class="ce-steps">
-                      ${(ce.steps || []).map(st => `<li>${hl(st)}</li>`).join('')}
+                      ${(ce.steps || []).map(st => `<li>${this.formatExplainerStepHTML(st, hl)}</li>`).join('')}
                     </ol>
                     <div class="ce-exam-rule">
                       <span class="recall-blur-target" onclick="event.stopPropagation(); this.classList.toggle('revealed')">${hl(ce.exam_rule)}</span>
@@ -3355,7 +4000,7 @@ class SecPlusSimulator {
 
           ${keyAcronyms.length > 0 ? `
             <div class="note-key-acronyms" id="note-acros-${cardId}">
-              <div class="note-key-acronyms-label">KEY EXAM ACRONYMS IN ${obj.code} (Click any acronym to reveal plain-English definition):</div>
+              <div class="note-key-acronyms-label">KEY EXAM ACRONYMS IN ${obj.code} (Click any acronym to reveal technical definition &amp; exam cue):</div>
               <div class="note-acro-chips-row">
                 ${keyAcronyms.map(ac => `
                   <button class="note-acro-chip" data-acro="${this.escapeHTML(ac.acronym)}" onclick="app.toggleNoteAcronymDetail('${cardId}', '${ac.acronym.replace(/'/g, "\\'")}', this, ${domainNum}, '${obj.code}')">
@@ -3380,13 +4025,14 @@ class SecPlusSimulator {
                 </div>
                 <ol class="note-ordered-list">
                   ${(sub.items || []).map(it => {
-                    const colonIdx = it.indexOf(':');
+                    const cleanItem = this.stripLeadingListNumber(it);
+                    const colonIdx = cleanItem.indexOf(':');
                     if (colonIdx !== -1) {
-                      const term = it.substring(0, colonIdx);
-                      const desc = it.substring(colonIdx + 1);
+                      const term = cleanItem.substring(0, colonIdx);
+                      const desc = cleanItem.substring(colonIdx + 1);
                       return `<li class="note-ordered-li"><strong>${hl(term)}:</strong> <span class="recall-blur-target" onclick="event.stopPropagation(); this.classList.toggle('revealed')">${hl(desc.trimStart())}</span></li>`;
                     }
-                    return `<li class="note-ordered-li"><span class="recall-blur-target" onclick="event.stopPropagation(); this.classList.toggle('revealed')">${hl(it)}</span></li>`;
+                    return `<li class="note-ordered-li"><span class="recall-blur-target" onclick="event.stopPropagation(); this.classList.toggle('revealed')">${hl(cleanItem)}</span></li>`;
                   }).join('')}
                 </ol>
               </div>
@@ -3473,7 +4119,11 @@ class SecPlusSimulator {
     const cards = Array.from(document.querySelectorAll("#notes-viewer-area .note-obj-card"));
     if (cards.length === 0) return;
     const anyClosed = cards.some(c => !c.classList.contains("open"));
-    cards.forEach(c => c.classList.toggle("open", anyClosed));
+    cards.forEach(c => {
+      c.classList.toggle("open", anyClosed);
+      const header = c.querySelector(".note-obj-header");
+      if (header) header.setAttribute("aria-expanded", anyClosed ? "true" : "false");
+    });
   }
 
   toggleNoteAcronymDetail(cardId, term, chipEl, domainNum = null, objCode = null) {
@@ -3500,16 +4150,21 @@ class SecPlusSimulator {
     if (!item) return;
 
     chipEl.classList.add("active");
+    const escTerm = this.escapeHTML(item.acronym || "");
+    const escJsTerm = String(item.acronym || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    const escExp = this.escapeHTML(item.expansion || item.definition || "");
+    const escDesc = this.escapeHTML(item.explanation || "");
+    const escTip = item.exam_tip ? this.escapeHTML(item.exam_tip) : "";
     popover.innerHTML = `
       <div class="popover-top">
         <div>
-          <strong class="popover-term">${item.acronym}</strong>
-          <span class="popover-expansion">— ${item.expansion || item.definition}</span>
+          <strong class="popover-term">${escTerm}</strong>
+          <span class="popover-expansion">— ${escExp}</span>
         </div>
-        <button class="btn-outline-sm" onclick="app.jumpToAcronym('${item.acronym.replace(/'/g, "\\'")}')">Open in Flashcards →</button>
+        <button class="btn-outline-sm" onclick="app.jumpToAcronym('${escJsTerm}')">Open in Flashcards →</button>
       </div>
-      <p class="popover-desc">${item.explanation || ''}</p>
-      ${item.exam_tip ? `<div class="popover-tip">💡 <strong>Exam Tip:</strong> ${item.exam_tip}</div>` : ''}
+      <p class="popover-desc">${escDesc}</p>
+      ${escTip ? `<div class="popover-tip">💡 <strong>Exam Tip:</strong> ${escTip}</div>` : ''}
     `;
     popover.classList.remove("hidden");
   }
@@ -3677,10 +4332,28 @@ class SecPlusSimulator {
       p.classList.toggle("active", p.dataset.acroDom === this.currentAcronymDomainFilter.toString());
     });
 
+    // Idempotent migration for renamed split acronyms (PCI -> PCI-DSS, SE -> SELinux)
+    const legacyAcroMap = { PCI: "PCI-DSS", SE: "SELinux" };
+    let migratedMastered = false;
+    Object.entries(legacyAcroMap).forEach(([oldKey, newKey]) => {
+      if (this.acronymsMastered.has(oldKey)) {
+        this.acronymsMastered.delete(oldKey);
+        this.acronymsMastered.add(newKey);
+        migratedMastered = true;
+      }
+    });
+    if (migratedMastered) {
+      localStorage.setItem("secplus_acro_mastered", JSON.stringify([...this.acronymsMastered]));
+    }
+
     this.updateAcronymDeckList();
 
     // Restore saved card term if available
-    const savedTerm = localStorage.getItem("secplus_acro_resume_term");
+    let savedTerm = localStorage.getItem("secplus_acro_resume_term");
+    if (savedTerm && legacyAcroMap[savedTerm]) {
+      savedTerm = legacyAcroMap[savedTerm];
+      localStorage.setItem("secplus_acro_resume_term", savedTerm);
+    }
     if (savedTerm && this.filteredAcronyms.length > 0) {
       const foundIdx = this.filteredAcronyms.findIndex(a => a.acronym === savedTerm);
       this.currentAcronymIndex = foundIdx !== -1 ? foundIdx : 0;
@@ -4504,6 +5177,18 @@ class SecPlusSimulator {
         </div>
       `;
     }
+
+    // Prepend shared Cheat Sheet Reviewed toggle for 14-Day Path tracking
+    const isRev = this.reviewedCheatsheets && this.reviewedCheatsheets.has(tabKey);
+    const barEl = document.createElement("div");
+    barEl.className = "cs-review-toolbar";
+    barEl.innerHTML = `
+      <span class="cs-review-status">${isRev ? "✓ Included in your completed 14-Day Path cheat sheets" : "Finish reviewing this reference sheet, then mark it complete for your 14-Day Path."}</span>
+      <button type="button" class="cs-review-toggle-btn ${isRev ? 'reviewed' : ''}" onclick="app.toggleCheatSheetReviewed('${tabKey}')">
+        ${isRev ? "✓ Sheet Reviewed" : "Mark Sheet Reviewed"}
+      </button>
+    `;
+    area.prepend(barEl);
 
     const filterVal = (document.getElementById("cheat-search-input")?.value || "").trim();
     if (filterVal) {

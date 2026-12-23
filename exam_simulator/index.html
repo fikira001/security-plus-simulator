@@ -29,6 +29,17 @@
       </div>
 
       <div class="sidebar-nav-section">
+        <span class="nav-section-title">GUIDED PATH</span>
+        <button class="nav-item-btn" data-tab="plan">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="m9 16 2 2 4-4"/>
+          </svg>
+          <span class="nav-label">14-Day Exam Path</span>
+          <span id="sidebar-plan-badge" class="nav-counter-pill">Day 1</span>
+        </button>
+      </div>
+
+      <div class="sidebar-nav-section">
         <span class="nav-section-title">TESTING & SIMULATION</span>
         <button class="nav-item-btn active" data-tab="dashboard">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -240,6 +251,9 @@
               </div>
             </div>
           </div>
+
+          <!-- Today's 14-Day Master Path Mission Card -->
+          <div id="dashboard-todays-mission" class="dashboard-todays-mission"></div>
 
           <!-- Resume & Continue Studying Strip -->
           <div id="dashboard-resume-strip" class="dashboard-resume-strip"></div>
@@ -908,7 +922,7 @@
                         <h3 class="flashcard-def-title" id="card-acro-def">Advanced Persistent Threat</h3>
                         
                         <div class="acro-detail-box">
-                          <span class="acro-box-label">WHAT IT IS IN PLAIN ENGLISH:</span>
+                          <span class="acro-box-label">TECHNICAL DEFINITION &amp; HOW IT WORKS:</span>
                           <p class="acro-explanation-body" id="card-acro-explanation">Loading explanation...</p>
                         </div>
 
@@ -985,7 +999,7 @@
                       <th style="width: 12%">Acronym</th>
                       <th style="width: 24%">Full Term Name</th>
                       <th style="width: 14%">Domain & Category</th>
-                      <th style="width: 28%">Plain-English Explanation</th>
+                      <th style="width: 28%">Technical Definition</th>
                       <th style="width: 22%">Key Exam Association</th>
                     </tr>
                   </thead>
@@ -1060,6 +1074,13 @@
 
             <div id="missed-questions-list" class="missed-list"></div>
           </div>
+        </section>
+
+        <!-- ========================================================
+             VIEW 11: 14-DAY EXAM-READY MASTER PATH
+             ======================================================== -->
+        <section id="view-plan" class="view-panel">
+          <div class="section-container" id="study-plan-root"></div>
         </section>
 
       </main>

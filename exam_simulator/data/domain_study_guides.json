@@ -115,9 +115,9 @@
             "topic": "Category vs. Type — How Every Question Works",
             "plain_english": "Think of ANY security item like a car safety feature: 'Category' is what material made it (Software, People, Rules, Hardware), while 'Type' is what job it performs (Block, Alert, Fix, Warn).",
             "steps": [
-              "1. Identify WHO/WHAT runs it -> Technical (code/firewall), Managerial (policy/audit), Operational (people/guards), Physical (locks/cameras).",
-              "2. Identify WHEN/WHY it acts -> Before (Preventive/Deterrent), During (Detective), After (Corrective), Backup (Compensating), Rule (Directive).",
-              "3. Match BOTH when CompTIA asks 'Which Technical Detective control?' -> SIEM or IDS (Technical + Detective)."
+              "Identify WHO/WHAT runs it → Technical (code/firewall), Managerial (policy/audit), Operational (people/guards), Physical (locks/cameras).",
+              "Identify WHEN/WHY it acts → Before (Preventive/Deterrent), During (Detective), After (Corrective), Backup (Compensating), Rule (Directive).",
+              "Match BOTH when CompTIA asks 'Which Technical Detective control?' → SIEM or IDS (Technical + Detective)."
             ],
             "exam_rule": "SY0-701 Rule: One safeguard carries BOTH a Category and a Type (e.g., Security Guard = Operational + Preventive/Deterrent; Warning Sign = Physical/Operational + Deterrent/Directive)."
           }
@@ -131,17 +131,17 @@
           {
             "acronym": "CIA + NR + AAA",
             "stands_for": "Confidentiality, Integrity, Availability + Non-Repudiation + AuthN, AuthZ, Accounting",
-            "memory_hook": "CIA = Data safety; Non-Repudiation = Can't deny sending (Digital Signature); AAA = Verify Who -> Allow What -> Log Everything."
+            "memory_hook": "CIA = Data safety; Non-Repudiation = Can't deny sending (Digital Signature); AAA = Verify Who → Allow What → Log Everything."
           },
           {
-            "acronym": "PDP -> PEP",
-            "stands_for": "Policy Decision Point -> Policy Enforcement Point",
+            "acronym": "PDP → PEP",
+            "stands_for": "Policy Decision Point → Policy Enforcement Point",
             "memory_hook": "Zero Trust Control Plane (PDP = Brain decides) instructs Data Plane (PEP = Bouncer enforces at the door)."
           },
           {
             "acronym": "POTS-Net-File-Token",
             "stands_for": "Honeypot, Honeynet, Honeyfile, Honeytoken",
-            "memory_hook": "4 Deception Traps scaled from single host (Pot) -> whole network (Net) -> fake document (File) -> fake credential/DB record (Token)."
+            "memory_hook": "4 Deception Traps scaled from single host (Pot) → whole network (Net) → fake document (File) → fake credential/DB record (Token)."
           }
         ],
         "key_acronyms": [
@@ -227,7 +227,7 @@
             [
               "Zero Trust (PDP/PEP)",
               "Verify every packet/identity, zero implicit LAN trust",
-              "Control Plane Policy Decision Point (PDP) -> Data Plane Policy Enforcement Point (PEP)"
+              "Control Plane Policy Decision Point (PDP) → Data Plane Policy Enforcement Point (PEP)"
             ],
             [
               "Deception Traps",
@@ -267,9 +267,9 @@
             "topic": "Zero Trust Architecture — Explained Simply (Castle vs. Airport)",
             "plain_english": "Traditional networks trusted anyone already inside the office LAN ('Castle and Moat'). Zero Trust removes all implicit trust: every login and packet is verified every time, just like airport security checking ID + boarding pass + luggage at EVERY gate.",
             "steps": [
-              "1. Subject (laptop/user) asks to open an app inside an Implicit Trust Zone via the Data Plane.",
-              "2. Policy Enforcement Point (PEP) — the bouncer at the door — pauses traffic and asks the Control Plane.",
-              "3. Policy Engine + Policy Administrator (PDP — the brain) check Adaptive Identity, device health, and rules, then tell the PEP Allow or Deny."
+              "Subject (laptop/user) asks to open an app inside an Implicit Trust Zone via the Data Plane.",
+              "Policy Enforcement Point (PEP) — the bouncer at the door — pauses traffic and asks the Control Plane.",
+              "Policy Engine + Policy Administrator (PDP — the brain) check Adaptive Identity, device health, and rules, then tell the PEP Allow or Deny."
             ],
             "exam_rule": "SY0-701 Rule: Control Plane (Policy Engine + Policy Admin) = Brain that DECIDES; Data Plane (PEP) = Gate that ENFORCES. Goal: Eliminate Implicit Trust & reduce threat scope."
           },
@@ -277,9 +277,9 @@
             "topic": "Hashing vs. Digital Signatures (CIA & Non-Repudiation)",
             "plain_english": "A SHA-256 hash is like a wax stamp anyone can weigh to prove a letter wasn't altered (Integrity), whereas a Digital Signature uses ONLY the sender's Private Key so they cannot later claim 'I didn't send that' (Non-Repudiation).",
             "steps": [
-              "1. Plain SHA-256 Hash = Integrity ONLY.",
-              "2. Sender hashes message -> encrypts hash with Sender's PRIVATE Key = Digital Signature.",
-              "3. Anyone verifies with Sender's PUBLIC Key -> Proves Integrity + Authentication + Non-Repudiation."
+              "Plain SHA-256 Hash = Integrity ONLY.",
+              "Sender hashes message → encrypts hash with Sender's PRIVATE Key = Digital Signature.",
+              "Anyone verifies with Sender's PUBLIC Key → Proves Integrity + Authentication + Non-Repudiation."
             ],
             "exam_rule": "SY0-701 Rule: Need Non-Repudiation? ALWAYS pick Digital Signature (Sender's Private Key), never plain Hashing or Symmetric AES."
           }
@@ -296,8 +296,8 @@
             "memory_hook": "Every Change Request must pass 'All IT Changes Begin Mindfully' before touching production."
           },
           {
-            "acronym": "CAB -> SOP",
-            "stands_for": "Change Advisory Board -> Standard Operating Procedure",
+            "acronym": "CAB → SOP",
+            "stands_for": "Change Advisory Board → Standard Operating Procedure",
             "memory_hook": "CAB reviews risk & signs off; engineers follow documented SOPs and record version history."
           }
         ],
@@ -397,9 +397,9 @@
             "topic": "Why Change Management Has Strict Order Before Touching Production",
             "plain_english": "Changing a live server without a plan is like swapping airplane engines mid-flight. You check who relies on it (Impact/Dependencies), test on a clone (Sandbox), get sign-off (CAB), work at 2 AM (Window), and keep an Undo button (Backout Plan).",
             "steps": [
-              "1. Plan & Check: Impact Analysis -> Legacy app dependencies -> Stakeholder notification -> Sandbox Test Results.",
-              "2. Approve & Apply: CAB approval -> Execute inside low-traffic Maintenance Window -> Restart dependent services cleanly.",
-              "3. Document: Update Network Diagrams, SOPs, CMDB Version Control — or trigger Backout Plan immediately if broken."
+              "Plan & Check: Impact Analysis → Legacy app dependencies → Stakeholder notification → Sandbox Test Results.",
+              "Approve & Apply: CAB approval → Execute inside low-traffic Maintenance Window → Restart dependent services cleanly.",
+              "Document: Update Network Diagrams, SOPs, CMDB Version Control — or trigger Backout Plan immediately if broken."
             ],
             "exam_rule": "SY0-701 Rule: Outage after an update? Look for missing Sandbox Testing, Impact Analysis, or Backout Plan."
           }
@@ -488,7 +488,7 @@
             ]
           }
         ],
-        "exam_takeaway": "Exam Trap: Confusing which key encrypts what! Confidentiality: encrypt with RECIPIENT'S PUBLIC key -> decrypt with recipient's PRIVATE key. Digital Signature: sign with SENDER'S PRIVATE key -> verify with sender's PUBLIC key.",
+        "exam_takeaway": "Exam Trap: Confusing which key encrypts what! Confidentiality: encrypt with RECIPIENT'S PUBLIC key → decrypt with recipient's PRIVATE key. Digital Signature: sign with SENDER'S PRIVATE key → verify with sender's PUBLIC key.",
         "mental_model": "Encrypt bulk data with fast Symmetric ciphers (AES), swap keys and prove identity with slow Asymmetric math (RSA/ECC), lock passwords with slow salted Key Stretching (Argon2), and trust Certificates signed by a CA.",
         "compare_table": {
           "caption": "1.4 Cryptography Pillars, Key Properties & PKI File Types",
@@ -556,9 +556,9 @@
             "topic": "How Symmetric, Asymmetric & Hashing Work Together in HTTPS",
             "plain_english": "Asymmetric RSA/ECC keys are too slow to encrypt gigabytes of video, so HTTPS uses Asymmetric ONLY for 1 millisecond to verify the server certificate and safely hand off a fast Symmetric AES key for the rest of your chat.",
             "steps": [
-              "1. Verify: Browser checks Web Server's CA-signed X.509 Certificate (Asymmetric Public Key + Digital Signature).",
-              "2. Key Swap: Client & server negotiate a temporary Symmetric AES key via Ephemeral Diffie-Hellman (ECDHE = Perfect Forward Secrecy).",
-              "3. Bulk Traffic: Entire session flows encrypted & authenticated rapidly with AES-GCM."
+              "Verify: Browser checks Web Server's CA-signed X.509 Certificate (Asymmetric Public Key + Digital Signature).",
+              "Key Swap: Client & server negotiate a temporary Symmetric AES key via Ephemeral Diffie-Hellman (ECDHE = Perfect Forward Secrecy).",
+              "Bulk Traffic: Entire session flows encrypted & authenticated rapidly with AES-GCM."
             ],
             "exam_rule": "SY0-701 Rule: Bulk speed = AES/ChaCha20; Keys/Identity = RSA/ECC; Password cracking defense = Salting + Argon2/bcrypt/PBKDF2; Private key export bundle = .pfx/.p12."
           }
@@ -683,10 +683,10 @@
             "topic": "How to Spot the Threat Actor in 5 Seconds on Exam Day",
             "plain_english": "CompTIA never hides the actor — look for two clues in the stem: HOW sophisticated the tool is and WHAT they want (Spy secrets, Cash/Ransom, Anger/Politics, Accident).",
             "steps": [
-              "1. Stealth custom malware / 1-year persistence stealing IP or infrastructure? -> Nation-State (APT).",
-              "2. Financial ransomware / BEC wire fraud? -> Organized Crime.",
-              "3. Website defacement / DDoS with political statement? -> Hacktivist.",
-              "4. Ex-employee saboteur OR staff bypassing IT with unauthorized SaaS? -> Insider Threat vs. Shadow IT."
+              "Stealth custom malware / 1-year persistence stealing IP or infrastructure? → Nation-State (APT).",
+              "Financial ransomware / BEC wire fraud? → Organized Crime.",
+              "Website defacement / DDoS with political statement? → Hacktivist.",
+              "Ex-employee saboteur OR staff bypassing IT with unauthorized SaaS? → Insider Threat vs. Shadow IT."
             ],
             "exam_rule": "SY0-701 Rule: Shadow IT has internal access WITHOUT malice; Malicious Insiders already sit inside perimeter trust zones."
           }
@@ -700,7 +700,7 @@
           {
             "acronym": "P-S-W-V-S",
             "stands_for": "Phishing, Spear Phishing, Whaling, Vishing, Smishing",
-            "memory_hook": "Social Engineering communication channels: Mass Email -> Targeted Role -> C-Suite Executive -> Voice Call -> SMS Text."
+            "memory_hook": "Social Engineering communication channels: Mass Email → Targeted Role → C-Suite Executive → Voice Call → SMS Text."
           },
           {
             "acronym": "U-A-F-S-F-S",
@@ -813,9 +813,9 @@
             "topic": "Attack Vectors vs. Social Engineering Psychological Hooks",
             "plain_english": "A Vector is the technical pipe carrying the payload (Email, SMS, QR Image, Office Macro File, Supply Chain update); Social Engineering is the mind trick (Urgency, Authority, Scarcity) that makes the victim click.",
             "steps": [
-              "1. Channel Match: Email = Phishing, Text = Smishing, Voice = Vishing, VIP Target = Whaling, QR/SVG = Image-based.",
-              "2. Compromised Shared Forum frequented by your engineers? -> Watering Hole Attack.",
-              "3. Fake vendor/exec update poisoned upstream? -> Supply Chain Compromise."
+              "Channel Match: Email = Phishing, Text = Smishing, Voice = Vishing, VIP Target = Whaling, QR/SVG = Image-based.",
+              "Compromised Shared Forum frequented by your engineers? → Watering Hole Attack.",
+              "Fake vendor/exec update poisoned upstream? → Supply Chain Compromise."
             ],
             "exam_rule": "SY0-701 Rule: Urgent wire transfer emails (BEC) are stopped operationally by Out-of-Band Voice Callbacks + Dual Approval."
           }
@@ -953,9 +953,9 @@
             "topic": "Web Injection Trio Compared Simply (SQLi vs. XSS vs. CSRF)",
             "plain_english": "SQLi attacks the backend Database; XSS attacks OTHER users' browsers with malicious JavaScript; CSRF tricks YOUR logged-in browser into submitting a hidden bank request you never meant to send.",
             "steps": [
-              "1. Attacker sends `' OR 1=1--` to steal DB rows -> SQL Injection (Fix: Parameterized Queries).",
-              "2. Attacker stores `<script>` in a comment so visitors' browsers run it -> XSS (Fix: Output Encoding + CSP).",
-              "3. Evil page submits a hidden form to your open bank tab -> CSRF (Fix: Anti-CSRF Tokens + SameSite cookies)."
+              "Attacker sends `' OR 1=1--` to steal DB rows → SQL Injection (Fix: Parameterized Queries).",
+              "Attacker stores `<script>` in a comment so visitors' browsers run it → XSS (Fix: Output Encoding + CSP).",
+              "Evil page submits a hidden form to your open bank tab → CSRF (Fix: Anti-CSRF Tokens + SameSite cookies)."
             ],
             "exam_rule": "SY0-701 Rule: SSRF abuses the SERVER to fetch internal metadata (`169.254.169.254`); Side-loading & Jailbreaking defeat mobile OS app-store sandboxing."
           }
@@ -969,12 +969,12 @@
           {
             "acronym": "R-T-R-W-R-F",
             "stands_for": "Ransomware, Trojan, RAT, Worm, Rootkit, Fileless (LotL)",
-            "memory_hook": "6 Malware behaviors: Encrypts files -> Disguised utility -> Remote control -> Self-propagates -> Hides in kernel -> Runs in RAM via PowerShell."
+            "memory_hook": "6 Malware behaviors: Encrypts files → Disguised utility → Remote control → Self-propagates → Hides in kernel → Runs in RAM via PowerShell."
           },
           {
             "acronym": "B-S-C-P-K",
             "stands_for": "Brute Force, Spraying, Credential Stuffing, Pass-the-Hash, Kerberoasting",
-            "memory_hook": "Password attacks: Many tries 1 user -> Few tries many users -> Leaked DB pairs -> Reuse NTLM hash -> Crack AD TGS tickets offline."
+            "memory_hook": "Password attacks: Many tries 1 user → Few tries many users → Leaked DB pairs → Reuse NTLM hash → Crack AD TGS tickets offline."
           }
         ],
         "key_acronyms": [
@@ -1086,9 +1086,9 @@
             "topic": "Password Attacks: Brute Force vs. Spraying vs. Stuffing",
             "plain_english": "Brute Force bangs on ONE door 10,000 times (triggers Account Lockout!). Password Spraying quietly tries ONE common password ('Welcome123!') across 500 doors (0 lockouts!). Credential Stuffing reuses passwords leaked from another hacked site.",
             "steps": [
-              "1. Same user failing 500 logins in 1 minute -> Brute Force / Dictionary attack.",
-              "2. 500 DIFFERENT users failing 1 login each -> Password Spraying (evades lockout policies).",
-              "3. Random leaked Yahoo email/password combinations tested against your bank -> Credential Stuffing (stopped by MFA!)."
+              "Same user failing 500 logins in 1 minute → Brute Force / Dictionary attack.",
+              "500 DIFFERENT users failing 1 login each → Password Spraying (evades lockout policies).",
+              "Random leaked Yahoo email/password combinations tested against your bank → Credential Stuffing (stopped by MFA!)."
             ],
             "exam_rule": "SY0-701 Rule: Also memorize Log IoCs: Event logs stopping (`Missing logs`), `Out-of-cycle logging`, `Concurrent sessions`, `Impossible travel`, and `Birthday` hash collision attacks."
           }
@@ -1203,9 +1203,9 @@
             "topic": "Layer-2 LAN Spoofing Defense (DHCP Snooping + DAI)",
             "plain_english": "On a plain office switch, anyone can shout 'I am the router!' (ARP poisoning) or 'Here is your new IP!' (Rogue DHCP). Managed switch security locks ports down automatically.",
             "steps": [
-              "1. DHCP Snooping marks ONLY the real uplink port as Trusted and records a genuine IP-to-MAC binding table.",
-              "2. Dynamic ARP Inspection (DAI) checks every LAN ARP reply against that table and drops lies instantly.",
-              "3. Network Segmentation / Isolation ensures any compromised subnet cannot pivot freely."
+              "DHCP Snooping marks ONLY the real uplink port as Trusted and records a genuine IP-to-MAC binding table.",
+              "Dynamic ARP Inspection (DAI) checks every LAN ARP reply against that table and drops lies instantly.",
+              "Network Segmentation / Isolation ensures any compromised subnet cannot pivot freely."
             ],
             "exam_rule": "SY0-701 Rule: ARP Poisoning fix = DAI + DHCP Snooping; Unknown zero-day exe fix = Application Allowlisting + Host Isolation."
           }
@@ -1227,7 +1227,7 @@
           {
             "acronym": "I-P-S",
             "stands_for": "IaaS (Customer: OS+Apps+Data), PaaS (Customer: Apps+Data), SaaS (Customer: Data+Access)",
-            "memory_hook": "As you go IaaS -> PaaS -> SaaS, the Cloud Provider manages MORE, and YOU manage LESS — but YOU ALWAYS own the Data & Access!"
+            "memory_hook": "As you go IaaS → PaaS → SaaS, the Cloud Provider manages MORE, and YOU manage LESS — but YOU ALWAYS own the Data & Access!"
           },
           {
             "acronym": "SASE = SD-WAN + 4 Edges",
@@ -1344,9 +1344,9 @@
             "topic": "Why OT / ICS / SCADA Breaks Normal IT Rules",
             "plain_english": "In a corporate office, Confidentiality comes first — rebooting a laptop at midnight for patches is fine. In a power plant or hospital ICU (ICS/SCADA/RTOS/Embedded), turning off a controller can kill someone or stop a turbine — so Availability & Safety ALWAYS win.",
             "steps": [
-              "1. Never point aggressive active scanners or auto-reboots at OT/ICS/RTOS systems.",
-              "2. Isolate OT behind an Air-Gap or Screened Subnet + Jump Host.",
-              "3. Use Compensating Controls (Passive monitoring + firewall allowlists) instead of risky live OS upgrades."
+              "Never point aggressive active scanners or auto-reboots at OT/ICS/RTOS systems.",
+              "Isolate OT behind an Air-Gap or Screened Subnet + Jump Host.",
+              "Use Compensating Controls (Passive monitoring + firewall allowlists) instead of risky live OS upgrades."
             ],
             "exam_rule": "SY0-701 Rule: IaaS = you patch Guest OS; PaaS = vendor patches OS, you guard code/DB; SaaS = you guard data/IAM/DLP; Air-gapped = physically disconnected."
           }
@@ -1360,7 +1360,7 @@
           {
             "acronym": "P-S-N-W",
             "stands_for": "Packet-Filtering, Stateful, Next-Gen (NGFW), Web App Firewall (WAF)",
-            "memory_hook": "Firewall evolution from Layer 3/4 IP+Port -> Connection State -> Layer 7 App/IPS -> HTTP/SQLi/XSS protection."
+            "memory_hook": "Firewall evolution from Layer 3/4 IP+Port → Connection State → Layer 7 App/IPS → HTTP/SQLi/XSS protection."
           },
           {
             "acronym": "Forward vs Reverse",
@@ -1400,7 +1400,7 @@
             "title": "2. Proxies, Port Security & Tunneling (VPNs)",
             "items": [
               "Forward Proxy vs. Reverse Proxy: Forward filters outbound employee URL requests; Reverse terminates client TLS and hides backend web servers.",
-              "802.1X & Port Security: Switch ports authenticate devices via Supplicant -> Authenticator (Switch) -> Authentication Server (RADIUS) and bind MAC addresses.",
+              "802.1X & Port Security: Switch ports authenticate devices via Supplicant → Authenticator (Switch) → Authentication Server (RADIUS) and bind MAC addresses.",
               "IPsec VPN (AH vs. ESP & Tunnel vs. Transport): AH gives integrity/auth ONLY (no encryption); ESP provides BOTH Confidentiality (encryption) + Integrity. Tunnel mode encrypts original IP header (site-to-site).",
               "Enterprise Gateways, Load Balancers, SD-WAN & SASE: Load Balancers distribute TLS/TCP sessions cleanly; UTM consolidates firewall+AV+spam on one appliance; SD-WAN connects branch offices dynamically; SASE merges SD-WAN + cloud SWG/CASB/ZTNA."
             ]
@@ -1479,9 +1479,9 @@
             "topic": "Forward Proxy vs. Reverse Proxy & Fail-Open vs. Fail-Closed",
             "plain_english": "A Forward Proxy stands in front of YOUR EMPLOYEES going out to the internet (filtering bad websites). A Reverse Proxy stands in front of YOUR WEB SERVERS taking traffic in from the internet (TLS offload + WAF + caching). Fail-Closed drops traffic on crash; Fail-Open lets traffic pass.",
             "steps": [
-              "1. Protecting internal staff browsing outbound -> Forward Proxy + Web Filter.",
-              "2. Protecting public web servers from inbound floods/exploits -> Reverse Proxy + Load Balancer + WAF in DMZ.",
-              "3. Hardware crashes: Bank IPS -> Fail-Closed (block all, protect data); Core Hospital monitor -> Fail-Open (preserve uptime)."
+              "Protecting internal staff browsing outbound → Forward Proxy + Web Filter.",
+              "Protecting public web servers from inbound floods/exploits → Reverse Proxy + Load Balancer + WAF in DMZ.",
+              "Hardware crashes: Bank IPS → Fail-Closed (block all, protect data); Core Hospital monitor → Fail-Open (preserve uptime)."
             ],
             "exam_rule": "SY0-701 Rule: IPsec AH = Auth/Integrity ONLY (no encryption); IPsec ESP = Encryption + Integrity (pick ESP for confidential VPNs)."
           }
@@ -1500,7 +1500,7 @@
           {
             "acronym": "E-T-M-H",
             "stands_for": "Encryption, Tokenization, Masking, Hashing",
-            "memory_hook": "4 Obfuscation tools: Reversible w/ Key -> Vault Token Swap -> Display Hiding (XXXX-1234) -> One-way Integrity Digest."
+            "memory_hook": "4 Obfuscation tools: Reversible w/ Key → Vault Token Swap → Display Hiding (XXXX-1234) → One-way Integrity Digest."
           }
         ],
         "key_acronyms": [
@@ -1511,7 +1511,7 @@
           "PII",
           "PHI",
           "GDPR",
-          "PCI",
+          "PCI-DSS",
           "TLS",
           "HTTPS"
         ],
@@ -1608,10 +1608,10 @@
             "topic": "Tokenization vs. Masking vs. Encryption vs. Anonymization",
             "plain_english": "Encryption scrambles everything with a math key; Tokenization swaps a real credit card in a vault for a random fake ID; Masking hides digits on-screen (`****-4219`); Anonymization deletes personal links forever so researchers can't trace anyone.",
             "steps": [
-              "1. Need to take databases OUT of PCI-DSS audit scope? -> Tokenization.",
-              "2. Support reps need last 4 digits only on screen? -> Data Masking.",
-              "3. Analytics team needs irreversible privacy? -> Anonymization.",
-              "4. Protecting active RAM computations? -> Confidential Computing / Hardware Enclaves (Data in Use)."
+              "Need to take databases OUT of PCI-DSS audit scope? → Tokenization.",
+              "Support reps need last 4 digits only on screen? → Data Masking.",
+              "Analytics team needs irreversible privacy? → Anonymization.",
+              "Protecting active RAM computations? → Confidential Computing / Hardware Enclaves (Data in Use)."
             ],
             "exam_rule": "SY0-701 Rule: Know the 3 Data States (At Rest, In Transit, In Use) plus Geographic Restrictions for Data Sovereignty laws."
           }
@@ -1739,9 +1739,9 @@
             "topic": "Incremental vs. Differential Backups (Exam Math Made Easy)",
             "plain_english": "Suppose Sunday = Full Backup. Incrementals ONLY copy files changed since YESTERDAY (tiny daily backups, slow restore needing every single day's tape). Differentials copy EVERYTHING changed since SUNDAY (larger daily backups, fast restore needing ONLY Sunday + Today).",
             "steps": [
-              "1. Server dies Thursday using Incrementals -> Restore Sunday Full + Mon + Tue + Wed (ALL tapes!).",
-              "2. Server dies Thursday using Differentials -> Restore Sunday Full + Wednesday Diff ONLY (2 tapes!).",
-              "3. Protect backups against ransomware -> Immutable WORM / Object Lock + Offline 3-2-1 Copy."
+              "Server dies Thursday using Incrementals → Restore Sunday Full + Mon + Tue + Wed (ALL tapes!).",
+              "Server dies Thursday using Differentials → Restore Sunday Full + Wednesday Diff ONLY (2 tapes!).",
+              "Protect backups against ransomware → Immutable WORM / Object Lock + Offline 3-2-1 Copy."
             ],
             "exam_rule": "SY0-701 Rule: Platform Diversity & Multi-Cloud prevent single-vendor outages; Cold Site = empty room, Warm Site = gear without live data, Hot Site = live mirror."
           }
@@ -1882,9 +1882,9 @@
             "topic": "BYOD vs. COPE vs. CYOD & Wireless Auth Simply Explained",
             "plain_english": "On mobile: BYOD = YOUR phone with a locked work folder (IT only wipes work folder); COPE = COMPANY phone you can also text family on (IT can wipe everything); CYOD = you pick a model off IT's approved shelf. On Wi-Fi: PSK shares 1 password with everyone; 802.1X checks EVERY person's own ID via RADIUS.",
             "steps": [
-              "1. Personal phone lost -> MDM Selective Container Wipe (protects family photos).",
-              "2. Corporate phone lost -> MDM Full Device Wipe.",
-              "3. Office Wi-Fi upgrade -> Replace shared WPA2-PSK with WPA3-SAE or 802.1X EAP-TLS certificates."
+              "Personal phone lost → MDM Selective Container Wipe (protects family photos).",
+              "Corporate phone lost → MDM Full Device Wipe.",
+              "Office Wi-Fi upgrade → Replace shared WPA2-PSK with WPA3-SAE or 802.1X EAP-TLS certificates."
             ],
             "exam_rule": "SY0-701 Rule: Use Heat Maps & Site Surveys for AP layout; Code Signing proves software integrity/authenticity; Input Validation + Secure Cookies harden web apps."
           }
@@ -1898,7 +1898,7 @@
           {
             "acronym": "C-P-D",
             "stands_for": "Clear (Overwrite), Purge (Degauss / Crypto Erase), Destroy (Shred / Pulverize / Incinerate)",
-            "memory_hook": "NIST SP 800-88 Data Sanitization ladder: Reuse internal (Clear) -> Reuse untrusted/SSD (Purge) -> Physical End of Life (Destroy)."
+            "memory_hook": "NIST SP 800-88 Data Sanitization ladder: Reuse internal (Clear) → Reuse untrusted/SSD (Purge) → Physical End of Life (Destroy)."
           }
         ],
         "key_acronyms": [
@@ -1992,9 +1992,9 @@
             "topic": "Degaussing vs. Crypto-Shredding vs. Physical Destruction",
             "plain_english": "A Degausser shoots an ultra-strong magnet blast — it erases old spinning magnetic hard drives and tapes instantly, but does NOTHING to SSD flash chips! For encrypted SSDs and Cloud storage, delete the AES key permanently (Crypto-Shredding).",
             "steps": [
-              "1. Spinning HDD / Magnetic Tape to throw away -> Degauss OR Shred/Drill.",
-              "2. Encrypted SSD or Multi-tenant Cloud volume -> Cryptographic Erasure (Crypto-Shredding).",
-              "3. Top-secret retired hardware -> Physical Shred/Pulverize + signed Certificate of Destruction."
+              "Spinning HDD / Magnetic Tape to throw away → Degauss OR Shred/Drill.",
+              "Encrypted SSD or Multi-tenant Cloud volume → Cryptographic Erasure (Crypto-Shredding).",
+              "Top-secret retired hardware → Physical Shred/Pulverize + signed Certificate of Destruction."
             ],
             "exam_rule": "SY0-701 Rule: NEVER pick Degaussing for SSDs or USB flash drives! Always track assets via Classification, Inventory/Enumeration, and Retention schedules."
           }
@@ -2007,7 +2007,7 @@
         "mnemonics": [
           {
             "acronym": "I-A-R-V",
-            "stands_for": "Identify (Scan/Feeds) -> Analyze (CVSS/False Positives) -> Remediate (Patch/Mitigate) -> Validate (Rescan)",
+            "stands_for": "Identify (Scan/Feeds) → Analyze (CVSS/False Positives) → Remediate (Patch/Mitigate) → Validate (Rescan)",
             "memory_hook": "The 4-stage Vulnerability Management Loop — you're not done after patching until you RESCAN to validate!"
           }
         ],
@@ -2107,9 +2107,9 @@
             "topic": "Credentialed vs. Non-Credentialed Scans & False Negative Danger",
             "plain_english": "A Non-Credentialed scan knocks on outside doors like a stranger ('Is port 443 open?'). A Credentialed scan walks inside with an approved read-only key to check every OS patch and package accurately — catching flaws outsiders can't see yet.",
             "steps": [
-              "1. Non-Credentialed -> Quick external view, many False Negatives (missed internal bugs).",
-              "2. Credentialed -> Deep OS/registry accuracy, dramatically lowers False Negatives.",
-              "3. Fix Priority -> High CVSS + Public Exposure + Active Exploit Intel -> Patch -> Rescanning validates fix!"
+              "Non-Credentialed → Quick external view, many False Negatives (missed internal bugs).",
+              "Credentialed → Deep OS/registry accuracy, dramatically lowers False Negatives.",
+              "Fix Priority → High CVSS + Public Exposure + Active Exploit Intel → Patch → Rescanning validates fix!"
             ],
             "exam_rule": "SY0-701 Rule: False NEGATIVE = real danger missed by scanner! If a system can't be patched today, issue an Exception + Compensating Control."
           }
@@ -2121,8 +2121,8 @@
         "overview": "Deploying telemetry, centralized log aggregation, behavioral analytics, and continuous baseline monitoring across endpoints and networks.",
         "mnemonics": [
           {
-            "acronym": "SIEM -> SOAR -> EDR",
-            "stands_for": "SIEM (Collect/Correlate/Alert) -> SOAR (Automate Playbooks) -> EDR (Contain Host)",
+            "acronym": "SIEM → SOAR → EDR",
+            "stands_for": "SIEM (Collect/Correlate/Alert) → SOAR (Automate Playbooks) → EDR (Contain Host)",
             "memory_hook": "SIEM spots the smoke, SOAR pulls the fire alarm & locks the doors, EDR quarantines the burning machine."
           }
         ],
@@ -2231,9 +2231,9 @@
             "topic": "SIEM vs. SOAR vs. NetFlow vs. PCAP Explained Simply",
             "plain_english": "Think of a Hospital ER: NetFlow is the visitor log showing who called whom and how many bytes moved; PCAP is the full wiretap recording every word; SIEM correlates alarms across ALL monitors; SOAR automatically dispatches the response team.",
             "steps": [
-              "1. NetFlow/IPFIX -> Small telemetry logs (Src IP, Dst IP, Port, Bytes — NO payload). Great for spotting anomalies fast.",
-              "2. PCAP (Wireshark/tcpdump) -> Heavy full packet payload inspection for forensic proof.",
-              "3. SIEM collects + correlates + alerts (Tune alerts to cut noise!); SOAR automates containment scripts."
+              "NetFlow/IPFIX → Small telemetry logs (Src IP, Dst IP, Port, Bytes — NO payload). Great for spotting anomalies fast.",
+              "PCAP (Wireshark/tcpdump) → Heavy full packet payload inspection for forensic proof.",
+              "SIEM collects + correlates + alerts (Tune alerts to cut noise!); SOAR automates containment scripts."
             ],
             "exam_rule": "SY0-701 Rule: Upgrade SNMPv1/v2c to encrypted SNMPv3! Use FIM (File Integrity Monitoring) to catch unauthorized file modifications."
           }
@@ -2247,7 +2247,7 @@
           {
             "acronym": "S-D-D (Email Trust)",
             "stands_for": "SPF (Allowed Sender IPs), DKIM (Cryptographic Signature), DMARC (Policy + Reporting)",
-            "memory_hook": "SPF checks the RETURN ADDRESS IP -> DKIM verifies the SIGNATURE SEAL -> DMARC tells receivers whether to Quarantine or Reject!"
+            "memory_hook": "SPF checks the RETURN ADDRESS IP → DKIM verifies the SIGNATURE SEAL → DMARC tells receivers whether to Quarantine or Reject!"
           }
         ],
         "key_acronyms": [
@@ -2327,7 +2327,7 @@
           },
           {
             "clue": "A traveling salesperson returns after 3 weeks offline with outdated AV definitions and connects to HQ Ethernet; you need to auto-restrict them until updates finish.",
-            "answer": "Network Access Control (NAC) Posture Check -> Quarantine VLAN",
+            "answer": "Network Access Control (NAC) Posture Check → Quarantine VLAN",
             "why": "NAC inspects endpoint health before granting production VLAN access, placing non-compliant machines in a remediation VLAN holding patch/AV servers only."
           }
         ],
@@ -2350,9 +2350,9 @@
             "topic": "SPF vs. DKIM vs. DMARC — Email Anti-Spoofing Trio",
             "plain_english": "When an email arrives claiming '@yourbank.com': SPF checks if the sending server IP is on the bank's DNS guest list; DKIM checks the sender's tamper-proof digital signature; DMARC enforces alignment and tells Gmail whether to Quarantine or Reject fakes.",
             "steps": [
-              "1. SPF (DNS TXT) = Authorized sending IP whitelist.",
-              "2. DKIM (Cryptographic Signature) = Proves email wasn't altered or forged.",
-              "3. DMARC (`p=none -> p=quarantine -> p=reject`) = Enforcement policy + XML forensic feedback."
+              "SPF (DNS TXT) = Authorized sending IP whitelist.",
+              "DKIM (Cryptographic Signature) = Proves email wasn't altered or forged.",
+              "DMARC (`p=none → p=quarantine → p=reject`) = Enforcement policy + XML forensic feedback."
             ],
             "exam_rule": "SY0-701 Rule: Roll out DMARC safely starting with `p=none` (monitor), then `p=quarantine`, then `p=reject`."
           }
@@ -2400,7 +2400,7 @@
               "MFA Factor Categories: Knowledge (Password/PIN), Possession (YubiKey/Authenticator App/Smart Card), Inherence (Fingerprint/Face/Iris), Location (GPS/IP), Behavior (Keystroke gait).",
               "Federation (SAML 2.0, OAuth 2.0, OIDC, SCIM): SAML exchanges XML assertions between IdP and SP; OAuth delegates API access via tokens; OIDC adds JWT authentication over OAuth; SCIM automates provisioning/deprovisioning.",
               "RADIUS vs. TACACS+: RADIUS (UDP 1812/1813) encrypts password ONLY and combines AuthN+AuthZ; TACACS+ (TCP 49) encrypts the ENTIRE packet and separates AAA for router/switch admin control.",
-              "Kerberos (Port 88): Active Directory ticket system (AS -> TGT -> TGS -> Service Ticket). Sensitive to clock skew (5-minute max tolerance).",
+              "Kerberos (Port 88): Active Directory ticket system (AS → TGT → TGS → Service Ticket). Sensitive to clock skew (5-minute max tolerance).",
               "Identity Proofing, Interoperability & Federation: Verifying real identity before onboarding (Identity Proofing), connecting LDAP/RADIUS/TACACS+/Kerberos/SAML 2.0/OAuth/OIDC cleanly across heterogeneous Interoperability domains."
             ]
           },
@@ -2446,7 +2446,7 @@
             ],
             [
               "Kerberos (Port 88)",
-              "Ticket-based AD SSO (KDC -> TGT -> Service Ticket)",
+              "Ticket-based AD SSO (KDC → TGT → Service Ticket)",
               "Prevents replay attacks using synchronized timestamps (within 5 min skew)"
             ],
             [
@@ -2485,11 +2485,11 @@
         "concept_explainers": [
           {
             "topic": "SAML vs. OAuth 2.0 vs. OIDC vs. RADIUS vs. TACACS+",
-            "plain_english": "SAML logs employees into enterprise web apps (Okta -> Workday). OAuth hands a hotel key-card token so App A can access your photos without your password. OIDC adds 'Log in with Google' identity on top of OAuth.",
+            "plain_english": "SAML logs employees into enterprise web apps (Okta → Workday). OAuth hands a hotel key-card token so App A can access your photos without your password. OIDC adds 'Log in with Google' identity on top of OAuth.",
             "steps": [
-              "1. Enterprise Web SSO -> SAML 2.0 (XML assertions between IdP and Service Provider).",
-              "2. Delegated API Token -> OAuth 2.0; Modern Identity SSO on OAuth -> OIDC (JSON/JWT); Auto Create/Delete SaaS Users -> SCIM.",
-              "3. Network Admin AAA -> TACACS+ (TCP 49, encrypts full packet, per-command auth); Wi-Fi/VPN AAA -> RADIUS (UDP 1812/1813)."
+              "Enterprise Web SSO → SAML 2.0 (XML assertions between IdP and Service Provider).",
+              "Delegated API Token → OAuth 2.0; Modern Identity SSO on OAuth → OIDC (JSON/JWT); Auto Create/Delete SaaS Users → SCIM.",
+              "Network Admin AAA → TACACS+ (TCP 49, encrypts full packet, per-command auth); Wi-Fi/VPN AAA → RADIUS (UDP 1812/1813)."
             ],
             "exam_rule": "SY0-701 Rule: MFA MUST combine >=2 DIFFERENT factors (Know + Have + Are). Access Control: MAC = security labels; RBAC = job role; ABAC = dynamic context (time+geo+device)."
           }
@@ -2594,9 +2594,9 @@
             "topic": "Playbooks, Runbooks, CI/CD & Automation Guardrails",
             "plain_english": "A Playbook is the SOC checklist ('If ransomware fires, isolate host and snapshot RAM'); an automated Runbook + API executes those steps in 2 seconds as a Workforce Multiplier — saving staff burnout, UNLESS a bad script loops and blocks everyone.",
             "steps": [
-              "1. CI/CD Pipeline Gates: SAST (source code) + SCA (dependency CVEs) + DAST (running staging app).",
-              "2. Cloud Guardrails: Security groups & IaC checks block insecure public buckets before deploy.",
-              "3. Watch Risks: Single Point of Failure + Technical Debt from undocumented scripts."
+              "CI/CD Pipeline Gates: SAST (source code) + SCA (dependency CVEs) + DAST (running staging app).",
+              "Cloud Guardrails: Security groups & IaC checks block insecure public buckets before deploy.",
+              "Watch Risks: Single Point of Failure + Technical Debt from undocumented scripts."
             ],
             "exam_rule": "SY0-701 Rule: Automation speeds response and helps Employee Retention by cutting repetitive toil, but test scripts safely to prevent cascading outages."
           }
@@ -2614,7 +2614,7 @@
           },
           {
             "acronym": "R-A-T-D-L-P-A",
-            "stands_for": "Registers/Cache -> ARP/RAM/Processes -> Temp/Swap -> Disk -> Logs -> Physical -> Archival",
+            "stands_for": "Registers/Cache → ARP/RAM/Processes → Temp/Swap → Disk → Logs → Physical → Archival",
             "memory_hook": "RFC 3227 Order of Volatility ('Rats Always Take Delicious Leftover Pizza Away') — collect MOST volatile FIRST!"
           }
         ],
@@ -2631,19 +2631,19 @@
           {
             "title": "1. The PICERL Incident Response Lifecycle",
             "items": [
-              "1. Preparation: Policies, IR playbooks, jump kits (write blockers, forensic tools), team training, and tabletop exercises.",
-              "2. Identification (Detection): Triaging SIEM/EDR alerts, confirming an actual incident vs. false positive, and declaring severity.",
-              "3. Containment: Short-term isolation (unplug Ethernet, disable Wi-Fi, quarantine VLAN) while preserving live memory — NEVER power off!",
-              "4. Eradication: Eliminating malware, closing exploited entry points, resetting compromised credentials, and wiping/reimaging infected OSes.",
-              "5. Recovery: Restoring clean backups, validating integrity, re-enabling production access, and watching heightened telemetry.",
-              "6. Lessons Learned: Blameless post-mortem within 1–2 weeks documenting timeline, root cause, and needed control upgrades.",
+              "Preparation: Policies, IR playbooks, jump kits (write blockers, forensic tools), team training, and tabletop exercises.",
+              "Identification (Detection): Triaging SIEM/EDR alerts, confirming an actual incident vs. false positive, and declaring severity.",
+              "Containment: Short-term isolation (unplug Ethernet, disable Wi-Fi, quarantine VLAN) while preserving live memory — NEVER power off!",
+              "Eradication: Eliminating malware, closing exploited entry points, resetting compromised credentials, and wiping/reimaging infected OSes.",
+              "Recovery: Restoring clean backups, validating integrity, re-enabling production access, and watching heightened telemetry.",
+              "Lessons Learned: Blameless post-mortem within 1–2 weeks documenting timeline, root cause, and needed control upgrades.",
               "Detection & Analysis, RCA & Threat Hunting: Explicitly performing Detection & Analysis to verify incidents, proactive Threat Hunting for silent IoCs, and post-incident Root Cause Analysis (RCA) paired with Training & Tabletop Testing."
             ]
           },
           {
             "title": "2. Digital Forensics, Evidence Integrity & E-Discovery",
             "items": [
-              "Order of Volatility (RFC 3227): Capture CPU cache/registers -> RAM, ARP cache, routing table, open sockets -> Swap/temp files -> Disk drives -> Remote SIEM logs -> Physical cabling -> Tape backups.",
+              "Order of Volatility (RFC 3227): Capture CPU cache/registers → RAM, ARP cache, routing table, open sockets → Swap/temp files → Disk drives → Remote SIEM logs → Physical cabling → Tape backups.",
               "Hardware Write Blockers & Hashing: Physical write blockers prevent OS modifications while creating bit-stream images; SHA-256 hashes before and after prove zero tampering.",
               "Chain of Custody & Legal Hold: Chain of Custody logs every person touching evidence + timestamps/seals; Legal Hold halts routine auto-deletion when litigation is anticipated."
             ]
@@ -2676,7 +2676,7 @@
             ],
             [
               "4. Eradication & 5. Recovery",
-              "Purge root cause cleanly -> restore safely -> monitor",
+              "Purge root cause cleanly → restore safely → monitor",
               "Remove persistence/re-image, patch vulnerability, restore clean backups, validate"
             ],
             [
@@ -2686,7 +2686,7 @@
             ],
             [
               "Forensics Acquisition Order",
-              "CPU Cache/Registers -> RAM -> Swap/Temp -> Disk -> Remote Logs -> Tape",
+              "CPU Cache/Registers → RAM → Swap/Temp → Disk → Remote Logs → Tape",
               "Snapshot RAM FIRST! Use Hardware Write Blocker on disks & log Chain of Custody."
             ]
           ]
@@ -2706,7 +2706,7 @@
         "quick_recall": [
           {
             "q": "What are the 6 steps of PICERL in exact order?",
-            "a": "Preparation -> Identification -> Containment -> Eradication -> Recovery -> Lessons Learned."
+            "a": "Preparation → Identification → Containment → Eradication → Recovery → Lessons Learned."
           },
           {
             "q": "Why must forensic examiners attach a Hardware Write Blocker and calculate SHA-256 hashes before analyzing a seized SSD?",
@@ -2722,9 +2722,9 @@
             "topic": "PICERL + RFC 3227 Digital Forensics Order",
             "plain_english": "Never unplug an infected server first! Pulling the plug erases RAM (running malware, decrypted passwords, open hacker connections). Capture volatile RAM BEFORE slow disk drives, and connect disks through a Hardware Write Blocker.",
             "steps": [
-              "1. Response Sequence (PICERL): Preparation -> Identification (Detection & Analysis) -> Containment -> Eradication (Root Cause Analysis) -> Recovery -> Lessons Learned.",
-              "2. Forensics Volatility: CPU Cache -> RAM/ARP/Routing Table -> Swap/Temp -> Disk -> Remote Logs -> Archival Tape.",
-              "3. Court Proof: Hardware Write Blocker + SHA-256 Hash + Signed Chain of Custody + Legal Hold (stops auto-delete)."
+              "Response Sequence (PICERL): Preparation → Identification (Detection & Analysis) → Containment → Eradication (Root Cause Analysis) → Recovery → Lessons Learned.",
+              "Forensics Volatility: CPU Cache → RAM/ARP/Routing Table → Swap/Temp → Disk → Remote Logs → Archival Tape.",
+              "Court Proof: Hardware Write Blocker + SHA-256 Hash + Signed Chain of Custody + Legal Hold (stops auto-delete)."
             ],
             "exam_rule": "SY0-701 Rule: Always isolate network access cleanly while capturing RAM first; Threat Hunting actively seeks undetected compromises."
           }
@@ -2738,7 +2738,7 @@
           {
             "acronym": "F-A-E-O-I-N",
             "stands_for": "Firewall, Application, Endpoint, OS, IPS/IDS, Network Logs",
-            "memory_hook": "Every cross-layer investigation stitches logs from Perimeter (Firewall/IPS) -> Network (DNS/DHCP) -> Host (OS/Endpoint) -> App."
+            "memory_hook": "Every cross-layer investigation stitches logs from Perimeter (Firewall/IPS) → Network (DNS/DHCP) → Host (OS/Endpoint) → App."
           }
         ],
         "key_acronyms": [
@@ -2799,7 +2799,7 @@
             ],
             [
               "DHCP + DNS Logs",
-              "DHCP links IP -> MAC address + hostname; DNS logs queried domain names",
+              "DHCP links IP → MAC address + hostname; DNS logs queried domain names",
               "Essential when an internal IP was dynamic and IT must identify WHICH laptop made a malicious query"
             ],
             [
@@ -2840,9 +2840,9 @@
             "topic": "How Investigators Trace an Attacker Across Log Files",
             "plain_english": "One log rarely solves a case alone. Use SIEM Dashboards to pivot from alert to IP (Firewall/IPS), tie that IP at that exact second to a real laptop (DHCP), inspect the exact command (Web/Windows/Linux logs), and verify email hops bottom-to-top.",
             "steps": [
-              "1. Dynamic IP at 02:15 AM -> Check DHCP Lease Logs to identify the laptop MAC address.",
-              "2. Brute-force + backdoor user -> Windows Event IDs `4625` (Fail) -> `4624` (Logon) -> `4720` (New User) -> `1102` (Audit Log Cleared!).",
-              "3. Suspicious email -> Read `Received:` headers from BOTTOM to TOP to find original sending server IP."
+              "Dynamic IP at 02:15 AM → Check DHCP Lease Logs to identify the laptop MAC address.",
+              "Brute-force + backdoor user → Windows Event IDs `4625` (Fail) → `4624` (Logon) → `4720` (New User) → `1102` (Audit Log Cleared!).",
+              "Suspicious email → Read `Received:` headers from BOTTOM to TOP to find original sending server IP."
             ],
             "exam_rule": "SY0-701 Rule: Metadata/NetFlow spots high-volume anomalous transfers; Full PCAP proves exact unencrypted payloads."
           }
@@ -2926,7 +2926,7 @@
             [
               "Procedure (SOP / Playbook)",
               "MANDATORY (Step-by-Step)",
-              "Exact numbered checklist — e.g., 'Click 1 -> 2 -> 3 to provision user MFA'"
+              "Exact numbered checklist — e.g., 'Click 1 → 2 → 3 to provision user MFA'"
             ],
             [
               "Guideline",
@@ -2976,9 +2976,9 @@
             "topic": "Policy vs. Standard vs. Procedure vs. Guideline (Top-Down Governance)",
             "plain_english": "Think of road safety: Policy = 'No unsafe speeding' (management intent); Standard = 'Speed limit is 65 mph' (mandatory metric); Procedure = 'How police radar & ticket' (exact steps); Guideline = 'Slow down in fog' (helpful advice).",
             "steps": [
-              "1. MANDATORY High-Level Intent -> Policy (AUP, Clean Desk, Password, Change Policy).",
-              "2. MANDATORY Concrete Rules -> Standard (AES-256, 14-char min); Step Checklist -> Procedure / Playbook.",
-              "3. ADVISORY Suggestion -> Guideline. Roles: Data Owner = VP Accountability; Data Custodian/Steward = IT Technical Setup."
+              "MANDATORY High-Level Intent → Policy (AUP, Clean Desk, Password, Change Policy).",
+              "MANDATORY Concrete Rules → Standard (AES-256, 14-char min); Step Checklist → Procedure / Playbook.",
+              "ADVISORY Suggestion → Guideline. Roles: Data Owner = VP Accountability; Data Custodian/Steward = IT Technical Setup."
             ],
             "exam_rule": "SY0-701 Rule: Under GDPR/privacy, the Data Controller decides WHY/HOW PII is used; the Data Processor is the vendor processing it on instructions."
           }
@@ -3018,7 +3018,7 @@
             "title": "1. Qualitative vs. Quantitative Risk Math & Enterprise Tolerances",
             "items": [
               "Qualitative Risk Analysis: Rapid subjective scoring (Low / Medium / High; Traffic-light Likelihood × Impact matrix) guided by expert judgment when exact dollar figures don't exist.",
-              "Quantitative Risk Math (Worked Example): Single Loss Expectancy `SLE = Asset Value (AV) × Exposure Factor (EF)` -> e.g., `$100,000 server × 40% damage = $40,000 SLE`. Annualized Loss Expectancy `ALE = SLE × Annualized Rate of Occurrence (ARO)` -> if flood occurs once every 5 years (`ARO = 0.2`), `ALE = $40,000 × 0.2 = $8,000/yr` (NEVER pay more than `$8,000/yr` for a control unless mandated!).",
+              "Quantitative Risk Math (Worked Example): Single Loss Expectancy `SLE = Asset Value (AV) × Exposure Factor (EF)` → e.g., `$100,000 server × 40% damage = $40,000 SLE`. Annualized Loss Expectancy `ALE = SLE × Annualized Rate of Occurrence (ARO)` → if flood occurs once every 5 years (`ARO = 0.2`), `ALE = $40,000 × 0.2 = $8,000/yr` (NEVER pay more than `$8,000/yr` for a control unless mandated!).",
               "Risk Register, Inherent vs. Residual Risk & Appetite: Risk Register logs every risk, likelihood/impact, and assigned Risk Owner; Inherent Risk = raw risk before controls; Residual Risk = leftover risk AFTER controls; Risk Appetite = maximum risk leadership will accept strategically.",
               "Risk Assessment Cadence, KRIs & Appetite Profiles: Running Ad hoc, One-time, Recurring, or Continuous Risk Assessments; tracking Key Risk Indicators (KRIs) against Risk Tolerance and Risk Appetite profiles (Expansionary, Conservative, Neutral)."
             ]
@@ -3071,7 +3071,7 @@
         "exam_scenarios": [
           {
             "clue": "A server valued at $80,000 faces a ransomware risk with 50% exposure factor occurring once every 2 years (ARO = 0.5). A proposed security control costs $28,000 annually.",
-            "answer": "SLE = $40,000; ALE = $20,000/yr -> DO NOT Buy the $28,000 Control (Negative Cost-Benefit)",
+            "answer": "SLE = $40,000; ALE = $20,000/yr → DO NOT Buy the $28,000 Control (Negative Cost-Benefit)",
             "why": "$80,000 × 0.50 = $40,000 SLE; $40,000 × 0.5 ARO = $20,000 ALE. Spending $28k/yr to prevent $20k/yr loss loses money unless legally mandated."
           },
           {
@@ -3099,9 +3099,9 @@
             "topic": "Quantitative Risk Math Made Effortless (`SLE = AV × EF`, `ALE = SLE × ARO`)",
             "plain_english": "Ask two questions: (1) If disaster hits ONCE, how many dollars do we lose? (`SLE = Asset Value × Exposure %`). (2) Multiply by how many times per YEAR it happens (`ALE = SLE × ARO`). Never spend MORE per year on protection than the yearly `ALE` loss!",
             "steps": [
-              "1. $100,000 warehouse × 30% fire damage (`EF = 0.30`) = $30,000 `SLE` (loss per single fire).",
-              "2. Happens once every 10 years (`ARO = 0.10`) -> $30,000 × 0.10 = $3,000/yr `ALE`.",
-              "3. Set Continuity Targets: `RPO` = Max Data Loss age (sets backup frequency); `RTO` = Max Downtime hours."
+              "$100,000 warehouse × 30% fire damage (`EF = 0.30`) = $30,000 `SLE` (loss per single fire).",
+              "Happens once every 10 years (`ARO = 0.10`) → $30,000 × 0.10 = $3,000/yr `ALE`.",
+              "Set Continuity Targets: `RPO` = Max Data Loss age (sets backup frequency); `RTO` = Max Downtime hours."
             ],
             "exam_rule": "SY0-701 Rule: Cyber insurance = Risk Transference; Stopping risky service = Avoidance; KRI = Early warning risk metric; Exemption vs. Exception = permanent exclusion vs. temporary variance."
           }
@@ -3222,9 +3222,9 @@
             "topic": "Picking the Exact Vendor Agreement on CompTIA Exams",
             "plain_english": "Each vendor document answers ONE specific question: NDA = 'Keep secrets quiet'; SLA = 'Guarantee 99.9% uptime + response time'; BAA = 'Protect medical PHI under HIPAA'; ISA = 'Rules for linking our two networks together'; MSA/SOW = 'Master contract + project task list'.",
             "steps": [
-              "1. Before hiring vendor -> Due Diligence, Vendor Questionnaires, Supply Chain SBOM, Check for Conflict of Interest!",
-              "2. Signing contract -> Embed Right-to-Audit clauses + SLA + NDA/ISA/BAA; Pen Tests ALWAYS require written Rules of Engagement (RoE).",
-              "3. Note Non-Binding Goodwill -> MOU / MOA express shared intent; SOW defines exact deliverables."
+              "Before hiring vendor → Due Diligence, Vendor Questionnaires, Supply Chain SBOM, Check for Conflict of Interest!",
+              "Signing contract → Embed Right-to-Audit clauses + SLA + NDA/ISA/BAA; Pen Tests ALWAYS require written Rules of Engagement (RoE).",
+              "Note Non-Binding Goodwill → MOU / MOA express shared intent; SOW defines exact deliverables."
             ],
             "exam_rule": "SY0-701 Rule: Linking two corporate IPsec VPNs = ISA; Healthcare cloud vendor = BAA; Board member owns bidding vendor = Conflict of Interest!"
           }
@@ -3245,7 +3245,7 @@
           "GDPR",
           "PII",
           "PHI",
-          "PCI",
+          "PCI-DSS",
           "DPO"
         ],
         "subtopics": [
@@ -3331,9 +3331,9 @@
             "topic": "GDPR vs. HIPAA vs. PCI-DSS vs. SOX (Compliance Compass)",
             "plain_english": "Match the law to the protected asset: GDPR protects ALL EU residents' personal data everywhere (72-hr breach reporting + Right to Erasure); HIPAA guards US medical PHI; PCI-DSS guards payment cardholder numbers (never store CVV!); SOX guards public corporate financial integrity.",
             "steps": [
-              "1. EU customer asks 'Delete all my data!' -> GDPR Right to Erasure / Right to be Forgotten.",
-              "2. E-commerce site storing 3-digit CVV/CVC after purchase -> Direct PCI-DSS violation -> Loss of card processing / Sanctions / Fines.",
-              "3. Proof employees follow policy -> Attestation & Acknowledgement + Due Care / Due Diligence logs."
+              "EU customer asks 'Delete all my data!' → GDPR Right to Erasure / Right to be Forgotten.",
+              "E-commerce site storing 3-digit CVV/CVC after purchase → Direct PCI-DSS violation → Loss of card processing / Sanctions / Fines.",
+              "Proof employees follow policy → Attestation & Acknowledgement + Due Care / Due Diligence logs."
             ],
             "exam_rule": "SY0-701 Rule: GDPR applies worldwide whenever EU residents' data is touched — not only to offices inside Europe!"
           }
@@ -3385,7 +3385,7 @@
             ]
           }
         ],
-        "exam_takeaway": "Exam Trap: An enterprise customer evaluating a cloud vendor wants proof that encryption and access reviews actually WORKED all year, not just on audit day -> Always select SOC 2 Type II (NOT Type I).",
+        "exam_takeaway": "Exam Trap: An enterprise customer evaluating a cloud vendor wants proof that encryption and access reviews actually WORKED all year, not just on audit day → Always select SOC 2 Type II (NOT Type I).",
         "mental_model": "Prove security posture externally using Audits & Frameworks (NIST CSF/800-53, ISO 27001, SOC 2 Type II proves operation OVER TIME), and test defenses realistically via Known/Partially Known/Unknown Pen Tests and Red/Blue/Purple Team exercises.",
         "compare_table": {
           "caption": "5.5 Audits, Frameworks, Pen Testing & Team Colors",
@@ -3453,9 +3453,9 @@
             "topic": "SOC 2 Type I vs. Type II & Pen Test Environments (Known / Partial / Unknown)",
             "plain_english": "SOC 2 Type I is a wedding photo (controls looked good on Day 1); SOC 2 Type II is a 12-month security camera recording (controls actually worked all year!). For Pen Tests, CompTIA SY0-701 uses Known (White Box), Partially Known (Gray Box), and Unknown (Black Box).",
             "steps": [
-              "1. Independent proof vendor operated controls reliably for 6–12 months -> SOC 2 Type II Attestation.",
-              "2. Tester receives ZERO network info -> Unknown Environment; Full diagrams + source + creds -> Known Environment; Partial -> Partially Known.",
-              "3. Teams: Red = Attackers; Blue = Defenders; Purple = Joint Red+Blue tuning together (Integrated assessment)."
+              "Independent proof vendor operated controls reliably for 6–12 months → SOC 2 Type II Attestation.",
+              "Tester receives ZERO network info → Unknown Environment; Full diagrams + source + creds → Known Environment; Partial → Partially Known.",
+              "Teams: Red = Attackers; Blue = Defenders; Purple = Joint Red+Blue tuning together (Integrated assessment)."
             ],
             "exam_rule": "SY0-701 Rule: ISO 27001 certifies your Management System (ISMS); NIST CSF 2.0 added GOVERN as its 6th central function."
           }
@@ -3559,9 +3559,9 @@
             "topic": "Turning Employees into an Active Human Firewall",
             "plain_english": "Annual boring slides don't stop BEC wire fraud or tailgating. Effective awareness trains employees to recognize Risky/Unexpected/Unintentional behaviors (MFA fatigue prompts, suspicious USB cables, remote-work Wi-Fi risks) and rewards fast Phishing Reporting without fear.",
             "steps": [
-              "1. Initial Onboarding + Recurring Annual + Role-Based Training (Devs = OWASP; Finance = BEC; Remote Staff = OPSEC/VPN).",
-              "2. Phishing Simulations track BOTH Click Rate (down!) AND Report Rate (up!).",
-              "3. Non-punitive 1-click 'Report Phish' channel + Password Managers + Removable media rules catch threats early."
+              "Initial Onboarding + Recurring Annual + Role-Based Training (Devs = OWASP; Finance = BEC; Remote Staff = OPSEC/VPN).",
+              "Phishing Simulations track BOTH Click Rate (down!) AND Report Rate (up!).",
+              "Non-punitive 1-click 'Report Phish' channel + Password Managers + Removable media rules catch threats early."
             ],
             "exam_rule": "SY0-701 Rule: Never punish staff harshly for clicking a simulation — supportive Just-in-Time training increases real-incident reporting."
           }
