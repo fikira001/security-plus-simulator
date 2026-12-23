@@ -53,6 +53,7 @@ class SecPlusSimulator {
     this.studyFocusRunning = false;
     this.studyFocusInterval = null;
     this.examStartedAtMs = null;
+    this.activePlanTaskContext = null;
 
     // Global Search state
     this.searchIndex = [];
@@ -346,7 +347,7 @@ class SecPlusSimulator {
       "review-grid": "Exam Review",
       results: "Score Report",
       drills: "Domain Drills",
-      pbq: "PBQ Lab",
+      pbqs: "PBQ Lab",
       notes: "Domain Study Guides",
       acronyms: "Acronym Flashcards",
       cheatsheet: "Cheat Sheets",
@@ -369,6 +370,10 @@ class SecPlusSimulator {
       this.renderDashboardStats();
     } else if (tabId === "plan") {
       this.renderStudyPlanView();
+    } else if (tabId === "pbqs") {
+      this.renderPBQLab();
+    } else if (tabId === "cheatsheet") {
+      this.showCheatTab(this.currentCheatTab || "ports");
     } else if (tabId === "missed") {
       this.renderMissedBank();
     } else if (tabId === "notes") {
@@ -1260,6 +1265,7 @@ class SecPlusSimulator {
     const clearBtn = document.getElementById("notes-search-clear");
     if (clearBtn) clearBtn.classList.add("hidden");
     this.selectDomainNotes(domainNum, objCode);
+    this.refreshProgressDisplays();
     requestAnimationFrame(() => {
       const card = document.getElementById(`note-card-${objCode.replace(".", "-")}`);
       if (card) {
@@ -1586,12 +1592,59 @@ class SecPlusSimulator {
     this.renderStudyPlanView();
   }
 
+  getCheatSheetLabel(tabKey) {
+    const labels = {
+      ports: "Core Ports",
+      crypto: "Cryptography",
+      volatility: "Order of Volatility",
+      attacks: "Network Attacks",
+      iam: "IAM & Federation",
+      cloud: "Cloud & Zero Trust",
+      compliance: "Compliance",
+      resilience: "RAID & Resilience",
+      ir: "IR Steps (PICERL)",
+      risk: "Risk Formulas",
+      controls: "Security Controls"
+    };
+    return labels[tabKey] || tabKey;
+  }
+
+  refreshProgressDisplays() {
+    this.renderTodaysMissionCard();
+    this.updateCheatTabBadges();
+    const planView = document.getElementById("view-plan");
+    if (planView && planView.classList.contains("active")) {
+      this.renderStudyPlanView();
+    }
+    const dashView = document.getElementById("view-dashboard");
+    if (dashView && dashView.classList.contains("active")) {
+      this.renderExamReadyGate();
+    }
+    const pbqView = document.getElementById("view-pbqs");
+    if (pbqView && pbqView.classList.contains("active")) {
+      this.renderPBQLab();
+    }
+  }
+
   togglePlanTask(taskId, dayNum) {
     const dayObj = this.getPlanDayData(dayNum);
     const task = dayObj ? (dayObj.tasks || []).find(t => t.id === taskId) : null;
     if (!task) return;
+    if (!this.studyPlanState.manualChecks) this.studyPlanState.manualChecks = {};
     const status = this.isPlanTaskCompleted(task, dayNum);
-    this.studyPlanState.manualChecks[taskId] = !status.done;
+    if (!status.done) {
+      if (status.autoDone) {
+        delete this.studyPlanState.manualChecks[taskId];
+      } else {
+        this.studyPlanState.manualChecks[taskId] = true;
+      }
+    } else {
+      if (status.autoDone) {
+        this.studyPlanState.manualChecks[taskId] = false;
+      } else {
+        delete this.studyPlanState.manualChecks[taskId];
+      }
+    }
     this.saveStudyPlanState();
     this.renderStudyPlanView();
     this.renderTodaysMissionCard();
@@ -1601,23 +1654,49 @@ class SecPlusSimulator {
     const ac = task.autoCheck || {};
     let autoDone = false;
     let progressText = "";
+    let subItems = [];
 
     if (ac.kind === "guide" && ac.objectives) {
-      const done = ac.objectives.filter(c => this.studiedObjectives.has(c) || this.getObjectiveStatus(c) === "mastered").length;
-      autoDone = done >= ac.objectives.length;
-      progressText = `${done}/${ac.objectives.length} read`;
+      subItems = ac.objectives.map(c => ({
+        id: c,
+        label: `Obj ${c}`,
+        done: this.studiedObjectives.has(c) || this.getObjectiveStatus(c) === "mastered",
+        kind: "note",
+        domain: parseInt(String(c).split(".")[0], 10) || 1
+      }));
+      const done = subItems.filter(s => s.done).length;
+      autoDone = done >= subItems.length;
+      progressText = `${done}/${subItems.length} read`;
     } else if (ac.kind === "quiz" && ac.objectives) {
-      const done = ac.objectives.filter(c => this.objectiveQuizzes[c] && this.objectiveQuizzes[c].bestPct >= 80).length;
-      autoDone = done >= ac.objectives.length;
-      progressText = `${done}/${ac.objectives.length} passed ≥80%`;
+      subItems = ac.objectives.map(c => ({
+        id: c,
+        label: `Quiz ${c}`,
+        done: !!(this.objectiveQuizzes[c] && this.objectiveQuizzes[c].bestPct >= 80),
+        kind: "obj_quiz"
+      }));
+      const done = subItems.filter(s => s.done).length;
+      autoDone = done >= subItems.length;
+      progressText = `${done}/${subItems.length} passed ≥80%`;
     } else if (ac.kind === "cheatsheet" && ac.tabs) {
-      const done = ac.tabs.filter(t => this.reviewedCheatsheets.has(t)).length;
-      autoDone = done >= ac.tabs.length;
-      progressText = `${done}/${ac.tabs.length} reviewed`;
+      subItems = ac.tabs.map(t => ({
+        id: t,
+        label: this.getCheatSheetLabel(t),
+        done: this.reviewedCheatsheets.has(t),
+        kind: "cheatsheet"
+      }));
+      const done = subItems.filter(s => s.done).length;
+      autoDone = done >= subItems.length;
+      progressText = `${done}/${subItems.length} reviewed`;
     } else if (ac.kind === "pbq" && ac.pbqIds) {
-      const done = ac.pbqIds.filter(id => this.completedPbqs.has(id)).length;
-      autoDone = done >= ac.pbqIds.length;
-      progressText = `${done}/${ac.pbqIds.length} solved`;
+      subItems = ac.pbqIds.map(id => ({
+        id,
+        label: `PBQ ${id}`,
+        done: this.completedPbqs.has(id),
+        kind: "pbq"
+      }));
+      const done = subItems.filter(s => s.done).length;
+      autoDone = done >= subItems.length;
+      progressText = `${done}/${subItems.length} solved`;
     } else if (ac.kind === "acronym") {
       const cnt = this.acronymsMastered ? this.acronymsMastered.size : 0;
       const goal = ac.minMastered || 30;
@@ -1634,24 +1713,83 @@ class SecPlusSimulator {
       }
     } else if (ac.kind === "srs" || ac.kind === "interleaved" || ac.kind === "missed") {
       const key = `d${dayNum}_${ac.kind}`;
-      autoDone = !!(this.studyPlanState.autoEvents && this.studyPlanState.autoEvents[key]);
-      progressText = autoDone ? "Completed today" : (ac.kind === "missed" ? `${Object.keys(this.missedQuestions || {}).length} in bank` : "Ready to run");
+      const eventDone = !!(this.studyPlanState.autoEvents && this.studyPlanState.autoEvents[key]);
+      if (ac.kind === "missed") {
+        const missedCnt = Object.keys(this.missedQuestions || {}).length;
+        const hasAttempted = (this.stats.attempts || []).length > 0;
+        autoDone = eventDone || (missedCnt === 0 && hasAttempted);
+        progressText = eventDone
+          ? "Completed today"
+          : (missedCnt === 0 && hasAttempted ? "Bank clear ✓" : `${missedCnt} in bank`);
+      } else {
+        autoDone = eventDone;
+        progressText = autoDone ? "Completed today" : "Ready to run";
+      }
     } else if (ac.kind === "gate") {
-      autoDone = false;
-      progressText = "Final check";
+      const gate = this.getExamReadyGateStatus();
+      autoDone = gate.ready;
+      progressText = gate.ready
+        ? `${gate.totalCount}/${gate.totalCount} criteria passed ✓`
+        : `${gate.passedCount}/${gate.totalCount} criteria`;
     }
 
+    const nextRemaining = subItems.find(s => !s.done) || null;
     const manual = this.studyPlanState.manualChecks ? this.studyPlanState.manualChecks[task.id] : undefined;
-    if (manual === true) return { done: true, auto: false, progressText };
-    if (manual === false) return { done: false, auto: false, progressText };
-    return { done: autoDone, auto: autoDone, progressText };
+    if (manual === true) return { done: true, auto: false, autoDone, progressText, subItems, nextRemaining };
+    if (manual === false) return { done: false, auto: false, autoDone, progressText, subItems, nextRemaining };
+    return { done: autoDone, auto: autoDone, autoDone, progressText, subItems, nextRemaining };
   }
 
   recordPlanAutoEvent(kind) {
-    const dayNum = this.getCurrentPlanDayNumber();
     if (!this.studyPlanState.autoEvents) this.studyPlanState.autoEvents = {};
-    this.studyPlanState.autoEvents[`d${dayNum}_${kind}`] = new Date().toISOString();
+    const candidates = [
+      this.activePlanTaskContext && this.activePlanTaskContext.dayNum,
+      this.studyPlanState.selectedDay,
+      this.getCurrentPlanDayNumber()
+    ].filter(d => Number.isInteger(d) && d >= 1 && d <= 14);
+    const uniqueDays = [...new Set(candidates)];
+    const nowISO = new Date().toISOString();
+    let stamped = false;
+
+    uniqueDays.forEach(d => {
+      const dayObj = this.getPlanDayData(d);
+      const hasKind = dayObj && (dayObj.tasks || []).some(t => t.autoCheck && t.autoCheck.kind === kind);
+      if (hasKind) {
+        this.studyPlanState.autoEvents[`d${d}_${kind}`] = nowISO;
+        stamped = true;
+      }
+    });
+
+    if (!stamped) {
+      const fallbackDay = this.getCurrentPlanDayNumber();
+      this.studyPlanState.autoEvents[`d${fallbackDay}_${kind}`] = nowISO;
+    }
     this.saveStudyPlanState();
+  }
+
+  getNextUnreviewedPlanSheet(currentTabKey) {
+    const checkTabs = (tabs, dayNum) => {
+      if (!Array.isArray(tabs) || !tabs.includes(currentTabKey)) return null;
+      const remaining = tabs.filter(t => t !== currentTabKey && !this.reviewedCheatsheets.has(t));
+      if (remaining.length === 0) return null;
+      return { tab: remaining[0], label: this.getCheatSheetLabel(remaining[0]), remainingCount: remaining.length, dayNum };
+    };
+
+    if (this.activePlanTaskContext && this.activePlanTaskContext.autoCheck && this.activePlanTaskContext.autoCheck.kind === "cheatsheet") {
+      const hit = checkTabs(this.activePlanTaskContext.autoCheck.tabs, this.activePlanTaskContext.dayNum);
+      if (hit) return hit;
+    }
+
+    const selDay = this.getPlanDayData(this.studyPlanState.selectedDay || this.getCurrentPlanDayNumber());
+    if (selDay && selDay.tasks) {
+      for (const t of selDay.tasks) {
+        if (t.autoCheck && t.autoCheck.kind === "cheatsheet") {
+          const hit = checkTabs(t.autoCheck.tabs, selDay.day);
+          if (hit) return hit;
+        }
+      }
+    }
+    return null;
   }
 
   toggleCheatSheetReviewed(tabKey) {
@@ -1664,7 +1802,7 @@ class SecPlusSimulator {
       localStorage.setItem("secplus_reviewed_cheatsheets", JSON.stringify([...this.reviewedCheatsheets]));
     } catch (e) { /* ignore */ }
     this.showCheatTab(tabKey);
-    this.renderTodaysMissionCard();
+    this.refreshProgressDisplays();
   }
 
   launchPBQById(pbqId) {
@@ -1687,22 +1825,36 @@ class SecPlusSimulator {
     this.launchExamSession();
   }
 
-  executePlanTaskAction(taskId, dayNum) {
+  executePlanTaskAction(taskId, dayNum, specificSubItemId = null) {
     const dayObj = this.getPlanDayData(dayNum);
     const task = dayObj ? (dayObj.tasks || []).find(t => t.id === taskId) : null;
     if (!task || !task.action) return;
     const act = task.action;
+    const st = this.isPlanTaskCompleted(task, dayNum);
+
+    this.activePlanTaskContext = {
+      taskId,
+      dayNum,
+      kind: act.kind,
+      title: task.title,
+      autoCheck: task.autoCheck || {}
+    };
 
     if (act.kind === "note") {
-      this.jumpToNote(act.domain, act.code);
+      const code = specificSubItemId || (st.nextRemaining ? st.nextRemaining.id : act.code);
+      const domNum = parseInt(String(code).split(".")[0], 10) || act.domain;
+      this.jumpToNote(domNum, code);
     } else if (act.kind === "obj_quiz") {
-      this.startObjectiveQuiz(act.code);
+      const code = specificSubItemId || (st.nextRemaining ? st.nextRemaining.id : act.code);
+      this.startObjectiveQuiz(code);
     } else if (act.kind === "cheatsheet") {
+      const targetTab = specificSubItemId || (st.nextRemaining ? st.nextRemaining.id : act.tab);
       this.switchTab("cheatsheet");
       this.clearCheatSearch(false);
-      this.showCheatTab(act.tab);
+      this.showCheatTab(targetTab);
     } else if (act.kind === "pbq") {
-      this.launchPBQById(act.id);
+      const targetPbq = specificSubItemId || (st.nextRemaining ? st.nextRemaining.id : act.id);
+      this.launchPBQById(targetPbq);
     } else if (act.kind === "acronyms") {
       this.switchTab("acronyms");
       this.setAcronymDeck(act.mode === "quiz" ? "all" : "learning");
@@ -1714,8 +1866,13 @@ class SecPlusSimulator {
       this.startInterleavedSession(act.size || 15);
     } else if (act.kind === "missed") {
       const cnt = Object.keys(this.missedQuestions || {}).length;
-      if (cnt > 0) this.drillMissedQuestions();
-      else this.switchTab("missed");
+      if (cnt > 0) {
+        this.drillMissedQuestions();
+      } else {
+        this.recordPlanAutoEvent("missed");
+        this.refreshProgressDisplays();
+        this.switchTab("missed");
+      }
     } else if (act.kind === "exam") {
       this.startExam(act.examId);
     } else if (act.kind === "random_exam") {
@@ -1855,6 +2012,18 @@ class SecPlusSimulator {
 
     const tasksHTML = selDay.tasks.map((t, idx) => {
       const st = this.isPlanTaskCompleted(t, selDay.day);
+      const subItemsHTML = st.subItems && st.subItems.length > 1
+        ? `<div class="plan-subitems-row">${st.subItems.map(si => `
+            <button type="button" class="plan-sub-chip ${si.done ? 'done' : ''}" onclick="app.executePlanTaskAction('${t.id}', ${selDay.day}, '${si.id}')">
+              <span aria-hidden="true">${si.done ? '✓' : '○'}</span> ${this.escapeHTML(si.label)}
+            </button>
+          `).join('')}</div>`
+        : "";
+      const btnLabel = st.done
+        ? "Review"
+        : (st.subItems && st.subItems.length > 1 && st.nextRemaining
+          ? `▶ Next: ${this.escapeHTML(st.nextRemaining.label)}`
+          : "▶ Launch");
       return `
         <div class="plan-task-row ${st.done ? 'done' : ''}">
           <label class="plan-task-check-wrap">
@@ -1869,10 +2038,11 @@ class SecPlusSimulator {
             </div>
             <div class="plan-task-title">${this.escapeHTML(t.title)}</div>
             <p class="plan-task-detail">${this.escapeHTML(t.detail)}</p>
+            ${subItemsHTML}
           </div>
           <div class="plan-task-action">
             <button type="button" class="${st.done ? 'btn-outline-sm' : 'btn-primary-action'}" onclick="app.executePlanTaskAction('${t.id}', ${selDay.day})">
-              ${st.done ? 'Review' : '▶ Launch'}
+              ${btnLabel}
             </button>
           </div>
         </div>
@@ -2149,10 +2319,13 @@ class SecPlusSimulator {
       this.jumpToNote(parseInt(code.split(".")[0], 10) || 1, code);
       return;
     }
-    this.startInterleavedSession(15);
+    this.startInterleavedSession(15, {
+      examId: "srs_due_review",
+      title: "Spaced Repetition Catch-Up Review (15 Qs)"
+    });
   }
 
-  startInterleavedSession(size = 15) {
+  startInterleavedSession(size = 15, opts = {}) {
     if (!this.db || !this.db.all_mcqs) return;
     const allMcqs = this.db.all_mcqs;
     const { dueMcqIds } = this.getDueSRSItems();
@@ -2188,9 +2361,9 @@ class SecPlusSimulator {
 
     // Shuffle so topics are genuinely interleaved rather than domain-blocked
     this.questions = selected.sort(() => 0.5 - Math.random());
-    this.currentExamId = "smart_interleaved";
+    this.currentExamId = opts.examId || "smart_interleaved";
     this.currentObjectiveQuizCode = null;
-    this.currentExamTitle = `Smart Interleaved Session (${this.questions.length} Mixed Qs)`;
+    this.currentExamTitle = opts.title || `Smart Interleaved Session (${this.questions.length} Mixed Qs)`;
     this.currentIndex = 0;
     this.userAnswers = {};
     this.flagged.clear();
@@ -2227,6 +2400,7 @@ class SecPlusSimulator {
 
   rateObjectiveRecall(objCode, quality, btnEl) {
     this.recordSRSReview("objectives", objCode, quality);
+    this.recordPlanAutoEvent("srs");
     if (btnEl) {
       const row = btnEl.closest(".recall-rating-row");
       if (row) {
@@ -2240,6 +2414,7 @@ class SecPlusSimulator {
       }
     }
     this.renderDashboardStats();
+    this.refreshProgressDisplays();
   }
 
   getAllObjectiveCodes() {
@@ -2344,17 +2519,14 @@ class SecPlusSimulator {
     strip.innerHTML = cardsHTML;
   }
 
-  renderExamReadyGate() {
-    const gate = document.getElementById("exam-ready-gate-card");
-    if (!gate) return;
-
+  getExamReadyGateStatus() {
     const allObjs = this.getAllObjectiveCodes();
     const totalObjs = allObjs.length || 28;
     const readCnt = allObjs.filter(o => this.studiedObjectives.has(o.code) || this.getObjectiveStatus(o.code) === "mastered").length;
     const masteredCnt = allObjs.filter(o => this.getObjectiveStatus(o.code) === "mastered").length;
 
     const totalAcros = (this.acronyms || []).length || 314;
-    const acroMastered = this.acronymsMastered.size;
+    const acroMastered = this.acronymsMastered ? this.acronymsMastered.size : 0;
     const acroPct = Math.round((acroMastered / totalAcros) * 100);
 
     const passedFullMocks = (this.stats.attempts || []).filter(a => {
@@ -2362,7 +2534,7 @@ class SecPlusSimulator {
       return a.passed && isMock;
     }).length;
 
-    const missedCnt = Object.keys(this.missedQuestions).length;
+    const missedCnt = Object.keys(this.missedQuestions || {}).length;
 
     const checks = [
       {
@@ -2402,7 +2574,16 @@ class SecPlusSimulator {
       }
     ];
 
-    const blockers = checks.filter(c => !c.passed).length;
+    const passedCount = checks.filter(c => c.passed).length;
+    const blockers = checks.length - passedCount;
+    return { checks, passedCount, totalCount: checks.length, blockers, ready: blockers === 0 };
+  }
+
+  renderExamReadyGate() {
+    const gate = document.getElementById("exam-ready-gate-card");
+    if (!gate) return;
+
+    const { checks, blockers } = this.getExamReadyGateStatus();
 
     gate.innerHTML = `
       <div class="gate-header">
@@ -3237,7 +3418,7 @@ class SecPlusSimulator {
       });
     }
 
-    verdictBadge.innerText = isCorrect ? "✓ Correct" : "✗ Incorrect";
+    verdictBadge.innerText = isCorrect ? (isPBQ ? "✓ Correct — PBQ Recorded!" : "✓ Correct") : "✗ Incorrect";
     verdictBadge.className = `verdict-badge ${isCorrect ? 'correct' : 'incorrect'}`;
     objTag.innerText = q.objective || "CompTIA SY0-701";
     expText.innerText = q.explanation;
@@ -3246,7 +3427,24 @@ class SecPlusSimulator {
     this.markQuestionSeen(q.id);
     this.saveSeenMcqs();
 
-    if (!isCorrect) {
+    if (isCorrect) {
+      let stateChanged = false;
+      if (this.missedQuestions[q.id]) {
+        delete this.missedQuestions[q.id];
+        this.saveMissedQuestions();
+        stateChanged = true;
+      }
+      if (isPBQ) {
+        this.completedPbqs.add(q.id);
+        try {
+          localStorage.setItem("secplus_completed_pbqs", JSON.stringify([...this.completedPbqs]));
+        } catch (e) { /* ignore */ }
+        stateChanged = true;
+      } else {
+        this.recordSRSReview("mcqs", q.id, "good");
+      }
+      if (stateChanged) this.refreshProgressDisplays();
+    } else {
       this.missedQuestions[q.id] = {
         stem: q.stem || q.title,
         domain: q.domain || 1,
@@ -3254,6 +3452,8 @@ class SecPlusSimulator {
         explanation: q.explanation
       };
       this.saveMissedQuestions();
+      if (!isPBQ) this.recordSRSReview("mcqs", q.id, "again");
+      this.refreshProgressDisplays();
     }
   }
 
@@ -3420,6 +3620,7 @@ class SecPlusSimulator {
       rawPct: rawPct
     });
     this.saveStats();
+    this.refreshProgressDisplays();
 
     this.renderResultsView(scaledScore, passed, rawPct, correctCount, totalCount, domainScores, gradedResults);
   }
@@ -3693,6 +3894,7 @@ class SecPlusSimulator {
       this.setStudyBookmark(domainNum, obj.code, obj.title);
     }
     this.selectDomainNotes(domainNum, objCode);
+    this.refreshProgressDisplays();
     setTimeout(() => {
       const card = document.getElementById(`note-card-${objCode.replace('.', '-')}`);
       if (card) {
@@ -3778,6 +3980,7 @@ class SecPlusSimulator {
     }
 
     this.selectDomainNotes(domainNum, objCode);
+    this.refreshProgressDisplays();
   }
 
   selectDomainNotes(domainNum, expandCode = null) {
@@ -4113,6 +4316,7 @@ class SecPlusSimulator {
     const card = document.getElementById(`note-card-${code.replace('.', '-')}`);
     const wasOpen = card ? card.classList.contains("open") : true;
     this.selectDomainNotes(this.currentDomainNote, wasOpen ? code : null);
+    this.refreshProgressDisplays();
   }
 
   toggleAllNoteObjectives() {
@@ -4287,17 +4491,21 @@ class SecPlusSimulator {
     grid.innerHTML = "";
 
     this.db.pbqs.forEach(pbq => {
+      const isSolved = this.completedPbqs && this.completedPbqs.has(pbq.id);
       const card = document.createElement("div");
-      card.className = "pbq-lab-card";
+      card.className = `pbq-lab-card ${isSolved ? "is-solved" : ""}`;
       card.id = `pbq-card-${pbq.id}`;
       card.innerHTML = `
         <div class="pbq-lab-top">
           <span class="pbq-tag">PBQ #${pbq.id}</span>
-          <span style="font-size: 0.8rem; color: var(--text-muted)">Domain ${pbq.domain}.0</span>
+          <div style="display:flex; align-items:center; gap:8px">
+            ${isSolved ? '<span class="pbq-solved-pill">✓ Solved</span>' : ''}
+            <span style="font-size: 0.8rem; color: var(--text-muted)">Domain ${pbq.domain}.0</span>
+          </div>
         </div>
         <h4 class="pbq-lab-title">${pbq.title}</h4>
         <p class="pbq-lab-desc">${pbq.scenario.substring(0, 120)}...</p>
-        <button class="pbq-launch-btn">Practice This PBQ ▶</button>
+        <button class="pbq-launch-btn">${isSolved ? "Practice Again ▶" : "Practice This PBQ ▶"}</button>
       `;
 
       card.querySelector(".pbq-launch-btn").addEventListener("click", () => {
@@ -4660,6 +4868,7 @@ class SecPlusSimulator {
       // All cards deck: stay or advance
       this.nextFlashcard();
     }
+    this.refreshProgressDisplays();
   }
 
   resetCurrentDeckMastery() {
@@ -4678,6 +4887,7 @@ class SecPlusSimulator {
     this.updateAcronymDeckList();
     this.currentAcronymIndex = 0;
     this.renderAcronymFlashcard();
+    this.refreshProgressDisplays();
   }
 
   startAcronymQuiz() {
@@ -4898,6 +5108,27 @@ class SecPlusSimulator {
   }
 
   // --- CHEAT SHEETS ---
+  updateCheatTabBadges() {
+    document.querySelectorAll(".cs-tab-btn").forEach(btn => {
+      const oc = btn.getAttribute("onclick") || "";
+      const m = oc.match(/showCheatTab\(['"]([^'"]+)['"]\)/);
+      if (!m) return;
+      const key = m[1];
+      const isRev = this.reviewedCheatsheets && this.reviewedCheatsheets.has(key);
+      btn.classList.toggle("is-reviewed", !!isRev);
+      const existingCheck = btn.querySelector(".cs-tab-check");
+      if (isRev && !existingCheck) {
+        const span = document.createElement("span");
+        span.className = "cs-tab-check";
+        span.setAttribute("aria-hidden", "true");
+        span.textContent = "✓";
+        btn.appendChild(span);
+      } else if (!isRev && existingCheck) {
+        existingCheck.remove();
+      }
+    });
+  }
+
   showCheatTab(tabKey) {
     this.currentCheatTab = tabKey;
     document.querySelectorAll(".cs-tab-btn").forEach(b => b.classList.remove("active"));
@@ -5179,14 +5410,26 @@ class SecPlusSimulator {
     }
 
     // Prepend shared Cheat Sheet Reviewed toggle for 14-Day Path tracking
+    this.updateCheatTabBadges();
     const isRev = this.reviewedCheatsheets && this.reviewedCheatsheets.has(tabKey);
+    const revCount = this.reviewedCheatsheets ? this.reviewedCheatsheets.size : 0;
+    const nextPlanSheet = this.getNextUnreviewedPlanSheet(tabKey);
+    const statusMsg = isRev
+      ? (nextPlanSheet
+        ? `✓ ${this.getCheatSheetLabel(tabKey)} saved (${revCount}/11) — next in Day ${nextPlanSheet.dayNum}: ${nextPlanSheet.label}`
+        : `✓ ${this.getCheatSheetLabel(tabKey)} saved in your 14-Day Path (${revCount}/11 reviewed)`)
+      : `Review this sheet, then mark it complete for your 14-Day Path (${revCount}/11 reviewed).`;
     const barEl = document.createElement("div");
     barEl.className = "cs-review-toolbar";
     barEl.innerHTML = `
-      <span class="cs-review-status">${isRev ? "✓ Included in your completed 14-Day Path cheat sheets" : "Finish reviewing this reference sheet, then mark it complete for your 14-Day Path."}</span>
-      <button type="button" class="cs-review-toggle-btn ${isRev ? 'reviewed' : ''}" onclick="app.toggleCheatSheetReviewed('${tabKey}')">
-        ${isRev ? "✓ Sheet Reviewed" : "Mark Sheet Reviewed"}
-      </button>
+      <span class="cs-review-status">${this.escapeHTML(statusMsg)}</span>
+      <div class="cs-review-actions">
+        ${nextPlanSheet ? `<button type="button" class="btn-primary-action cs-next-sheet-btn" onclick="app.showCheatTab('${nextPlanSheet.tab}')">Next: ${this.escapeHTML(nextPlanSheet.label)} →</button>` : ''}
+        ${(isRev || this.activePlanTaskContext) ? `<button type="button" class="btn-outline-sm" onclick="app.switchTab('plan')">← 14-Day Path</button>` : ''}
+        <button type="button" class="cs-review-toggle-btn ${isRev ? 'reviewed' : ''}" onclick="app.toggleCheatSheetReviewed('${tabKey}')">
+          ${isRev ? "✓ Sheet Reviewed" : "Mark Sheet Reviewed"}
+        </button>
+      </div>
     `;
     area.prepend(barEl);
 

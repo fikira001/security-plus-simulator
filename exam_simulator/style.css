@@ -6053,7 +6053,97 @@ progress.plan-progress-bar::-moz-progress-bar {
 
 .cs-review-status {
   font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.cs-review-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cs-next-sheet-btn {
+  padding: 6px 12px;
+  font-size: 0.78rem;
+}
+
+.cs-tab-btn.is-reviewed {
+  border-color: rgba(16, 185, 129, 0.45);
+}
+
+.cs-tab-check {
+  display: inline-block;
+  margin-left: 6px;
+  color: #10b981;
+  font-weight: 800;
+}
+
+.plan-subitems-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.plan-sub-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
   color: var(--text-secondary);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.plan-sub-chip:hover {
+  border-color: var(--accent-blue);
+  color: var(--text-primary);
+}
+
+.plan-sub-chip.done {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.45);
+  color: #059669;
+}
+
+body.theme-dark .plan-sub-chip {
+  background-color: #111a2e;
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #cbd5e1;
+}
+
+body.theme-dark .plan-sub-chip.done {
+  background-color: rgba(16, 185, 129, 0.18);
+  border-color: rgba(16, 185, 129, 0.5);
+  color: #34d399;
+}
+
+.pbq-lab-card.is-solved {
+  border-color: rgba(16, 185, 129, 0.5);
+}
+
+.pbq-solved-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  color: #059669;
+}
+
+body.theme-dark .pbq-solved-pill {
+  color: #34d399;
 }
 
 .cs-review-toggle-btn {
