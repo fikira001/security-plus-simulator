@@ -18011,7 +18011,8 @@
           "answer": "Keylogger"
         }
       ],
-      "explanation": "On-path (formerly MitM) intercepts client/server traffic. SQL Injection injects commands into database via user input. Vishing is voice phishing over telephone. DDoS uses distributed nodes to overwhelm services. Keyloggers capture user keystrokes covertly."
+      "explanation": "On-path (formerly MitM) intercepts client/server traffic. SQL Injection injects commands into database via user input. Vishing is voice phishing over telephone. DDoS uses distributed nodes to overwhelm services. Keyloggers capture user keystrokes covertly.",
+      "objective": "Objective 2.4"
     },
     {
       "id": "A2",
@@ -18043,7 +18044,8 @@
           "answer": "Hardware Authentication token"
         }
       ],
-      "explanation": "Access control vestibules (mantraps) control entry flow at reception. Fencing and lighting secure the exterior perimeter. Biometrics and badges provide multi-factor physical access to sensitive data centers. Hardware tokens enforce strong MFA for console access."
+      "explanation": "Access control vestibules (mantraps) control entry flow at reception. Fencing and lighting secure the exterior perimeter. Biometrics and badges provide multi-factor physical access to sensitive data centers. Hardware tokens enforce strong MFA for console access.",
+      "objective": "Objective 1.1"
     },
     {
       "id": "A3",
@@ -18079,7 +18081,8 @@
           "answer": "Technical"
         }
       ],
-      "explanation": "Operational controls are executed by people/personnel (security guards). Managerial controls govern policy, oversight, and approvals. Physical controls protect the tangible facility and utilities (generators, physical door locks). Technical controls are hardware/software mechanisms (automated SIEM log shipping)."
+      "explanation": "Operational controls are executed by people/personnel (security guards). Managerial controls govern policy, oversight, and approvals. Physical controls protect the tangible facility and utilities (generators, physical door locks). Technical controls are hardware/software mechanisms (automated SIEM log shipping).",
+      "objective": "Objective 1.1"
     },
     {
       "id": "A4",
@@ -18116,7 +18119,8 @@
           "answer": "Something you do"
         }
       ],
-      "explanation": "Something you have: phone/token/authenticator. Something you know: password/PIN. Something you are: biometrics (retina, fingerprint, face). Somewhere you are: IP/geolocation/geofencing. Something you do: behavioral biometrics (keystroke dynamics, signature velocity)."
+      "explanation": "Something you have: phone/token/authenticator. Something you know: password/PIN. Something you are: biometrics (retina, fingerprint, face). Somewhere you are: IP/geolocation/geofencing. Something you do: behavioral biometrics (keystroke dynamics, signature velocity).",
+      "objective": "Objective 4.6"
     },
     {
       "id": "A5",
@@ -18148,7 +18152,8 @@
           "answer": "TCP 22 - Allow"
         }
       ],
-      "explanation": "HTTP uses TCP/80; sessions between Web Server and Database Server must be Blocked. HTTPS uses TCP/443; allowed from Storage Server to Video Server. Secure terminal is SSH on TCP/22; allowed from Management to File Server."
+      "explanation": "HTTP uses TCP/80; sessions between Web Server and Database Server must be Blocked. HTTPS uses TCP/443; allowed from Storage Server to Video Server. Secure terminal is SSH on TCP/22; allowed from Management to File Server.",
+      "objective": "Objective 3.2"
     },
     {
       "id": "B1",
@@ -18180,7 +18185,8 @@
           "answer": "CSR"
         }
       ],
-      "explanation": "CRL (Certificate Revocation List) is a periodically published file of revoked certificates. OCSP (Online Certificate Status Protocol) provides real-time lookups. CA (Certificate Authority) is the trusted issuer. CSR (Certificate Signing Request) is sent to the CA to request a new certificate."
+      "explanation": "CRL (Certificate Revocation List) is a periodically published file of revoked certificates. OCSP (Online Certificate Status Protocol) provides real-time lookups. CA (Certificate Authority) is the trusted issuer. CSR (Certificate Signing Request) is sent to the CA to request a new certificate.",
+      "objective": "Objective 1.4"
     },
     {
       "id": "B2",
@@ -18212,7 +18218,8 @@
           "answer": "Multi-factor authentication (MFA)"
         }
       ],
-      "explanation": "FDE protects data-at-rest on lost or stolen mobile devices. Remote wipe allows MDM administrators to sanitize devices over-the-air. Geofencing enforces geographical boundaries. MFA ensures strong identity validation."
+      "explanation": "FDE protects data-at-rest on lost or stolen mobile devices. Remote wipe allows MDM administrators to sanitize devices over-the-air. Geofencing enforces geographical boundaries. MFA ensures strong identity validation.",
+      "objective": "Objective 4.1"
     },
     {
       "id": "B3",
@@ -18254,7 +18261,8 @@
           "answer": "Step 6"
         }
       ],
-      "explanation": "The standard CompTIA/NIST Incident Response sequence is: 1. Preparation -> 2. Detection & Analysis -> 3. Containment -> 4. Eradication -> 5. Recovery -> 6. Lessons Learned (Post-Incident Review)."
+      "explanation": "The standard CompTIA/NIST Incident Response sequence is: 1. Preparation -> 2. Detection & Analysis -> 3. Containment -> 4. Eradication -> 5. Recovery -> 6. Lessons Learned (Post-Incident Review).",
+      "objective": "Objective 4.8"
     },
     {
       "id": "B4",
@@ -18286,7 +18294,8 @@
           "answer": "Perfect Forward Secrecy (PFS)"
         }
       ],
-      "explanation": "Hashing produces fixed-size digests (one-way). Digital signatures combine hashing with sender's private key for non-repudiation. SPF designates authorized mail transfer agents in DNS. PFS ensures distinct temporary session keys so past communications cannot be decrypted retroactively."
+      "explanation": "Hashing produces fixed-size digests (one-way). Digital signatures combine hashing with sender's private key for non-repudiation. SPF designates authorized mail transfer agents in DNS. PFS ensures distinct temporary session keys so past communications cannot be decrypted retroactively.",
+      "objective": "Objective 1.4"
     },
     {
       "id": "B5",
@@ -18321,7 +18330,8 @@
           "answer": "Data in-transit"
         }
       ],
-      "explanation": "Data at-rest: stored on disk, SAN, tape, or database. Data in-transit (in-motion): moving across network wires, fiber, or wireless. Data in-use: actively processed in RAM, CPU registers, or cache."
+      "explanation": "Data at-rest: stored on disk, SAN, tape, or database. Data in-transit (in-motion): moving across network wires, fiber, or wireless. Data in-use: actively processed in RAM, CPU registers, or cache.",
+      "objective": "Objective 3.3"
     },
     {
       "id": "C1",
@@ -18351,7 +18361,8 @@
           "answer": "BLOCKED"
         }
       ],
-      "explanation": "HTTPS (TCP 443) to 10.1.10.120 matches Rule 3 (ALLOWED). LDAP uses port 389, but Rule 4 only permits 3389 (RDP); hit implicit deny (BLOCKED). SSH (TCP 22) to 10.1.10.88 matches Rule 1 (ALLOWED). SMB uses TCP 445; no matching allow rule exists, so it is BLOCKED by implicit deny."
+      "explanation": "HTTPS (TCP 443) to 10.1.10.120 matches Rule 3 (ALLOWED). LDAP uses port 389, but Rule 4 only permits 3389 (RDP); hit implicit deny (BLOCKED). SSH (TCP 22) to 10.1.10.88 matches Rule 1 (ALLOWED). SMB uses TCP 445; no matching allow rule exists, so it is BLOCKED by implicit deny.",
+      "objective": "Objective 3.2"
     },
     {
       "id": "C2",
@@ -18384,7 +18395,8 @@
           "answer": "Reverse Proxy"
         }
       ],
-      "explanation": "WAF operates at Layer 7 to protect web apps from XSS/SQLi. IPS inspects traffic in-line and drops exploit traffic. Forward proxy manages outbound user browsing. Reverse proxy sits in front of web servers for SSL termination and backend shielding."
+      "explanation": "WAF operates at Layer 7 to protect web apps from XSS/SQLi. IPS inspects traffic in-line and drops exploit traffic. Forward proxy manages outbound user browsing. Reverse proxy sits in front of web servers for SSL termination and backend shielding.",
+      "objective": "Objective 3.2"
     },
     {
       "id": "C3",
@@ -18416,7 +18428,8 @@
           "answer": "DDoS"
         }
       ],
-      "explanation": "Replay attacks re-send valid captured traffic (prevented by nonces/timestamps). DNS poisoning modifies resolver cache entries. Rogue APs are unauthorized wireless radios plugged into network drops. DDoS floods targets to cause denial of service."
+      "explanation": "Replay attacks re-send valid captured traffic (prevented by nonces/timestamps). DNS poisoning modifies resolver cache entries. Rogue APs are unauthorized wireless radios plugged into network drops. DDoS floods targets to cause denial of service.",
+      "objective": "Objective 2.4"
     },
     {
       "id": "C4",
@@ -18448,7 +18461,8 @@
           "answer": "Perfect Forward Secrecy (PFS)"
         }
       ],
-      "explanation": "Salting adds unique random data before hashing. Key stretching (Bcrypt, PBKDF2) repeats hashing thousands of times. Steganography conceals data inside cover media. PFS uses ephemeral keys to isolate session security."
+      "explanation": "Salting adds unique random data before hashing. Key stretching (Bcrypt, PBKDF2) repeats hashing thousands of times. Steganography conceals data inside cover media. PFS uses ephemeral keys to isolate session security.",
+      "objective": "Objective 1.4"
     },
     {
       "id": "C5",
@@ -18480,7 +18494,8 @@
           "answer": "Virtual Private Network (VPN)"
         }
       ],
-      "explanation": "Air gaps provide total physical isolation for critical infrastructure. HSMs provide tamper-resistant hardware cryptographic protection. Sandboxes isolate untrusted code execution. VPNs tunnel encrypted traffic across insecure public networks."
+      "explanation": "Air gaps provide total physical isolation for critical infrastructure. HSMs provide tamper-resistant hardware cryptographic protection. Sandboxes isolate untrusted code execution. VPNs tunnel encrypted traffic across insecure public networks.",
+      "objective": "Objective 3.1"
     },
     {
       "id": "D5_1",
@@ -18518,7 +18533,8 @@
           "answer": "SOC 2 Type II"
         }
       ],
-      "explanation": "An ISA defines technical security rules for interconnecting networks. A BAA is legally mandated by HIPAA whenever a vendor handles PHI. An SLA specifies uptime and performance metrics. Cyber insurance is Risk Transference. SOC 2 Type II audits verify operational control effectiveness over an extended period (6-12 months), whereas Type I only checks design at a single point in time."
+      "explanation": "An ISA defines technical security rules for interconnecting networks. A BAA is legally mandated by HIPAA whenever a vendor handles PHI. An SLA specifies uptime and performance metrics. Cyber insurance is Risk Transference. SOC 2 Type II audits verify operational control effectiveness over an extended period (6-12 months), whereas Type I only checks design at a single point in time.",
+      "objective": "Objective 5.3"
     },
     {
       "id": "D4_LOG_1",
@@ -18555,7 +18571,8 @@
           "answer": "Cross-Site Scripting (XSS) -> Output Encoding & CSP"
         }
       ],
-      "explanation": "UNION SELECT payloads indicate SQL injection (fixed via Parameterized Queries). One failed logon per account across hundreds of users is Password Spraying. '../' sequences indicate Path Traversal. Office macros spawning encoded hidden PowerShell indicate Living-off-the-Land execution. <script> payloads harvesting document.cookie are Cross-Site Scripting (mitigated by output encoding and Content Security Policy)."
+      "explanation": "UNION SELECT payloads indicate SQL injection (fixed via Parameterized Queries). One failed logon per account across hundreds of users is Password Spraying. '../' sequences indicate Path Traversal. Office macros spawning encoded hidden PowerShell indicate Living-off-the-Land execution. <script> payloads harvesting document.cookie are Cross-Site Scripting (mitigated by output encoding and Content Security Policy).",
+      "objective": "Objective 4.9"
     },
     {
       "id": "D4_MAIL_1",
@@ -18593,7 +18610,86 @@
           "answer": "S/MIME (End-to-End Message Encryption & Signing)"
         }
       ],
-      "explanation": "SPF authorizes sending mail server IPs via DNS TXT. DKIM signs email headers/bodies cryptographically. DMARC ties SPF+DKIM alignment to a reject/quarantine enforcement policy plus reporting. Email Sandboxing safely analyzes unknown attachments dynamically, and S/MIME encrypts/signs messages end-to-end using X.509 certificates."
+      "explanation": "SPF authorizes sending mail server IPs via DNS TXT. DKIM signs email headers/bodies cryptographically. DMARC ties SPF+DKIM alignment to a reject/quarantine enforcement policy plus reporting. Email Sandboxing safely analyzes unknown attachments dynamically, and S/MIME encrypts/signs messages end-to-end using X.509 certificates.",
+      "objective": "Objective 4.5"
+    },
+    {
+      "id": "D2_VULN_1",
+      "exam": "D2",
+      "domain": 2,
+      "objective": "Objective 2.3 / 2.5",
+      "title": "PBQ 19: Vulnerability Identification & Enterprise Mitigation",
+      "scenario": "A security architect is reviewing five critical findings from a penetration test and internal vulnerability scan. Match each vulnerability or attack condition to the MOST effective technical mitigation.",
+      "options": [
+        "Parameterized Queries (Prepared Statements)",
+        "ASLR + DEP/NX Memory Protection",
+        "Atomic File Operations & File-Descriptor Locking",
+        "Network Segmentation + Compensating Firewall ACLs",
+        "DHCP Snooping + Dynamic ARP Inspection (DAI)",
+        "Disable HTTP TRACE & Enforce SameSite Cookies"
+      ],
+      "items": [
+        {
+          "prompt": "Login form accepts ' OR 1=1-- and dumps all customer rows from the backend relational database.",
+          "answer": "Parameterized Queries (Prepared Statements)"
+        },
+        {
+          "prompt": "Custom C++ network daemon crashes when oversized input overwrites the stack return pointer to run shellcode.",
+          "answer": "ASLR + DEP/NX Memory Protection"
+        },
+        {
+          "prompt": "Privileged backup script checks file permissions first, then opens the path milliseconds later, letting an attacker swap a symlink (TOCTOU).",
+          "answer": "Atomic File Operations & File-Descriptor Locking"
+        },
+        {
+          "prompt": "Factory PLC runs end-of-life firmware with no vendor patch available and must remain online 24/7.",
+          "answer": "Network Segmentation + Compensating Firewall ACLs"
+        },
+        {
+          "prompt": "Rogue laptop on an office LAN answers client ARP requests with spoofed MAC addresses to intercept gateway traffic.",
+          "answer": "DHCP Snooping + Dynamic ARP Inspection (DAI)"
+        }
+      ],
+      "explanation": "Parameterized queries neutralize SQL injection by separating code from data. ASLR + DEP/NX stop predictable buffer-overflow/ROP execution. Atomic file locking closes TOCTOU race-condition windows. Segmentation plus compensating ACLs protect unpatchable EoL ICS/OT devices. DHCP Snooping + DAI defeat Layer 2 rogue DHCP and ARP spoofing."
+    },
+    {
+      "id": "D5_RISK_1",
+      "exam": "D5",
+      "domain": 5,
+      "objective": "Objective 5.2 / 5.5",
+      "title": "PBQ 20: Quantitative Risk, BIA Metrics & Audit Selection",
+      "scenario": "A CISO is presenting board-level risk analysis, business continuity targets, and external assurance options. Match each scenario to the exact SY0-701 metric, risk strategy, or assessment method.",
+      "options": [
+        "ALE = $60,000 ($150,000 SLE × 0.4 ARO)",
+        "RPO (Recovery Point Objective)",
+        "RTO (Recovery Time Objective)",
+        "Risk Transference (Cyber Insurance)",
+        "Partially Known Environment Penetration Test",
+        "Independent Third-Party SOC 2 Type II Attestation"
+      ],
+      "items": [
+        {
+          "prompt": "Server asset value is $300,000 with a 50% exposure factor and expected occurrence of once every 2.5 years (ARO = 0.4). What is the Annualized Loss Expectancy?",
+          "answer": "ALE = $60,000 ($150,000 SLE × 0.4 ARO)"
+        },
+        {
+          "prompt": "Finance declares the business can tolerate losing at most 15 minutes of recent transactions during an outage.",
+          "answer": "RPO (Recovery Point Objective)"
+        },
+        {
+          "prompt": "Operations requires the ERP system to be restored and accepting user logins within 4 hours after a disaster.",
+          "answer": "RTO (Recovery Time Objective)"
+        },
+        {
+          "prompt": "Leadership purchases a breach-response policy to shift catastrophic ransomware recovery expenses to a carrier.",
+          "answer": "Risk Transference (Cyber Insurance)"
+        },
+        {
+          "prompt": "Client provides an external red-team IP list and one standard user account, withholding source code and internal diagrams.",
+          "answer": "Partially Known Environment Penetration Test"
+        }
+      ],
+      "explanation": "SLE = $300,000 × 0.50 = $150,000, so ALE = $150,000 × 0.4 = $60,000. RPO measures maximum acceptable data loss in time (backup frequency), whereas RTO measures maximum acceptable downtime. Cyber insurance transfers residual financial risk. Supplying partial credentials/documentation defines a partially known environment (formerly gray-box) penetration test."
     }
   ],
   "all_mcqs": [
@@ -37459,6 +37555,541 @@
       "explanation": "A is correct. Official SY0-701 Objective 5.5 classifies penetration tests with partial client documentation or limited test credentials as a 'Partially known environment' (formerly gray box), whereas 'Unknown environment' gives zero advance details and 'Known environment' gives full architecture and source access.",
       "objective": "Objective 5.5",
       "domain": 5
+    },
+    {
+      "id": "OSP_043",
+      "number": 43,
+      "exam": "OSP",
+      "source": "OpenSecPlus Question Bank",
+      "type": "single_choice",
+      "isMulti": false,
+      "requiredCount": 1,
+      "hasLog": false,
+      "stem": "A legacy manufacturing terminal cannot run modern antivirus software because installing an endpoint agent voids the vendor warranty. Instead, the security team isolates the terminal on a restricted VLAN with strict egress firewall rules and disables USB ports. Which control category and type does this replacement safeguard BEST represent?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Managerial directive control"
+        },
+        {
+          "letter": "B",
+          "text": "Technical compensating control"
+        },
+        {
+          "letter": "C",
+          "text": "Physical deterrent control"
+        },
+        {
+          "letter": "D",
+          "text": "Operational corrective control"
+        }
+      ],
+      "correct": [
+        "B"
+      ],
+      "explanation": "B is correct. Firewall ACLs, VLAN isolation, and USB blocking are technical (technology-enforced) controls serving as a compensating safeguard because the primary control (endpoint antivirus) cannot be deployed.",
+      "objective": "Objective 1.1",
+      "domain": 1
+    },
+    {
+      "id": "OSP_044",
+      "number": 44,
+      "exam": "OSP",
+      "source": "OpenSecPlus Question Bank",
+      "type": "single_choice",
+      "isMulti": false,
+      "requiredCount": 1,
+      "hasLog": false,
+      "stem": "A data center posts illuminated '24/7 Armed Security & Video Monitoring' signs along its perimeter fence and requires security guards to inspect the lobby visitor sign-in log every hour. How should these two safeguards be classified respectively?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Physical deterrent and operational detective"
+        },
+        {
+          "letter": "B",
+          "text": "Technical preventive and managerial corrective"
+        },
+        {
+          "letter": "C",
+          "text": "Physical corrective and technical compensating"
+        },
+        {
+          "letter": "D",
+          "text": "Managerial directive and physical preventive"
+        }
+      ],
+      "correct": [
+        "A"
+      ],
+      "explanation": "A is correct. Warning signs discourage intruders before entry (physical deterrent). Security guards actively reviewing visitor sign-in logs are people-driven monitoring procedures that uncover anomalies (operational detective).",
+      "objective": "Objective 1.1",
+      "domain": 1
+    },
+    {
+      "id": "OSP_045",
+      "number": 45,
+      "exam": "OSP",
+      "source": "OpenSecPlus Question Bank",
+      "type": "single_choice",
+      "isMulti": false,
+      "requiredCount": 1,
+      "hasLog": false,
+      "stem": "An e-commerce company freezes all non-emergency firewall and database upgrades from November 20 through January 3 to guarantee checkout uptime during peak holiday sales. In formal change management, what does this policy enforce?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "A restricted activity window"
+        },
+        {
+          "letter": "B",
+          "text": "A backout plan execution"
+        },
+        {
+          "letter": "C",
+          "text": "Shadow IT remediation"
+        },
+        {
+          "letter": "D",
+          "text": "An automated sandbox rollback"
+        }
+      ],
+      "correct": [
+        "A"
+      ],
+      "explanation": "A is correct. A restricted activity window (change freeze or blackout period) prohibits routine production changes during high-revenue or mission-critical business periods.",
+      "objective": "Objective 1.3",
+      "domain": 1
+    },
+    {
+      "id": "OSP_046",
+      "number": 46,
+      "exam": "OSP",
+      "source": "OpenSecPlus Question Bank",
+      "type": "single_choice",
+      "isMulti": false,
+      "requiredCount": 1,
+      "hasLog": false,
+      "stem": "After migrating a core payroll application to a new Kubernetes subnet, the engineering team successfully validates functionality in production. Which action should be completed NEXT to fulfill change management documentation requirements?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Delete the rollback snapshot and archive the CAB ticket without notes"
+        },
+        {
+          "letter": "B",
+          "text": "Update network diagrams, SOPs, and CMDB records under version control"
+        },
+        {
+          "letter": "C",
+          "text": "Disable audit logging on the new subnet to improve throughput"
+        },
+        {
+          "letter": "D",
+          "text": "Re-submit the identical change request to staging for another UAT cycle"
+        }
+      ],
+      "correct": [
+        "B"
+      ],
+      "explanation": "B is correct. Objective 1.3 requires documenting completed changes by updating network diagrams, policies, SOPs, and asset/CMDB records using version control so future troubleshooting and audits reflect the true environment.",
+      "objective": "Objective 1.3",
+      "domain": 1
+    },
+    {
+      "id": "OSP_047",
+      "number": 47,
+      "exam": "OSP",
+      "source": "OpenSecPlus Question Bank",
+      "type": "multi_choice",
+      "isMulti": true,
+      "requiredCount": 2,
+      "hasLog": false,
+      "stem": "A system administrator plans to upgrade TLS libraries on an internal API server that serves three legacy billing applications. Which of the following are TWO technical implications that must be evaluated before the Change Advisory Board (CAB) approves the change? (Choose two.)",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Required application restarts and planned downtime"
+        },
+        {
+          "letter": "B",
+          "text": "Legacy application dependency compatibility"
+        },
+        {
+          "letter": "C",
+          "text": "Employee clean-desk policy violations"
+        },
+        {
+          "letter": "D",
+          "text": "Annual cyber-insurance premium negotiations"
+        },
+        {
+          "letter": "E",
+          "text": "Physical badge reader battery replacement"
+        }
+      ],
+      "correct": [
+        "A",
+        "B"
+      ],
+      "explanation": "A and B are correct. Under SY0-701 Objective 1.3, technical implications of a change include service/application restarts, expected downtime, legacy application dependencies, and firewall allow/deny list updates.",
+      "objective": "Objective 1.3",
+      "domain": 1
+    },
+    {
+      "id": "OSP_048",
+      "number": 48,
+      "exam": "OSP",
+      "source": "OpenSecPlus Question Bank",
+      "type": "single_choice",
+      "isMulti": false,
+      "requiredCount": 1,
+      "hasLog": false,
+      "stem": "A marketing manager signs up for a free unapproved cloud file-sharing app with a corporate email address and uploads customer CSV exports to collaborate faster with freelancers, without malicious intent. Which threat actor category BEST describes this risk?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Hacktivist"
+        },
+        {
+          "letter": "B",
+          "text": "Shadow IT"
+        },
+        {
+          "letter": "C",
+          "text": "Nation-state APT"
+        },
+        {
+          "letter": "D",
+          "text": "Organized crime syndicate"
+        }
+      ],
+      "correct": [
+        "B"
+      ],
+      "explanation": "B is correct. Shadow IT occurs when employees deploy or adopt unauthorized software, SaaS platforms, or devices outside IT security oversight and DLP visibility—creating data-exposure risk without malicious intent.",
+      "objective": "Objective 2.1",
+      "domain": 2
+    },
+    {
+      "id": "OSP_049",
+      "number": 49,
+      "exam": "OSP",
+      "source": "OpenSecPlus Question Bank",
+      "type": "single_choice",
+      "isMulti": false,
+      "requiredCount": 1,
+      "hasLog": false,
+      "stem": "Threat intelligence links a year-long, stealthy intrusion into an aerospace contractor's R&D network to custom zero-day implants exfiltrating turbine blueprints, with zero ransom demand. Which actor and primary motivation match this profile?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Unskilled attacker driven by bragging rights"
+        },
+        {
+          "letter": "B",
+          "text": "Hacktivist driven by ethical protest"
+        },
+        {
+          "letter": "C",
+          "text": "Nation-state actor driven by espionage"
+        },
+        {
+          "letter": "D",
+          "text": "Organized crime group driven by blackmail"
+        }
+      ],
+      "correct": [
+        "C"
+      ],
+      "explanation": "C is correct. Unlimited funding, extreme sophistication, custom zero-days, long dwell time, and intellectual-property theft without financial ransom demands are hallmarks of a nation-state APT performing cyber espionage.",
+      "objective": "Objective 2.1",
+      "domain": 2
+    },
+    {
+      "id": "OSP_050",
+      "number": 50,
+      "exam": "OSP",
+      "source": "OpenSecPlus Question Bank",
+      "type": "single_choice",
+      "isMulti": false,
+      "requiredCount": 1,
+      "hasLog": false,
+      "stem": "Under the cloud Shared Responsibility Matrix, an enterprise migrates an internal database application from self-managed Linux virtual machines (IaaS) to a fully managed relational database service (PaaS). Which task shifts FROM the customer TO the cloud provider?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Classifying sensitive customer records and setting RBAC grants"
+        },
+        {
+          "letter": "B",
+          "text": "Patching the underlying operating system and database engine"
+        },
+        {
+          "letter": "C",
+          "text": "Enforcing MFA for employees accessing the database console"
+        },
+        {
+          "letter": "D",
+          "text": "Sanitizing client-side application inputs against SQL injection"
+        }
+      ],
+      "correct": [
+        "B"
+      ],
+      "explanation": "B is correct. In PaaS, the cloud provider takes over OS, runtime, and database-engine patching in addition to physical infrastructure and hypervisor security. The customer always retains ownership of data classification, identities/MFA, and application code.",
+      "objective": "Objective 3.1",
+      "domain": 3
+    },
+    {
+      "id": "OSP_051",
+      "number": 51,
+      "exam": "OSP",
+      "source": "OpenSecPlus Question Bank",
+      "type": "single_choice",
+      "isMulti": false,
+      "requiredCount": 1,
+      "hasLog": false,
+      "stem": "A defense contractor is decommissioning 200 encrypted NVMe solid-state drives (SSDs) containing classified engineering files. Why should the disposal team reject degaussing as the primary sanitization method?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Degaussing only works on spinning magnetic platters, not flash memory cells"
+        },
+        {
+          "letter": "B",
+          "text": "Degaussing automatically uploads recovery keys to cloud escrow"
+        },
+        {
+          "letter": "C",
+          "text": "Degaussing violates NIST rules by leaving the enclosure intact"
+        },
+        {
+          "letter": "D",
+          "text": "Degaussing requires network connectivity to verify zeroed sectors"
+        }
+      ],
+      "correct": [
+        "A"
+      ],
+      "explanation": "A is correct. Degaussing destroys data stored magnetically (HDDs, backup tapes) but has zero effect on NAND flash-based SSDs/NVMe drives. SSDs require cryptographic erasure or physical shredding/pulping accompanied by a certificate of destruction.",
+      "objective": "Objective 4.2",
+      "domain": 4
+    },
+    {
+      "id": "OSP_052",
+      "number": 52,
+      "exam": "OSP",
+      "source": "OpenSecPlus Question Bank",
+      "type": "single_choice",
+      "isMulti": false,
+      "requiredCount": 1,
+      "hasLog": false,
+      "stem": "Before wiping and recycling a retired finance server, the asset manager checks regulatory rules requiring seven years of historical tax archives. Which asset management safeguard prevents accidental legal non-compliance?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Dynamic ARP inspection"
+        },
+        {
+          "letter": "B",
+          "text": "Data retention verification and archival"
+        },
+        {
+          "letter": "C",
+          "text": "Aggressive port hardening"
+        },
+        {
+          "letter": "D",
+          "text": "Wireless heat-map surveying"
+        }
+      ],
+      "correct": [
+        "B"
+      ],
+      "explanation": "B is correct. Objective 4.2 stresses checking legal/regulatory data retention obligations and archiving required records before sanitizing, destroying, or decommissioning storage assets.",
+      "objective": "Objective 4.2",
+      "domain": 4
+    },
+    {
+      "id": "OSP_053",
+      "number": 53,
+      "exam": "OSP",
+      "source": "OpenSecPlus Question Bank",
+      "type": "single_choice",
+      "isMulti": false,
+      "requiredCount": 1,
+      "hasLog": false,
+      "stem": "During a quarterly audit, 14 active cloud GPU instances and 6 office laptops are discovered running without assigned business owners or security agents. Which asset management activity directly resolves this visibility gap?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Continuous asset enumeration, tracking, and ownership assignment"
+        },
+        {
+          "letter": "B",
+          "text": "Replacing RSA-2048 certificates with SHA-256 hashes"
+        },
+        {
+          "letter": "C",
+          "text": "Scheduling a tabletop failover exercise"
+        },
+        {
+          "letter": "D",
+          "text": "Switching from SAML 2.0 to LDAP bind"
+        }
+      ],
+      "correct": [
+        "A"
+      ],
+      "explanation": "A is correct. Automated asset discovery/enumeration paired with continuous CMDB tracking and mandatory owner assignment ensures no unmanaged shadow hardware or cloud workloads escape patching and monitoring.",
+      "objective": "Objective 4.2",
+      "domain": 4
+    },
+    {
+      "id": "OSP_054",
+      "number": 54,
+      "exam": "OSP",
+      "source": "OpenSecPlus Question Bank",
+      "type": "single_choice",
+      "isMulti": false,
+      "requiredCount": 1,
+      "hasLog": false,
+      "stem": "A SOC team automates phishing triage with a SOAR playbook that extracts URLs, queries threat-intel APIs, disables compromised accounts, and opens Jira tickets within 8 seconds. Six months later, an API schema change silently halts the playbook during an active attack. Which automation risk does this scenario illustrate?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Single point of failure and ongoing supportability overhead"
+        },
+        {
+          "letter": "B",
+          "text": "Elimination of configuration drift"
+        },
+        {
+          "letter": "C",
+          "text": "Improved employee retention"
+        },
+        {
+          "letter": "D",
+          "text": "Quantitative ARO miscalculation"
+        }
+      ],
+      "correct": [
+        "A"
+      ],
+      "explanation": "A is correct. Objective 4.7 highlights that while automation drastically speeds reaction time and enforces baselines, poorly monitored integrations introduce complexity, technical debt, single points of failure, and ongoing supportability costs.",
+      "objective": "Objective 4.7",
+      "domain": 4
+    },
+    {
+      "id": "OSP_055",
+      "number": 55,
+      "exam": "OSP",
+      "source": "OpenSecPlus Question Bank",
+      "type": "single_choice",
+      "isMulti": false,
+      "requiredCount": 1,
+      "hasLog": false,
+      "stem": "A SOC analyst suspects lateral movement from workstation 10.10.4.22 to domain controller 10.10.1.5 at 02:14 UTC. Which log data correlation MOST reliably confirms successful privileged remote execution?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "DHCP lease renewal logs and printer queue counts"
+        },
+        {
+          "letter": "B",
+          "text": "Windows Security Event logs (4624/4672), firewall logs, and NetFlow metadata"
+        },
+        {
+          "letter": "C",
+          "text": "Static marketing website access counts and UPS battery telemetry"
+        },
+        {
+          "letter": "D",
+          "text": "Cable tray inspection sheets and badge visitor logs"
+        }
+      ],
+      "correct": [
+        "B"
+      ],
+      "explanation": "B is correct. Correlating Windows Event IDs (4624 logon, 4672 special privilege assignment) on the DC with firewall allow entries and NetFlow connection metadata from 10.10.4.22 proves lateral movement timeline, source, and privilege level.",
+      "objective": "Objective 4.9",
+      "domain": 4
+    },
+    {
+      "id": "OSP_056",
+      "number": 56,
+      "exam": "OSP",
+      "source": "OpenSecPlus Question Bank",
+      "type": "single_choice",
+      "isMulti": false,
+      "requiredCount": 1,
+      "hasLog": false,
+      "stem": "NetFlow records show an internal server sent 850 MB outbound over TCP port 443 to an unknown external IP, but the analyst needs to inspect exact HTTP headers and unencrypted payload fragments to determine what data left the network. Which data source should the analyst examine?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Full packet capture (PCAP)"
+        },
+        {
+          "letter": "B",
+          "text": "Executive SIEM KPI dashboard"
+        },
+        {
+          "letter": "C",
+          "text": "Weekly automated vulnerability scan summary"
+        },
+        {
+          "letter": "D",
+          "text": "DHCP scope utilization table"
+        }
+      ],
+      "correct": [
+        "A"
+      ],
+      "explanation": "A is correct. NetFlow provides session metadata only (IPs, ports, byte counts, timestamps). Inspecting actual packet headers and unencrypted payloads requires a full packet capture (PCAP).",
+      "objective": "Objective 4.9",
+      "domain": 4
+    },
+    {
+      "id": "OSP_057",
+      "number": 57,
+      "exam": "OSP",
+      "source": "OpenSecPlus Question Bank",
+      "type": "multi_choice",
+      "isMulti": true,
+      "requiredCount": 2,
+      "hasLog": false,
+      "stem": "An attacker is suspected of exfiltrating stolen records slowly via base64-encoded DNS tunneling queries. Which TWO data sources are MOST useful for detecting this covert channel? (Choose two.)",
+      "options": [
+        {
+          "letter": "A",
+          "text": "DNS query logs showing unusually long random subdomains"
+        },
+        {
+          "letter": "B",
+          "text": "Network metadata / firewall logs showing repeated high-volume UDP/53 bursts"
+        },
+        {
+          "letter": "C",
+          "text": "UPS generator load-test reports"
+        },
+        {
+          "letter": "D",
+          "text": "Physical CCTV blind-spot audit spreadsheets"
+        },
+        {
+          "letter": "E",
+          "text": "Software license EULA renewal PDFs"
+        }
+      ],
+      "correct": [
+        "A",
+        "B"
+      ],
+      "explanation": "A and B are correct. DNS tunneling encodes stolen bytes inside long, high-entropy DNS subdomain lookups and generates abnormal UDP/53 query volume—visible in DNS server logs, firewall logs, and NetFlow/packet metadata.",
+      "objective": "Objective 4.9",
+      "domain": 4
     }
   ],
   "acronyms": [
@@ -40446,6 +41077,22 @@
       {
         "term": "Digital Signatures",
         "details": "Sender hashes message and encrypts the hash with sender's PRIVATE key. Receiver decrypts with sender's PUBLIC key. Proves Integrity, Authentication, Non-repudiation."
+      },
+      {
+        "term": "PKI Certificate Formats (.pem / .der / .p7b / .pfx)",
+        "details": ".pem/.crt/.cer (Base64 ASCII text, Linux/Apache/Nginx). .der (raw binary X.509 cert). .p7b (PKCS#7 public cert chain, no private key). .pfx/.p12 (PKCS#12 password-protected binary bundle with BOTH cert chain AND private key)."
+      },
+      {
+        "term": "Hardware Roots of Trust (TPM, HSM, KMS, Secure Enclave)",
+        "details": "TPM (motherboard chip for BitLocker/Secure Boot PCR sealing). HSM (dedicated tamper-resistant appliance for enterprise PKI/TLS private keys). KMS (cloud API key lifecycle & rotation). Key Escrow (dual-control recovery backup of keys)."
+      },
+      {
+        "term": "Data Obfuscation (Tokenization, Masking, Steganography)",
+        "details": "Tokenization swaps sensitive PAN/SSN for random vault tokens (PCI scope reduction). Masking hides digits visually (XXXX-4242). Steganography conceals hidden payloads inside images/audio/documents."
+      },
+      {
+        "term": "Certificate Revocation (CRL, OCSP & OCSP Stapling)",
+        "details": "CRL (periodic static list downloaded from CA — stale window). OCSP (live real-time revocation query — leaks browsing metadata). OCSP Stapling (web server caches & attaches signed CA status inside TLS handshake — fast & private)."
       }
     ],
     "incident_response": [
@@ -40522,6 +41169,30 @@
       {
         "category": "Physical",
         "desc": "Tangible real-world protection (Fences, bollards, mantrap vestibules, door locks, badge readers, generators)."
+      },
+      {
+        "category": "Preventive (Functional Type)",
+        "desc": "Stops an incident before it happens: Firewalls, MFA, mantraps, bollards, encryption, ACLs, security awareness training."
+      },
+      {
+        "category": "Deterrent (Functional Type)",
+        "desc": "Discourages bad behavior psychologically without physically blocking it: Warning signs, visible cameras, splash login banners, bright lighting."
+      },
+      {
+        "category": "Detective (Functional Type)",
+        "desc": "Identifies and logs active or past events: SIEM, IDS, CCTV review, motion sensors, file integrity monitoring (FIM), audit logs."
+      },
+      {
+        "category": "Corrective (Functional Type)",
+        "desc": "Repairs damage and restores normal state after an incident: Backups, patches, AV quarantine/wipe, failover, IRP eradication."
+      },
+      {
+        "category": "Compensating (Functional Type)",
+        "desc": "Alternative substitute control when the primary safeguard is unfeasible: Network segmentation + firewall ACLs for unpatchable legacy OT/ICS."
+      },
+      {
+        "category": "Directive & Deception",
+        "desc": "Directive guides behavior via written rules (AUP, policies, mandatory SOPs). Deception misleads attackers (honeypots, honeynets, honeyfiles, honeytokens)."
       }
     ],
     "volatility": [
@@ -40790,6 +41461,16 @@
         "standard": "CIS Critical Security Controls (v8)",
         "scope": "Prioritized Technical Baseline",
         "mandates": "18 prioritized safeguard groups focusing on essential cyber hygiene: inventory of assets, access control management, continuous vulnerability management, and log monitoring."
+      },
+      {
+        "standard": "Third-Party Legal Agreements",
+        "scope": "Vendor & Partner Contracts",
+        "mandates": "SLA (uptime/response metrics), MSA (umbrella contract terms), SOW (project scope/deliverables), WO (discrete task order), MOU/MOA (non-binding intent), NDA (confidentiality), BPA (binding business partnership), ISA (technical link rules)."
+      },
+      {
+        "standard": "Data Governance & Privacy Roles",
+        "scope": "Enterprise Privacy Accountability",
+        "mandates": "Data Subject (individual person), Data Controller (decides why/how PII is processed), Data Processor (processes on controller's behalf), Data Owner (exec accountable for classification), Data Custodian (IT admin applying technical backups/ACLs)."
       }
     ],
     "resilience": [

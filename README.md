@@ -8,14 +8,14 @@
 
 ## Features
 
-- **14-Day Exam-Ready Master Path** — structured daily roadmap with exam countdown, live focus stopwatch, auto-tracked progress, 5 coverage meters, and 1-click launchers covering every guide, quiz, PBQ, cheat sheet, exam, and acronym
-- **6 Timed Practice Exams (535 MCQs)** — Pearson VUE-styled simulation with 90-minute countdown, flagging, review grid, multi-select enforcement, scaled scoring (100–900), and detailed post-exam explanations
-- **18 Performance-Based Question (PBQ) Simulations** — firewall ACLs, incident response, PKI configuration, log analysis, and architecture exercises
+- **14-Day Exam-Ready Master Path** — structured daily roadmap with exam countdown, live focus stopwatch, auto-tracked progress, clickable multi-item sub-chips, 5 coverage meters, and smart next-item launchers covering every guide, quiz, PBQ, cheat sheet, exam, and acronym
+- **6 Timed Practice Exams (550 MCQs)** — Pearson VUE-styled simulation with `>=12` MCQs per objective across all 28 SY0-701 objectives, 90-minute countdown, flagging, review grid, multi-select enforcement, scaled scoring (100–900), and detailed explanations
+- **20 Performance-Based Question (PBQ) Simulations** — every PBQ mapped to exact SY0-701 objective codes (ACLs, incident response, PKI, vulnerability/mitigation, quantitative risk/BIA, log triage, SPF/DKIM/DMARC) with instant-check persistence and solved badges
 - **Adaptive Randomized Exam Generator** — builds fresh exams weighted by official SY0-701 blueprint percentages with unseen-first anti-memorization sampling
-- **28 Blueprint-Aligned Domain Study Guides** — 100% aligned to official SY0-701 objectives with mental models, plain-English explainers, memory hooks/mnemonics, compare-and-contrast matrices, worked exam scenarios, key acronym popovers, and resume bookmarks
-- **Evidence-Based Learning Engine** — Active Recall blurting prompts, Spaced Repetition (SRS) review scheduling, and smart interleaved practice sessions
-- **314 Official Acronym Flashcards** — full technical definitions, exam association cues, separated Learning vs. Mastered decks, 4-option recall quiz, and searchable glossary table
-- **11 Quick-Reference Cheat Sheets** — ports, cryptography, incident response, risk formulas, security controls matrix, and reviewed tracking
+- **28 Blueprint-Aligned Domain Study Guides (793/793 Official Terms)** — 100% aligned to official SY0-701 sub-objectives with mental models, plain-English explainers, memory hooks/mnemonics, compare-and-contrast matrices, worked exam scenarios, key acronym popovers, and resume bookmarks
+- **Trackable 5-Box Leitner Spaced Repetition Hub** — dedicated `#view-srs` tracker scheduling Objectives, MCQs, and Acronyms across `1d → 3d → 7d → 14d → 30d` boxes with retention rate, daily review streak, 7-day forecast, lapse tracking, interactive box/type/status/domain filters, responsive mobile table, and inline rating controls
+- **314 Official Acronym Flashcards** — full technical definitions, exam association cues, separated Learning / Mastered / Due SRS decks, 4-button SRS interval rating bar (`Again`/`Hard`/`Good`/`Easy`), 4-option recall quiz, and searchable glossary table
+- **11 Quick-Reference Cheat Sheets** — enriched ports, crypto/PKI formats/roots of trust, incident response, risk formulas, security control categories + types, third-party agreements & privacy roles, and `✓` reviewed tab badges
 - **Ranked Global Search** — instant cross-app search across acronyms, cheat sheets, study guides, PBQs, and MCQs with category filter chips and typo fallback
 - **Missed Questions Bank & Backup/Restore** — automatic remediation tracking with full JSON progress export/import
 - **Light & Dark Themes + Accessibility** — keyboard-operable accordions, visible focus indicators, dynamic page titles, and `prefers-reduced-motion` support
@@ -33,7 +33,7 @@ opensecplus/
 │   ├── style.css           # Light/dark themes, dashboard layout, and accessibility styles
 │   ├── server.py           # Local HTTP server for the exam_simulator directory
 │   └── data/
-│       ├── questions_db.json         # Question bank (535 MCQs, 18 PBQs, 314 Acronyms, 11 Cheat Sheets)
+│       ├── questions_db.json         # Question bank (550 MCQs, 20 PBQs, 314 Acronyms, 11 Cheat Sheets)
 │       ├── domain_study_guides.json  # 28 enriched SY0-701 objective study guides
 │       ├── study_plan_14d.json       # 14-day exam-ready daily study roadmap
 │       └── acronyms.json             # Standalone acronym glossary (synced with questions_db.json)

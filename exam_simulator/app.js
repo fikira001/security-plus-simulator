@@ -42,6 +42,11 @@ class SecPlusSimulator {
     this.currentObjectiveQuizCode = null;
     this.cachedGradedResults = null;
     this.srsSchedule = this.loadSRSSchedule();
+    this.srsFilterType = "all";
+    this.srsFilterStatus = "all";
+    this.srsFilterBox = "all";
+    this.srsFilterDomain = "all";
+    this.srsSearchQuery = "";
     this.recallMaskEnabled = false;
 
     // 14-Day Exam-Ready Master Path state
@@ -351,6 +356,7 @@ class SecPlusSimulator {
       notes: "Domain Study Guides",
       acronyms: "Acronym Flashcards",
       cheatsheet: "Cheat Sheets",
+      srs: "Spaced Repetition Tracker",
       missed: "Missed Questions Bank"
     };
     const pageLabel = viewTitles[tabId] || "Exam Simulator";
@@ -374,6 +380,8 @@ class SecPlusSimulator {
       this.renderPBQLab();
     } else if (tabId === "cheatsheet") {
       this.showCheatTab(this.currentCheatTab || "ports");
+    } else if (tabId === "srs") {
+      this.renderSRSHub();
     } else if (tabId === "missed") {
       this.renderMissedBank();
     } else if (tabId === "notes") {
@@ -1612,6 +1620,7 @@ class SecPlusSimulator {
   refreshProgressDisplays() {
     this.renderTodaysMissionCard();
     this.updateCheatTabBadges();
+    this.updateSRSSidebarBadge();
     const planView = document.getElementById("view-plan");
     if (planView && planView.classList.contains("active")) {
       this.renderStudyPlanView();
@@ -1619,10 +1628,15 @@ class SecPlusSimulator {
     const dashView = document.getElementById("view-dashboard");
     if (dashView && dashView.classList.contains("active")) {
       this.renderExamReadyGate();
+      this.renderLearningSciencePanel();
     }
     const pbqView = document.getElementById("view-pbqs");
     if (pbqView && pbqView.classList.contains("active")) {
       this.renderPBQLab();
+    }
+    const srsView = document.getElementById("view-srs");
+    if (srsView && srsView.classList.contains("active")) {
+      this.renderSRSHub();
     }
   }
 
@@ -2145,7 +2159,7 @@ class SecPlusSimulator {
     `;
   }
 
-  // --- EVIDENCE-BASED LEARNING SCIENCE ENGINE (SRS, INTERLEAVING, RECALL MASK) ---
+  // --- EVIDENCE-BASED LEARNING SCIENCE ENGINE (TRACKABLE 5-BOX LEITNER SRS, INTERLEAVING, RECALL MASK) ---
   loadSRSSchedule() {
     try {
       const raw = localStorage.getItem("secplus_srs_schedule");
@@ -2153,11 +2167,13 @@ class SecPlusSimulator {
       if (parsed && typeof parsed === "object") {
         return {
           objectives: parsed.objectives || {},
-          mcqs: parsed.mcqs || {}
+          mcqs: parsed.mcqs || {},
+          acronyms: parsed.acronyms || {},
+          history: parsed.history || {}
         };
       }
     } catch (e) { /* ignore malformed SRS */ }
-    return { objectives: {}, mcqs: {} };
+    return { objectives: {}, mcqs: {}, acronyms: {}, history: {} };
   }
 
   saveSRSSchedule() {
@@ -2166,19 +2182,43 @@ class SecPlusSimulator {
     } catch (e) { /* ignore quota errors */ }
   }
 
+  getSRSBox(intervalDays) {
+    const iv = Number(intervalDays) || 0;
+    if (iv <= 1) return 1;
+    if (iv <= 3) return 2;
+    if (iv <= 7) return 3;
+    if (iv <= 14) return 4;
+    return 5;
+  }
+
+  getSRSBoxLabel(box) {
+    const map = { 1: "Box 1 (1d)", 2: "Box 2 (3d)", 3: "Box 3 (7d)", 4: "Box 4 (14d)", 5: "Box 5 (30d)" };
+    return map[box] || "Box 1 (1d)";
+  }
+
   recordSRSReview(kind, id, quality = "good") {
-    if (!this.srsSchedule || !this.srsSchedule[kind] || !id) return;
+    if (!this.srsSchedule) this.srsSchedule = { objectives: {}, mcqs: {}, acronyms: {}, history: {} };
+    if (!this.srsSchedule[kind]) this.srsSchedule[kind] = {};
+    if (!this.srsSchedule.history) this.srsSchedule.history = {};
+    if (!id) return;
+
     const steps = [1, 3, 7, 14, 30];
-    const cur = this.srsSchedule[kind][id] || { intervalDays: 0, reps: 0, dueAt: 0 };
+    const cur = this.srsSchedule[kind][id] || { intervalDays: 0, reps: 0, lapses: 0, dueAt: 0 };
     let nextInterval = 1;
     let nextReps = cur.reps || 0;
+    let nextLapses = cur.lapses || 0;
 
     if (quality === "again") {
       nextInterval = 1;
       nextReps = 0;
+      nextLapses += 1;
+    } else if (quality === "hard") {
+      nextInterval = (cur.intervalDays || 0) <= 1 ? 2 : Math.max(2, Math.round(cur.intervalDays * 0.75));
+      nextReps += 1;
     } else if (quality === "easy") {
       const idx = steps.findIndex(d => d > (cur.intervalDays || 1));
-      nextInterval = idx === -1 ? 30 : steps[idx];
+      const jumpIdx = idx === -1 ? steps.length - 1 : Math.min(steps.length - 1, idx + 1);
+      nextInterval = Math.max(3, steps[jumpIdx]);
       nextReps += 2;
     } else {
       const idx = steps.findIndex(d => d > (cur.intervalDays || 0));
@@ -2189,34 +2229,482 @@ class SecPlusSimulator {
     this.srsSchedule[kind][id] = {
       intervalDays: nextInterval,
       reps: nextReps,
+      lapses: nextLapses,
       dueAt: Date.now() + nextInterval * 86400000,
       lastQuality: quality,
       updatedAt: new Date().toISOString()
     };
+
+    const todayKey = this.getLocalDateISO();
+    const dayHist = this.srsSchedule.history[todayKey] || { reviews: 0, good: 0, again: 0 };
+    dayHist.reviews += 1;
+    if (quality === "again") dayHist.again += 1;
+    else dayHist.good += 1;
+    this.srsSchedule.history[todayKey] = dayHist;
+
     this.saveSRSSchedule();
   }
 
   getDueSRSItems() {
     const now = Date.now();
-    const srs = this.srsSchedule || { objectives: {}, mcqs: {} };
+    const srs = this.srsSchedule || { objectives: {}, mcqs: {}, acronyms: {} };
     const dueObjectives = Object.entries(srs.objectives || {})
       .filter(([, meta]) => meta && meta.dueAt <= now)
       .map(([code]) => code);
-
     const missedIds = Object.keys(this.missedQuestions || {});
     const dueSrsMcqs = Object.entries(srs.mcqs || {})
       .filter(([, meta]) => meta && meta.dueAt <= now)
       .map(([id]) => id);
+    const dueAcronyms = Object.entries(srs.acronyms || {})
+      .filter(([, meta]) => meta && meta.dueAt <= now)
+      .map(([term]) => term);
     const dueMcqIds = [...new Set([...missedIds, ...dueSrsMcqs])];
+    return { dueObjectives, dueMcqIds, dueAcronyms, totalDue: dueObjectives.length + dueMcqIds.length + dueAcronyms.length };
+  }
 
-    return { dueObjectives, dueMcqIds };
+  updateSRSSidebarBadge() {
+    const badge = document.getElementById("sidebar-srs-due-badge");
+    const acroSrsCount = document.getElementById("srs-deck-count");
+    const { dueAcronyms, totalDue } = this.getDueSRSItems();
+    if (badge) {
+      badge.textContent = String(totalDue);
+      badge.classList.toggle("warning", totalDue > 0);
+    }
+    if (acroSrsCount) {
+      acroSrsCount.textContent = String(dueAcronyms.length);
+    }
+  }
+
+  getAllSRSRecords() {
+    const now = Date.now();
+    const srs = this.srsSchedule || { objectives: {}, mcqs: {}, acronyms: {} };
+    const records = [];
+
+    // Objectives
+    Object.entries(srs.objectives || {}).forEach(([code, meta]) => {
+      if (!meta) return;
+      const dom = parseInt(String(code).split(".")[0], 10) || 1;
+      const dObj = this.studyGuides && this.studyGuides[String(dom)];
+      const found = dObj && dObj.objectives ? dObj.objectives.find(o => o.code === code) : null;
+      records.push({
+        kind: "objectives",
+        typeLabel: "Objective",
+        id: code,
+        title: `Objective ${code}${found ? `: ${found.title}` : ""}`,
+        domain: dom,
+        box: this.getSRSBox(meta.intervalDays),
+        intervalDays: meta.intervalDays || 1,
+        reps: meta.reps || 0,
+        lapses: meta.lapses || 0,
+        dueAt: meta.dueAt || now,
+        isDue: (meta.dueAt || 0) <= now,
+        lastQuality: meta.lastQuality || "good",
+        updatedAt: meta.updatedAt || ""
+      });
+    });
+
+    // MCQs
+    const mcqMap = new Map(((this.db && this.db.all_mcqs) || []).map(q => [q.id, q]));
+    Object.entries(srs.mcqs || {}).forEach(([qid, meta]) => {
+      if (!meta) return;
+      const q = mcqMap.get(qid);
+      const rawStem = q ? (q.stem || q.title || qid) : qid;
+      const snippet = rawStem.length > 92 ? `${rawStem.slice(0, 90)}…` : rawStem;
+      records.push({
+        kind: "mcqs",
+        typeLabel: "MCQ",
+        id: qid,
+        title: `${qid}: ${snippet}`,
+        domain: (q && q.domain) || 1,
+        box: this.getSRSBox(meta.intervalDays),
+        intervalDays: meta.intervalDays || 1,
+        reps: meta.reps || 0,
+        lapses: meta.lapses || 0,
+        dueAt: meta.dueAt || now,
+        isDue: (meta.dueAt || 0) <= now,
+        lastQuality: meta.lastQuality || "good",
+        updatedAt: meta.updatedAt || ""
+      });
+    });
+
+    // Acronyms
+    const acroMap = new Map((this.acronyms || []).map(a => [a.acronym, a]));
+    Object.entries(srs.acronyms || {}).forEach(([term, meta]) => {
+      if (!meta) return;
+      const a = acroMap.get(term);
+      records.push({
+        kind: "acronyms",
+        typeLabel: "Acronym",
+        id: term,
+        title: `${term}${a ? ` — ${a.expansion || a.definition}` : ""}`,
+        domain: (a && a.domain) || 1,
+        box: this.getSRSBox(meta.intervalDays),
+        intervalDays: meta.intervalDays || 1,
+        reps: meta.reps || 0,
+        lapses: meta.lapses || 0,
+        dueAt: meta.dueAt || now,
+        isDue: (meta.dueAt || 0) <= now,
+        lastQuality: meta.lastQuality || "good",
+        updatedAt: meta.updatedAt || ""
+      });
+    });
+
+    records.sort((a, b) => a.dueAt - b.dueAt);
+    return records;
+  }
+
+  getSRSAnalytics() {
+    const records = this.getAllSRSRecords();
+    const now = Date.now();
+    const dayMs = 86400000;
+    const boxCounts = [0, 0, 0, 0, 0];
+    let dueCount = 0;
+    let due48hCount = 0;
+    let masteredCount = 0;
+    let lapsedCount = 0;
+
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+    const todayMs = todayStart.getTime();
+
+    const forecast7d = Array.from({ length: 7 }, (_, i) => {
+      const iso = this.addDaysISO(this.getLocalDateISO(), i);
+      return {
+        offset: i,
+        label: i === 0 ? "Due Today" : `+${i}d`,
+        dateLabel: this.formatShortDate(iso),
+        count: 0
+      };
+    });
+
+    records.forEach(r => {
+      boxCounts[Math.max(0, Math.min(4, r.box - 1))]++;
+      if (r.dueAt <= now) {
+        dueCount++;
+        forecast7d[0].count++;
+      } else {
+        if (r.dueAt <= now + 2 * dayMs) due48hCount++;
+        const diffDays = Math.floor((r.dueAt - todayMs) / dayMs);
+        if (diffDays <= 0) forecast7d[0].count++;
+        else if (diffDays < 7) forecast7d[diffDays].count++;
+      }
+      if (r.box >= 4) masteredCount++;
+      if (r.lapses > 0) lapsedCount++;
+    });
+
+    const hist = (this.srsSchedule && this.srsSchedule.history) || {};
+    let totalReviews = 0;
+    let totalGood = 0;
+    Object.values(hist).forEach(d => {
+      if (!d) return;
+      totalReviews += d.reviews || 0;
+      totalGood += d.good || 0;
+    });
+    const todayISO = this.getLocalDateISO();
+    const todayReviews = (hist[todayISO] && hist[todayISO].reviews) || 0;
+    const retentionPct = totalReviews > 0 ? Math.round((totalGood / totalReviews) * 100) : 0;
+
+    let streakDays = 0;
+    let offset = (hist[todayISO] && hist[todayISO].reviews > 0) ? 0 : -1;
+    while (streakDays < 365) {
+      const key = this.addDaysISO(todayISO, offset);
+      if (hist[key] && hist[key].reviews > 0) {
+        streakDays++;
+        offset--;
+      } else {
+        break;
+      }
+    }
+
+    return {
+      records,
+      totalTracked: records.length,
+      dueCount,
+      due48hCount,
+      masteredCount,
+      lapsedCount,
+      boxCounts,
+      forecast7d,
+      totalReviews,
+      todayReviews,
+      retentionPct,
+      streakDays
+    };
+  }
+
+  formatSRSDueRelative(dueAt) {
+    const diffMs = (dueAt || 0) - Date.now();
+    const dStr = new Date(dueAt || Date.now()).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    if (diffMs <= 0) {
+      const overdueDays = Math.floor(Math.abs(diffMs) / 86400000);
+      return overdueDays >= 1 ? { label: `Overdue ${overdueDays}d (${dStr})`, cls: "overdue" } : { label: `Due Now (${dStr})`, cls: "overdue" };
+    }
+    const hrs = Math.ceil(diffMs / 3600000);
+    if (hrs <= 48) return { label: `In ${hrs}h (${dStr})`, cls: "soon" };
+    const days = Math.ceil(diffMs / 86400000);
+    return { label: `In ${days}d (${dStr})`, cls: "scheduled" };
+  }
+
+  setSRSFilter(field, value) {
+    if (field === "type") this.srsFilterType = value;
+    else if (field === "status") this.srsFilterStatus = value;
+    else if (field === "box") this.srsFilterBox = String(this.srsFilterBox) === String(value) ? "all" : String(value);
+    else if (field === "domain") this.srsFilterDomain = String(value);
+    else if (field === "search") this.srsSearchQuery = String(value || "");
+    this.renderSRSHub();
+  }
+
+  seedSRSFromProgress() {
+    if (!this.srsSchedule) this.srsSchedule = { objectives: {}, mcqs: {}, acronyms: {}, history: {} };
+    const now = Date.now();
+    let added = 0;
+
+    this.studiedObjectives.forEach(code => {
+      if (!this.srsSchedule.objectives[code]) {
+        this.srsSchedule.objectives[code] = { intervalDays: 1, reps: 1, lapses: 0, dueAt: now, lastQuality: "good", updatedAt: new Date().toISOString() };
+        added++;
+      }
+    });
+
+    Object.keys(this.missedQuestions || {}).forEach(qid => {
+      if (!this.srsSchedule.mcqs[qid]) {
+        this.srsSchedule.mcqs[qid] = { intervalDays: 1, reps: 0, lapses: 1, dueAt: now, lastQuality: "again", updatedAt: new Date().toISOString() };
+        added++;
+      }
+    });
+
+    const weakDom = this.getWeakestDomains(1)[0] || 4;
+    const unmastered = (this.acronyms || []).filter(a => !this.acronymsMastered.has(a.acronym) && !this.srsSchedule.acronyms[a.acronym]);
+    const preferred = unmastered.filter(a => a.domain === weakDom).concat(unmastered.filter(a => a.domain !== weakDom)).slice(0, 15);
+    preferred.forEach(a => {
+      this.srsSchedule.acronyms[a.acronym] = { intervalDays: 1, reps: 0, lapses: 0, dueAt: now, lastQuality: "again", updatedAt: new Date().toISOString() };
+      added++;
+    });
+
+    this.saveSRSSchedule();
+    this.refreshProgressDisplays();
+    const msgEl = document.getElementById("srs-seed-feedback");
+    if (msgEl) {
+      msgEl.textContent = added > 0 ? `✓ Enrolled ${added} study items into your Box 1 SRS queue.` : "All eligible read guides, missed questions & starter acronyms are already tracked.";
+      msgEl.classList.remove("hidden");
+    }
+  }
+
+  quickRateSRSItem(kind, id, quality) {
+    this.recordSRSReview(kind, id, quality);
+    this.recordPlanAutoEvent("srs");
+    if (kind === "acronyms") {
+      if (quality === "easy") this.acronymsMastered.add(id);
+      else if (quality === "again") this.acronymsMastered.delete(id);
+      try { localStorage.setItem("secplus_acro_mastered", JSON.stringify([...this.acronymsMastered])); } catch (e) { /* ignore */ }
+      this.updateAcronymDeckList();
+    }
+    this.refreshProgressDisplays();
+  }
+
+  openSRSItem(kind, id) {
+    if (kind === "objectives") {
+      this.jumpToNote(parseInt(String(id).split(".")[0], 10) || 1, id);
+    } else if (kind === "acronyms") {
+      this.switchTab("acronyms");
+      this.setAcronymDeck("all");
+      this.filterAcronymsByDomain("all");
+      this.setAcronymMode("flashcard");
+      const idx = this.filteredAcronyms.findIndex(a => a.acronym === id);
+      if (idx !== -1) {
+        this.currentAcronymIndex = idx;
+        this.renderAcronymFlashcard();
+      }
+    } else if (kind === "mcqs" && this.db && this.db.all_mcqs) {
+      const target = this.db.all_mcqs.find(q => q.id === id);
+      if (!target) return;
+      this.questions = [target];
+      this.currentExamId = "srs_due_review";
+      this.currentObjectiveQuizCode = null;
+      this.currentExamTitle = `SRS Single-Question Check (${id})`;
+      this.currentIndex = 0;
+      this.userAnswers = {};
+      this.flagged.clear();
+      this.timerSeconds = 180;
+      this.isPaused = false;
+      this.examMode = "study_drill";
+      this.launchExamSession();
+    }
+  }
+
+  startDueAcronymSRSReview() {
+    this.switchTab("acronyms");
+    this.setAcronymDeck("srs");
+    this.filterAcronymsByDomain("all");
+    this.setAcronymMode("flashcard");
+  }
+
+  renderSRSHub() {
+    const root = document.getElementById("srs-hub-root");
+    if (!root) return;
+
+    const stats = this.getSRSAnalytics();
+    const { dueObjectives, dueMcqIds, dueAcronyms } = this.getDueSRSItems();
+    const maxForecast = Math.max(1, ...stats.forecast7d.map(f => f.count));
+
+    const q = this.normalizeSearchText(this.srsSearchQuery || "");
+    const filtered = stats.records.filter(r => {
+      if (this.srsFilterType !== "all" && r.kind !== this.srsFilterType) return false;
+      if (this.srsFilterStatus === "due" && !r.isDue) return false;
+      if (this.srsFilterStatus === "lapsed" && r.lapses <= 0) return false;
+      if (this.srsFilterStatus === "mastered" && r.box < 4) return false;
+      if (this.srsFilterBox !== "all" && String(r.box) !== String(this.srsFilterBox)) return false;
+      if (this.srsFilterDomain !== "all" && String(r.domain) !== String(this.srsFilterDomain)) return false;
+      if (q && !this.normalizeSearchText(`${r.id} ${r.title} ${r.typeLabel}`).includes(q)) return false;
+      return true;
+    });
+
+    const rowsHTML = filtered.length > 0
+      ? filtered.slice(0, 150).map(r => {
+          const dueMeta = this.formatSRSDueRelative(r.dueAt);
+          const safeId = String(r.id).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+          return `
+            <tr>
+              <th scope="row">${this.escapeHTML(r.title)}</th>
+              <td data-label="Type"><span class="srs-type-pill type-${r.kind}">${r.typeLabel}</span></td>
+              <td data-label="Domain"><span class="domain-badge d${r.domain}">D${r.domain}.0</span></td>
+              <td data-label="Box"><span class="srs-box-pill box-${r.box}">${this.getSRSBoxLabel(r.box)}</span></td>
+              <td data-label="Due"><span class="srs-due-tag ${dueMeta.cls}">${this.escapeHTML(dueMeta.label)}</span></td>
+              <td data-label="Stats">${r.reps} reps${r.lapses > 0 ? ` • <span class="srs-lapse-txt">${r.lapses} lapse${r.lapses === 1 ? "" : "s"}</span>` : ""}</td>
+              <td data-label="Actions">
+                <div class="srs-row-actions">
+                  <button type="button" class="btn-outline-sm" onclick="app.openSRSItem('${r.kind}', '${safeId}')">Open</button>
+                  <button type="button" class="srs-mini-btn good" onclick="app.quickRateSRSItem('${r.kind}', '${safeId}', 'good')" title="Mark remembered & promote interval">✓ Good</button>
+                  <button type="button" class="srs-mini-btn again" onclick="app.quickRateSRSItem('${r.kind}', '${safeId}', 'again')" title="Reset to Box 1 (1 day)">↻ 1d</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("")
+      : `<tr><td colspan="7" class="srs-empty-cell">${stats.totalTracked === 0 ? "No items enrolled in Spaced Repetition yet. Click <strong>Seed Study Items into SRS</strong> above, complete a quiz, or rate an acronym flashcard." : "No SRS items match the active filters."}</td></tr>`;
+
+    root.innerHTML = `
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Spaced Repetition Tracker (5-Box Leitner SRS)</h2>
+          <span class="section-sub">Track every objective guide, MCQ, and acronym across 1d → 3d → 7d → 14d → 30d memory intervals</span>
+        </div>
+        <div class="srs-launchpad-bar">
+          <button type="button" class="btn-primary-action" onclick="app.startDueSRSReview()">▶ Review Due MCQs (${dueMcqIds.length})</button>
+          <button type="button" class="btn-secondary-action" onclick="app.startDueAcronymSRSReview()">⏱ Due Acronyms (${dueAcronyms.length})</button>
+          <button type="button" class="btn-outline-sm" onclick="app.seedSRSFromProgress()">+ Seed Study Items</button>
+        </div>
+      </div>
+
+      <div id="srs-seed-feedback" class="srs-seed-feedback hidden" aria-live="polite"></div>
+
+      <div class="srs-kpi-grid">
+        <div class="srs-kpi-card ${stats.dueCount > 0 ? 'urgent' : ''}">
+          <span class="srs-kpi-label">DUE RIGHT NOW</span>
+          <span class="srs-kpi-val">${stats.dueCount}</span>
+          <span class="srs-kpi-sub">${stats.due48hCount} more due within 48h</span>
+        </div>
+        <div class="srs-kpi-card">
+          <span class="srs-kpi-label">TRACKED / MASTERED (BOX 4–5)</span>
+          <span class="srs-kpi-val">${stats.totalTracked} <small>/ ${stats.masteredCount}</small></span>
+          <span class="srs-kpi-sub">${stats.lapsedCount} item${stats.lapsedCount === 1 ? "" : "s"} with lapses</span>
+        </div>
+        <div class="srs-kpi-card">
+          <span class="srs-kpi-label">RETENTION RATE</span>
+          <span class="srs-kpi-val">${stats.totalReviews > 0 ? `${stats.retentionPct}%` : "--"}</span>
+          <span class="srs-kpi-sub">${stats.todayReviews} reviewed today • ${stats.totalReviews} total</span>
+        </div>
+        <div class="srs-kpi-card">
+          <span class="srs-kpi-label">SRS REVIEW STREAK</span>
+          <span class="srs-kpi-val">${stats.streakDays} <small>day${stats.streakDays === 1 ? "" : "s"}</small></span>
+          <span class="srs-kpi-sub">${dueObjectives.length} objective${dueObjectives.length === 1 ? "" : "s"} due now</span>
+        </div>
+      </div>
+
+      <div class="srs-boxes-grid" role="group" aria-label="Filter by Leitner mastery box">
+        ${[1, 2, 3, 4, 5].map(b => {
+          const cnt = stats.boxCounts[b - 1];
+          const pct = stats.totalTracked > 0 ? Math.round((cnt / stats.totalTracked) * 100) : 0;
+          const active = String(this.srsFilterBox) === String(b);
+          return `
+            <button type="button" class="srs-box-card box-${b} ${active ? 'active' : ''}" onclick="app.setSRSFilter('box', '${b}')">
+              <div class="sbc-top">
+                <span class="sbc-name">Box ${b}</span>
+                <span class="sbc-iv">${[1,3,7,14,30][b-1]}d</span>
+              </div>
+              <div class="sbc-count">${cnt}</div>
+              <progress class="plan-progress-bar mini" aria-label="Box ${b} share" max="100" value="${pct}"></progress>
+            </button>
+          `;
+        }).join("")}
+      </div>
+
+      <div class="srs-forecast-card">
+        <div class="sfc-header">
+          <h3 class="sfc-title">7-Day Upcoming Review Forecast</h3>
+          <span class="sfc-sub">Click any box above to filter the queue table below</span>
+        </div>
+        <div class="srs-forecast-bars">
+          ${stats.forecast7d.map(day => {
+            const h = Math.max(day.count > 0 ? 12 : 4, Math.round((day.count / maxForecast) * 100));
+            return `
+              <div class="srs-forecast-col ${day.offset === 0 && day.count > 0 ? 'is-today' : ''}">
+                <span class="sfb-count">${day.count}</span>
+                <div class="sfb-track"><div class="sfb-fill" style="height:${h}%"></div></div>
+                <span class="sfb-day">${day.label}</span>
+                <span class="sfb-date">${day.dateLabel}</span>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+
+      <div class="srs-filters-bar">
+        <div class="srs-pill-group">
+          ${[["all","All Types"],["objectives","Objectives"],["mcqs","MCQs"],["acronyms","Acronyms"]].map(([k, lbl]) => `
+            <button type="button" class="srs-filter-pill ${this.srsFilterType === k ? 'active' : ''}" onclick="app.setSRSFilter('type', '${k}')">${lbl}</button>
+          `).join("")}
+        </div>
+        <div class="srs-pill-group">
+          ${[["all","All Status"],["due","Due Now"],["lapsed","Lapsed"],["mastered","Box 4–5"]].map(([k, lbl]) => `
+            <button type="button" class="srs-filter-pill ${this.srsFilterStatus === k ? 'active' : ''}" onclick="app.setSRSFilter('status', '${k}')">${lbl}</button>
+          `).join("")}
+        </div>
+        <select class="custom-select-sm" aria-label="Filter SRS items by domain" onchange="app.setSRSFilter('domain', this.value)">
+          <option value="all" ${this.srsFilterDomain === 'all' ? 'selected' : ''}>All Domains</option>
+          ${[1,2,3,4,5].map(d => `<option value="${d}" ${String(this.srsFilterDomain) === String(d) ? 'selected' : ''}>Domain ${d}.0</option>`).join("")}
+        </select>
+        <input type="search" class="srs-search-input" placeholder="Search tracked item..." value="${this.escapeHTML(this.srsSearchQuery || "")}" oninput="app.setSRSFilter('search', this.value)" aria-label="Search tracked SRS items">
+      </div>
+
+      <div tabindex="0" role="region" aria-labelledby="srs-table-caption" class="srs-table-wrapper">
+        <table class="srs-table">
+          <caption id="srs-table-caption" class="visually-hidden">Tracked spaced repetition review items across objectives, MCQs, and acronyms</caption>
+          <thead>
+            <tr>
+              <th scope="col">Item</th>
+              <th scope="col">Type</th>
+              <th scope="col">Domain</th>
+              <th scope="col">Leitner Box</th>
+              <th scope="col">Next Review</th>
+              <th scope="col">History</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHTML}
+          </tbody>
+        </table>
+      </div>
+    `;
   }
 
   renderLearningSciencePanel() {
     const panel = document.getElementById("learning-science-panel");
     if (!panel) return;
 
-    const { dueObjectives, dueMcqIds } = this.getDueSRSItems();
+    const { dueObjectives, dueMcqIds, dueAcronyms, totalDue } = this.getDueSRSItems();
+    const srsStats = this.getSRSAnalytics();
     const weakest = this.getWeakestDomains(2);
     const weakText = weakest.map(d => `D${d}.0`).join(" & ");
 
@@ -2228,7 +2716,7 @@ class SecPlusSimulator {
         </div>
         <div class="ls-methods-strip">
           <span class="ls-method-pill" title="Blur definitions & self-test before reading answers">👁️ Blurting Mask</span>
-          <span class="ls-method-pill" title="Review due cards just before forgetting">⏱️ Spaced Intervals (1→3→7→14→30d)</span>
+          <span class="ls-method-pill" title="Review due cards just before forgetting">⏱️ 5-Box Leitner (1→3→7→14→30d)</span>
           <span class="ls-method-pill" title="Compare & contrast tables paired with text">📊 Side-by-Side Tables</span>
           <span class="ls-method-pill" title="Mix topics across domains during drills">🔀 Mixed Interleaving</span>
         </div>
@@ -2238,20 +2726,22 @@ class SecPlusSimulator {
         <div class="ls-card">
           <div class="ls-card-top">
             <span class="ls-card-tag srs">SPACED REPETITION QUEUE</span>
-            <span class="ls-due-badge ${dueObjectives.length + dueMcqIds.length > 0 ? 'has-due' : ''}">
-              ${dueObjectives.length + dueMcqIds.length} Due Today
+            <span class="ls-due-badge ${totalDue > 0 ? 'has-due' : ''}">
+              ${totalDue} Due Today
             </span>
           </div>
-          <h4 class="ls-card-title">Daily Memory Reset</h4>
+          <h4 class="ls-card-title">Daily Memory Reset${srsStats.totalReviews > 0 ? ` • ${srsStats.retentionPct}% Retention` : ""}</h4>
           <p class="ls-card-desc">
-            <strong>${dueMcqIds.length}</strong> question${dueMcqIds.length === 1 ? "" : "s"} &bull;
-            <strong>${dueObjectives.length}</strong> objective guide${dueObjectives.length === 1 ? "" : "s"} ready for spaced recall check.
+            <strong>${dueMcqIds.length}</strong> Q${dueMcqIds.length === 1 ? "" : "s"} &bull;
+            <strong>${dueAcronyms.length}</strong> acronym${dueAcronyms.length === 1 ? "" : "s"} &bull;
+            <strong>${dueObjectives.length}</strong> objective${dueObjectives.length === 1 ? "" : "s"} ready &bull;
+            <strong>${srsStats.streakDays}d</strong> streak.
           </p>
           <div class="ls-card-actions">
             <button type="button" class="btn-primary-action" onclick="app.startDueSRSReview()">
-              ${dueMcqIds.length > 0 ? `Review ${Math.min(15, dueMcqIds.length)} Due Qs ▶` : (dueObjectives.length > 0 ? `Review Objective ${dueObjectives[0]} ▶` : 'Start Proactive Recall (15 Qs) ▶')}
+              ${dueMcqIds.length > 0 ? `Review ${Math.min(15, dueMcqIds.length)} Due Qs ▶` : (dueAcronyms.length > 0 ? `Review ${dueAcronyms.length} Due Acronyms ▶` : (dueObjectives.length > 0 ? `Review Objective ${dueObjectives[0]} ▶` : 'Start Proactive Recall (15 Qs) ▶'))}
             </button>
-            ${dueObjectives.length > 0 ? `<button type="button" class="btn-outline-sm" onclick="app.jumpToNote(${parseInt(dueObjectives[0], 10) || 1}, '${dueObjectives[0]}')">Open ${dueObjectives[0]}</button>` : ''}
+            <button type="button" class="btn-outline-sm" onclick="app.switchTab('srs')">Open SRS Tracker →</button>
           </div>
         </div>
 
@@ -2750,9 +3240,11 @@ class SecPlusSimulator {
         this.applySavedAcronymState();
         this.renderDashboardStats();
         this.renderStudyPlanView();
+        this.renderSRSHub();
         this.renderAcronymFlashcard();
         this.renderMissedBank();
         this.selectDomainNotes(this.studyBookmark ? this.studyBookmark.domain : this.currentDomainNote);
+        this.refreshProgressDisplays();
         alert("Progress backup restored successfully!");
       } catch (err) {
         console.error("Import error:", err);
@@ -4311,6 +4803,9 @@ class SecPlusSimulator {
       const dom = this.studyGuides ? this.studyGuides[this.currentDomainNote.toString()] : null;
       const obj = dom && dom.objectives ? dom.objectives.find(o => o.code === code) : null;
       if (obj) this.setStudyBookmark(this.currentDomainNote, obj.code, obj.title);
+      if (!this.srsSchedule.objectives || !this.srsSchedule.objectives[code]) {
+        this.recordSRSReview("objectives", code, "good");
+      }
     }
     localStorage.setItem("secplus_studied_objectives", JSON.stringify([...this.studiedObjectives]));
     const card = document.getElementById(`note-card-${code.replace('.', '-')}`);
@@ -4497,7 +4992,10 @@ class SecPlusSimulator {
       card.id = `pbq-card-${pbq.id}`;
       card.innerHTML = `
         <div class="pbq-lab-top">
-          <span class="pbq-tag">PBQ #${pbq.id}</span>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap">
+            <span class="pbq-tag">PBQ #${pbq.id}</span>
+            ${pbq.objective ? `<span class="pbq-obj-pill">${this.escapeHTML(pbq.objective)}</span>` : ''}
+          </div>
           <div style="display:flex; align-items:center; gap:8px">
             ${isSolved ? '<span class="pbq-solved-pill">✓ Solved</span>' : ''}
             <span style="font-size: 0.8rem; color: var(--text-muted)">Domain ${pbq.domain}.0</span>
@@ -4595,11 +5093,15 @@ class SecPlusSimulator {
     if (!this.acronyms || this.acronyms.length === 0) return;
 
     // Base deck filter
+    const now = Date.now();
+    const srsAcros = (this.srsSchedule && this.srsSchedule.acronyms) || {};
     let baseList = [];
     if (this.currentDeckMode === "learning") {
       baseList = this.acronyms.filter(a => !this.acronymsMastered.has(a.acronym));
     } else if (this.currentDeckMode === "mastered") {
       baseList = this.acronyms.filter(a => this.acronymsMastered.has(a.acronym));
+    } else if (this.currentDeckMode === "srs") {
+      baseList = this.acronyms.filter(a => srsAcros[a.acronym] && srsAcros[a.acronym].dueAt <= now);
     } else {
       baseList = [...this.acronyms];
     }
@@ -4625,6 +5127,11 @@ class SecPlusSimulator {
 
     const allCountEl = document.getElementById("all-deck-count");
     if (allCountEl) allCountEl.innerText = allTotal;
+
+    const srsDeckCountEl = document.getElementById("srs-deck-count");
+    if (srsDeckCountEl) {
+      srsDeckCountEl.innerText = this.acronyms.filter(a => srsAcros[a.acronym] && srsAcros[a.acronym].dueAt <= now).length;
+    }
   }
 
   setAcronymMode(mode) {
@@ -4701,6 +5208,16 @@ class SecPlusSimulator {
             actionsEl.innerHTML = `
               <button class="btn-primary-action" onclick="app.setAcronymDeck('mastered')">Review Mastered Deck</button>
               <button class="btn-secondary-action" onclick="app.resetCurrentDeckMastery()">Reset Mastery for this Deck</button>
+            `;
+          }
+        } else if (this.currentDeckMode === "srs") {
+          if (iconEl) iconEl.innerText = "✨";
+          if (titleEl) titleEl.innerText = "Zero Due SRS Acronyms!";
+          if (descEl) descEl.innerText = "You are completely caught up on scheduled acronym reviews. Practice new cards or inspect your 5-Box SRS Tracker.";
+          if (actionsEl) {
+            actionsEl.innerHTML = `
+              <button class="btn-primary-action" onclick="app.switchTab('srs')">Open SRS Tracker</button>
+              <button class="btn-secondary-action" onclick="app.setAcronymDeck('learning')">Go to Learning Deck</button>
             `;
           }
         } else if (this.currentDeckMode === "mastered") {
@@ -4810,6 +5327,49 @@ class SecPlusSimulator {
 
     // Unflip card
     if (mainCard) mainCard.classList.remove("flipped");
+
+    // Update flashcard SRS metadata bar
+    const srsMetaEl = document.getElementById("fc-srs-meta");
+    if (srsMetaEl) {
+      const meta = this.srsSchedule && this.srsSchedule.acronyms ? this.srsSchedule.acronyms[item.acronym] : null;
+      if (!meta) {
+        srsMetaEl.textContent = "SRS: Not scheduled yet — rate below to start spaced intervals";
+      } else {
+        const box = this.getSRSBox(meta.intervalDays);
+        const due = this.formatSRSDueRelative(meta.dueAt);
+        srsMetaEl.textContent = `SRS: ${this.getSRSBoxLabel(box)} • ${due.label} • ${meta.reps || 0} reps`;
+      }
+    }
+  }
+
+  rateCurrentAcronymSRS(quality) {
+    const list = this.filteredAcronyms;
+    if (!list || list.length === 0) return;
+    const item = list[this.currentAcronymIndex];
+    if (!item) return;
+
+    this.recordSRSReview("acronyms", item.acronym, quality);
+    this.recordPlanAutoEvent("srs");
+
+    if (quality === "easy") {
+      this.acronymsMastered.add(item.acronym);
+    } else if (quality === "again") {
+      this.acronymsMastered.delete(item.acronym);
+    }
+    try {
+      localStorage.setItem("secplus_acro_mastered", JSON.stringify([...this.acronymsMastered]));
+    } catch (e) { /* ignore */ }
+
+    this.updateAcronymDeckList();
+    if (this.currentDeckMode === "srs" || this.currentDeckMode === "learning" || this.currentDeckMode === "mastered") {
+      if (this.currentAcronymIndex >= this.filteredAcronyms.length) {
+        this.currentAcronymIndex = Math.max(0, this.filteredAcronyms.length - 1);
+      }
+      this.renderAcronymFlashcard();
+    } else {
+      this.nextFlashcard();
+    }
+    this.refreshProgressDisplays();
   }
 
   flipFlashcard() {
@@ -4849,8 +5409,10 @@ class SecPlusSimulator {
     const wasMastered = this.acronymsMastered.has(item.acronym);
     if (wasMastered) {
       this.acronymsMastered.delete(item.acronym);
+      this.recordSRSReview("acronyms", item.acronym, "again");
     } else {
       this.acronymsMastered.add(item.acronym);
+      this.recordSRSReview("acronyms", item.acronym, "easy");
     }
 
     localStorage.setItem("secplus_acro_mastered", JSON.stringify([...this.acronymsMastered]));
@@ -4936,6 +5498,8 @@ class SecPlusSimulator {
     const isCorrect = selected === correct;
     this.acroQuizScore.total++;
     if (isCorrect) this.acroQuizScore.correct++;
+    this.recordSRSReview("acronyms", target.acronym, isCorrect ? "good" : "again");
+    this.refreshProgressDisplays();
 
     document.getElementById("acro-quiz-score").innerText = `Score: ${this.acroQuizScore.correct} / ${this.acroQuizScore.total}`;
 
