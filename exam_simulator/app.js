@@ -4545,7 +4545,7 @@ class SecPlusSimulator {
           <div class="note-drawer-header" onclick="this.parentElement.classList.toggle('open')">
             <div class="noh-left">
               <span class="noh-code">D${data.domain}.0 GLOSSARY</span>
-              <span class="noh-title">All Domain ${data.domain} Official Exam Acronyms (${domainAcronyms.length} Terms)</span>
+              <span class="noh-title">All Domain ${data.domain} Official Exam Acronyms (${domainAcronyms.length} Terms • <span id="note-drawer-mastered-count">${domainAcronyms.filter(a => this.acronymsMastered.has(a.acronym)).length}/${domainAcronyms.length} Mastered</span>)</span>
             </div>
             <span class="noh-toggle">▼</span>
           </div>
@@ -4557,19 +4557,31 @@ class SecPlusSimulator {
             <div class="note-drawer-table-wrap">
               <table class="styled-table">
                 <thead>
-                  <tr><th style="width:16%">Acronym</th><th style="width:28%">Full Term</th><th>Plain-English Definition & Exam Tip</th></tr>
+                  <tr><th style="width:14%">Acronym</th><th style="width:24%">Full Term</th><th>Technical Definition &amp; Exam Tip</th><th style="width:16%">Mastery</th></tr>
                 </thead>
                 <tbody id="note-drawer-acro-tbody">
-                  ${domainAcronyms.map(a => `
-                    <tr class="note-drawer-acro-row">
-                      <td class="acro-col-term">${a.acronym}</td>
-                      <td class="acro-col-name">${a.expansion || a.definition}</td>
+                  ${domainAcronyms.map(a => {
+                    const isM = this.acronymsMastered.has(a.acronym);
+                    const escTerm = this.escapeHTML(a.acronym || "");
+                    const escJsTerm = String(a.acronym || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+                    const escExp = this.escapeHTML(a.expansion || a.definition || "");
+                    const escDesc = this.escapeHTML(a.explanation || "");
+                    const escTip = a.exam_tip ? this.escapeHTML(a.exam_tip) : "";
+                    return `
+                    <tr class="note-drawer-acro-row ${isM ? 'is-mastered-row' : ''}" data-acro="${escTerm}">
+                      <td class="acro-col-term">${escTerm}</td>
+                      <td class="acro-col-name">${escExp}</td>
                       <td style="font-size:0.86rem; line-height:1.5; color:var(--text-secondary)">
-                        <div>${a.explanation || ''}</div>
-                        ${a.exam_tip ? `<div style="margin-top:4px; color:var(--accent-amber); font-weight:600">💡 ${a.exam_tip}</div>` : ''}
+                        <div>${escDesc}</div>
+                        ${escTip ? `<div style="margin-top:4px; color:var(--accent-amber); font-weight:600">💡 ${escTip}</div>` : ''}
                       </td>
-                    </tr>
-                  `).join('')}
+                      <td>
+                        <button type="button" class="note-acro-master-btn ${isM ? 'is-mastered' : ''}" aria-pressed="${isM ? 'true' : 'false'}" onclick="app.toggleAcronymMasteredByTerm('${escJsTerm}')">
+                          ${isM ? '✓ Mastered' : 'Mark Mastered'}
+                        </button>
+                      </td>
+                    </tr>`;
+                  }).join('')}
                 </tbody>
               </table>
             </div>
@@ -4693,19 +4705,27 @@ class SecPlusSimulator {
             </div>
           ` : ''}
 
-          ${keyAcronyms.length > 0 ? `
+          ${keyAcronyms.length > 0 ? (() => {
+            const masteredObjAcros = keyAcronyms.filter(ac => this.acronymsMastered.has(ac.acronym)).length;
+            return `
             <div class="note-key-acronyms" id="note-acros-${cardId}">
-              <div class="note-key-acronyms-label">KEY EXAM ACRONYMS IN ${obj.code} (Click any acronym to reveal technical definition &amp; exam cue):</div>
+              <div class="note-key-acronyms-header-row">
+                <div class="note-key-acronyms-label">KEY EXAM ACRONYMS IN ${obj.code} (Click to inspect &amp; mark mastered):</div>
+                <span class="note-acro-mastered-count" data-acro-counter="${cardId}">${masteredObjAcros}/${keyAcronyms.length} Mastered</span>
+              </div>
               <div class="note-acro-chips-row">
-                ${keyAcronyms.map(ac => `
-                  <button class="note-acro-chip" data-acro="${this.escapeHTML(ac.acronym)}" onclick="app.toggleNoteAcronymDetail('${cardId}', '${ac.acronym.replace(/'/g, "\\'")}', this, ${domainNum}, '${obj.code}')">
-                    ${hl(ac.acronym)}
-                  </button>
-                `).join('')}
+                ${keyAcronyms.map(ac => {
+                  const isM = this.acronymsMastered.has(ac.acronym);
+                  const escJsTerm = String(ac.acronym || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+                  return `
+                  <button type="button" class="note-acro-chip ${isM ? 'is-mastered' : ''}" data-acro="${this.escapeHTML(ac.acronym)}" aria-pressed="${isM ? 'true' : 'false'}" title="${isM ? 'Mastered — click to view or unmaster' : 'Click to inspect & mark mastered'}" onclick="app.toggleNoteAcronymDetail('${cardId}', '${escJsTerm}', this, ${domainNum}, '${obj.code}')">
+                    ${isM ? '<span class="chip-check" aria-hidden="true">✓</span> ' : ''}${hl(ac.acronym)}
+                  </button>`;
+                }).join('')}
               </div>
               <div class="note-acro-popover hidden" id="note-acro-popover-${cardId}"></div>
-            </div>
-          ` : ''}
+            </div>`;
+          })() : ''}
 
           ${subtopics.map((sub, subIdx) => {
             const isSubChecked = this.checkedSubtopics.has(`${obj.code}::${subIdx}`);
@@ -4842,6 +4862,7 @@ class SecPlusSimulator {
     if (alreadyActive) {
       popover.classList.add("hidden");
       popover.innerHTML = "";
+      delete popover.dataset.term;
       return;
     }
 
@@ -4849,23 +4870,144 @@ class SecPlusSimulator {
     if (!item) return;
 
     chipEl.classList.add("active");
+    popover.dataset.term = item.acronym;
+    const isMastered = this.acronymsMastered.has(item.acronym);
     const escTerm = this.escapeHTML(item.acronym || "");
     const escJsTerm = String(item.acronym || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
     const escExp = this.escapeHTML(item.expansion || item.definition || "");
     const escDesc = this.escapeHTML(item.explanation || "");
     const escTip = item.exam_tip ? this.escapeHTML(item.exam_tip) : "";
+    const srsMeta = this.srsSchedule && this.srsSchedule.acronyms ? this.srsSchedule.acronyms[item.acronym] : null;
+    const srsText = srsMeta
+      ? `SRS: ${this.getSRSBoxLabel(this.getSRSBox(srsMeta.intervalDays))} • ${this.formatSRSDueRelative(srsMeta.dueAt).label}`
+      : "SRS: Not scheduled yet — marking mastered enrolls it automatically";
+
     popover.innerHTML = `
       <div class="popover-top">
         <div>
           <strong class="popover-term">${escTerm}</strong>
           <span class="popover-expansion">— ${escExp}</span>
         </div>
-        <button class="btn-outline-sm" onclick="app.jumpToAcronym('${escJsTerm}')">Open in Flashcards →</button>
+        <div class="popover-actions">
+          <button type="button" class="note-acro-master-btn ${isMastered ? 'is-mastered' : ''}" aria-pressed="${isMastered ? 'true' : 'false'}" onclick="app.toggleAcronymMasteredByTerm('${escJsTerm}', { cardId: '${cardId}' })">
+            ${isMastered ? '✓ Mastered' : 'Mark Mastered'}
+          </button>
+          <button type="button" class="btn-outline-sm" onclick="app.jumpToAcronym('${escJsTerm}')">Flashcards →</button>
+        </div>
       </div>
+      <div class="popover-srs-line">${this.escapeHTML(srsText)}</div>
       <p class="popover-desc">${escDesc}</p>
       ${escTip ? `<div class="popover-tip">💡 <strong>Exam Tip:</strong> ${escTip}</div>` : ''}
     `;
     popover.classList.remove("hidden");
+  }
+
+  toggleAcronymMasteredByTerm(term, opts = {}) {
+    if (!term || !this.acronyms) return false;
+    const item = this.acronyms.find(a => a.acronym.toUpperCase() === String(term).toUpperCase());
+    if (!item) return false;
+
+    const canonical = item.acronym;
+    const wasMastered = this.acronymsMastered.has(canonical);
+    const isNowMastered = !wasMastered;
+
+    if (isNowMastered) {
+      this.acronymsMastered.add(canonical);
+      this.recordSRSReview("acronyms", canonical, "easy");
+    } else {
+      this.acronymsMastered.delete(canonical);
+      this.recordSRSReview("acronyms", canonical, "again");
+    }
+
+    try {
+      localStorage.setItem("secplus_acro_mastered", JSON.stringify([...this.acronymsMastered]));
+    } catch (e) { /* ignore */ }
+
+    this.updateAcronymDeckList();
+    this.syncStudyGuideAcronymUI(canonical, opts.cardId || null);
+
+    const acroTableView = document.getElementById("acro-table-view");
+    if (acroTableView && !acroTableView.classList.contains("hidden")) {
+      const q = (document.getElementById("acronym-search-input")?.value || "").trim();
+      this.renderAcronymTable(q);
+    }
+
+    this.refreshProgressDisplays();
+    return isNowMastered;
+  }
+
+  syncStudyGuideAcronymUI(term, activeCardId = null) {
+    const isMastered = this.acronymsMastered.has(term);
+    const termUpper = String(term).toUpperCase();
+
+    // 1. Update every chip across rendered objective cards
+    document.querySelectorAll(".note-acro-chip").forEach(chip => {
+      if ((chip.dataset.acro || "").toUpperCase() !== termUpper) return;
+      chip.classList.toggle("is-mastered", isMastered);
+      chip.setAttribute("aria-pressed", isMastered ? "true" : "false");
+      chip.title = isMastered ? "Mastered — click to view or unmaster" : "Click to inspect & mark mastered";
+      const existingCheck = chip.querySelector(".chip-check");
+      if (isMastered && !existingCheck) {
+        const span = document.createElement("span");
+        span.className = "chip-check";
+        span.setAttribute("aria-hidden", "true");
+        span.textContent = "✓";
+        chip.prepend(span);
+        if (chip.childNodes && chip.childNodes[1] && chip.childNodes[1].nodeType === 3) {
+          chip.childNodes[1].textContent = ` ${chip.childNodes[1].textContent.trimStart()}`;
+        }
+      } else if (!isMastered && existingCheck) {
+        existingCheck.remove();
+      }
+    });
+
+    // 2. Recompute X/Y Mastered counter on every objective card's key-acronyms block
+    document.querySelectorAll(".note-key-acronyms").forEach(block => {
+      const chips = Array.from(block.querySelectorAll(".note-acro-chip"));
+      const done = chips.filter(c => c.classList.contains("is-mastered")).length;
+      const counter = block.querySelector("[data-acro-counter]");
+      if (counter) counter.textContent = `${done}/${chips.length} Mastered`;
+    });
+
+    // 3. Refresh any open popover showing this acronym
+    const srsMeta = this.srsSchedule && this.srsSchedule.acronyms ? this.srsSchedule.acronyms[term] : null;
+    const srsText = srsMeta
+      ? `SRS: ${this.getSRSBoxLabel(this.getSRSBox(srsMeta.intervalDays))} • ${this.formatSRSDueRelative(srsMeta.dueAt).label}`
+      : "SRS: Not scheduled yet — marking mastered enrolls it automatically";
+    document.querySelectorAll(".note-acro-popover").forEach(pop => {
+      if (pop.classList.contains("hidden")) return;
+      if (activeCardId && pop.id !== `note-acro-popover-${activeCardId}` && (pop.dataset.term || "").toUpperCase() !== termUpper) return;
+      if ((pop.dataset.term || "").toUpperCase() !== termUpper) return;
+      const btn = pop.querySelector(".note-acro-master-btn");
+      if (btn) {
+        btn.classList.toggle("is-mastered", isMastered);
+        btn.setAttribute("aria-pressed", isMastered ? "true" : "false");
+        btn.textContent = isMastered ? "✓ Mastered" : "Mark Mastered";
+      }
+      const srsLine = pop.querySelector(".popover-srs-line");
+      if (srsLine) srsLine.textContent = srsText;
+    });
+
+    // 4. Update matching rows inside Domain Official Acronyms Drawer
+    const drawerRows = Array.from(document.querySelectorAll("#note-drawer-acro-tbody .note-drawer-acro-row"));
+    if (drawerRows.length > 0) {
+      let drawerDone = 0;
+      drawerRows.forEach(row => {
+        const rowTerm = row.dataset.acro || "";
+        if (rowTerm.toUpperCase() === termUpper) {
+          row.classList.toggle("is-mastered-row", isMastered);
+          const btn = row.querySelector(".note-acro-master-btn");
+          if (btn) {
+            btn.classList.toggle("is-mastered", isMastered);
+            btn.setAttribute("aria-pressed", isMastered ? "true" : "false");
+            btn.textContent = isMastered ? "✓ Mastered" : "Mark Mastered";
+          }
+        }
+        if (row.classList.contains("is-mastered-row")) drawerDone++;
+      });
+      const drawerCounter = document.getElementById("note-drawer-mastered-count");
+      if (drawerCounter) drawerCounter.textContent = `${drawerDone}/${drawerRows.length} Mastered`;
+    }
   }
 
   filterDrawerAcronyms(query) {
@@ -5575,8 +5717,14 @@ class SecPlusSimulator {
     filtered.forEach(a => {
       const tr = document.createElement("tr");
       const isMastered = this.acronymsMastered.has(a.acronym);
+      const escJsTerm = String(a.acronym || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
       tr.innerHTML = `
-        <td class="acro-col-term">${hl(a.acronym)} ${isMastered ? '<span style="color:#10b981" title="Mastered">✓</span>' : ''}</td>
+        <td class="acro-col-term">
+          <div>${hl(a.acronym)}</div>
+          <button type="button" class="acro-table-master-btn ${isMastered ? 'is-mastered' : ''}" aria-pressed="${isMastered ? 'true' : 'false'}" onclick="app.toggleAcronymMasteredByTerm('${escJsTerm}')">
+            ${isMastered ? '✓ Mastered' : '+ Master'}
+          </button>
+        </td>
         <td class="acro-col-name">${hl(a.expansion || a.definition)}</td>
         <td>
           <span class="domain-badge d${a.domain || 1}">D${a.domain || 1}.0</span>

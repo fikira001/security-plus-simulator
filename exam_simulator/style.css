@@ -6701,3 +6701,137 @@ body.theme-dark .srs-box-pill.box-3 { color: #38bdf8; }
     gap: 6px;
   }
 }
+
+/* ==========================================================
+   STUDY GUIDE ACRONYM MASTERY CONTROLS
+   ========================================================== */
+.note-key-acronyms-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.note-key-acronyms-header-row .note-key-acronyms-label {
+  margin-bottom: 0;
+}
+
+.note-acro-mastered-count {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #059669;
+  white-space: nowrap;
+}
+
+body.theme-dark .note-acro-mastered-count {
+  background: rgba(16, 185, 129, 0.18);
+  color: #34d399;
+}
+
+.note-acro-chip.is-mastered {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.55);
+  color: #047857;
+}
+
+.note-acro-chip.is-mastered .chip-check {
+  font-weight: 800;
+  color: #059669;
+}
+
+.note-acro-chip.is-mastered.active {
+  background: #059669;
+  border-color: #059669;
+  color: #ffffff;
+}
+
+.note-acro-chip.is-mastered.active .chip-check {
+  color: #ffffff;
+}
+
+body.theme-dark .note-acro-chip.is-mastered {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(52, 211, 153, 0.5);
+  color: #6ee7b7;
+}
+
+body.theme-dark .note-acro-chip.is-mastered.active {
+  background: #059669;
+  border-color: #10b981;
+  color: #ffffff;
+}
+
+.popover-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.popover-srs-line {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin: 0 0 8px 0;
+}
+
+.note-acro-master-btn,
+.acro-table-master-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid rgba(16, 185, 129, 0.55);
+  background: transparent;
+  color: #059669;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.acro-table-master-btn {
+  margin-top: 6px;
+  padding: 2px 8px;
+  font-size: 0.68rem;
+}
+
+.note-acro-master-btn:hover,
+.acro-table-master-btn:hover {
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.note-acro-master-btn.is-mastered,
+.acro-table-master-btn.is-mastered {
+  background: #10b981;
+  border-color: #10b981;
+  color: #ffffff;
+}
+
+.note-acro-master-btn.is-mastered:hover,
+.acro-table-master-btn.is-mastered:hover {
+  background: #059669;
+  border-color: #059669;
+}
+
+body.theme-dark .note-acro-master-btn:not(.is-mastered),
+body.theme-dark .acro-table-master-btn:not(.is-mastered) {
+  color: #34d399;
+}
+
+.note-drawer-acro-row.is-mastered-row {
+  background: rgba(16, 185, 129, 0.06);
+}
+
+body.theme-dark .note-drawer-acro-row.is-mastered-row {
+  background: rgba(16, 185, 129, 0.09);
+}
