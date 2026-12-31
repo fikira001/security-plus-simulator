@@ -6835,3 +6835,215 @@ body.theme-dark .acro-table-master-btn:not(.is-mastered) {
 body.theme-dark .note-drawer-acro-row.is-mastered-row {
   background: rgba(16, 185, 129, 0.09);
 }
+
+/* Structured Explanation & Distractor Breakdown UI */
+.instant-feedback-box {
+  margin-top: 20px;
+  padding: 18px 20px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+}
+
+.instant-feedback-box.hidden {
+  display: none;
+}
+
+.feedback-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.verdict-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.verdict-badge.correct {
+  background: rgba(16, 185, 129, 0.16);
+  color: #047857;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.verdict-badge.incorrect {
+  background: rgba(239, 68, 68, 0.14);
+  color: #b91c1c;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+}
+
+body.theme-dark .verdict-badge.correct {
+  color: #34d399;
+}
+
+body.theme-dark .verdict-badge.incorrect {
+  color: #f87171;
+}
+
+.feedback-obj-tag {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent-blue);
+  background: rgba(59, 130, 246, 0.1);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+.feedback-body,
+.rc-exp-body {
+  font-size: 0.94rem;
+  line-height: 1.58;
+  color: var(--text-primary);
+  white-space: normal;
+}
+
+.exp-correct-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.exp-correct-lead {
+  font-weight: 700;
+  color: #047857;
+  font-size: 0.95rem;
+}
+
+body.theme-dark .exp-correct-lead {
+  color: #34d399;
+}
+
+.exp-correct-para {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.exp-distractors-box {
+  margin-top: 14px;
+  padding: 13px 15px;
+  border-radius: var(--radius-sm, 8px);
+  border: 1px solid rgba(239, 68, 68, 0.22);
+  border-left: 3px solid #ef4444;
+  background: rgba(239, 68, 68, 0.05);
+}
+
+.exp-distractors-box.is-pbq-traps {
+  border-color: rgba(245, 158, 11, 0.28);
+  border-left-color: #d97706;
+  background: rgba(245, 158, 11, 0.06);
+}
+
+body.theme-dark .exp-distractors-box {
+  border-color: rgba(248, 113, 113, 0.25);
+  border-left-color: #f87171;
+  background: rgba(239, 68, 68, 0.09);
+}
+
+body.theme-dark .exp-distractors-box.is-pbq-traps {
+  border-color: rgba(251, 191, 36, 0.26);
+  border-left-color: #fbbf24;
+  background: rgba(245, 158, 11, 0.09);
+}
+
+.exp-distractors-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #b91c1c;
+  margin-bottom: 9px;
+}
+
+.exp-distractors-box.is-pbq-traps .exp-distractors-title {
+  color: #b45309;
+}
+
+body.theme-dark .exp-distractors-title {
+  color: #fca5a5;
+}
+
+body.theme-dark .exp-distractors-box.is-pbq-traps .exp-distractors-title {
+  color: #fcd34d;
+}
+
+.exp-distractor-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.exp-distractor-item {
+  font-size: 0.89rem;
+  line-height: 1.5;
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.exp-distractor-item.exp-trap-item {
+  display: block;
+  padding-left: 14px;
+  position: relative;
+}
+
+.exp-distractor-item.exp-trap-item::before {
+  content: "•";
+  position: absolute;
+  left: 2px;
+  font-weight: 700;
+  color: #d97706;
+}
+
+body.theme-dark .exp-distractor-item.exp-trap-item::before {
+  color: #fbbf24;
+}
+
+.exp-distractor-head {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.exp-opt-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #b91c1c;
+  background: rgba(239, 68, 68, 0.14);
+  flex-shrink: 0;
+}
+
+body.theme-dark .exp-opt-badge {
+  color: #fca5a5;
+  background: rgba(248, 113, 113, 0.2);
+}
+
+.exp-distractor-label {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.exp-distractor-text {
+  color: var(--text-secondary);
+}
+

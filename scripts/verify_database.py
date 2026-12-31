@@ -113,8 +113,8 @@ def verify():
             if q.get("domain") not in (1, 2, 3, 4, 5):
                 errors.append(f"MCQ {qid} invalid domain: {q.get('domain')}")
                 mcq_errs += 1
-            if len(q.get("explanation", "").strip()) < 20:
-                errors.append(f"MCQ {qid} explanation too short")
+            if len(q.get("explanation", "").strip()) < 120:
+                errors.append(f"MCQ {qid} explanation too short ({len(q.get('explanation', '').strip())} chars; minimum 120 required)")
                 mcq_errs += 1
             m = re.search(r"\b([1-5]\.[1-9])\b", str(q.get("objective", "")))
             if m:
@@ -123,6 +123,61 @@ def verify():
                 errors.append(f"MCQ {qid} missing valid X.Y objective code")
                 mcq_errs += 1
 
+        # Distractor-coverage integrity across all 550 MCQs
+        structured_gib = {
+            "GIB_PRE_5", "GIB_PRE_34",
+            "GIB_POST_31", "GIB_POST_66", "GIB_POST_73", "GIB_POST_80", "GIB_POST_87",
+        }
+        dist_errs = 0
+        for q in mcqs:
+            qid = q.get("id", "")
+            exp = q.get("explanation", "")
+            corr = set(q.get("correct", []))
+            opts = q.get("options", [])
+            wrong_opts = [o for o in opts if o.get("letter") not in corr]
+            needs_structured = (
+                qid.startswith(("A", "B", "C", "OSP_", "POLY_"))
+                or qid in structured_gib
+            )
+            if needs_structured:
+                if not re.search(r"the incorrect answers?:", exp, re.I):
+                    errors.append(f"MCQ {qid} missing 'The incorrect answers:' breakdown")
+                    dist_errs += 1
+                else:
+                    tail = re.split(r"the incorrect answers?:", exp, flags=re.I)[-1]
+                    for wo in wrong_opts:
+                        ltr = wo.get("letter", "")
+                        if not re.search(rf"(?:^|\n)\s*{re.escape(ltr)}\.\s+", tail):
+                            errors.append(f"MCQ {qid} missing distractor entry for option {ltr}")
+                            dist_errs += 1
+            else:
+                low = exp.lower()
+                for wo in wrong_opts:
+                    words = [
+                        w for w in re.findall(r"[a-z0-9]{3,}", wo.get("text", "").lower())
+                        if w not in ("the", "and", "for", "with", "from", "that", "this", "into", "only", "all", "are", "not", "use", "using", "system", "security", "network", "data", "server", "user", "users", "access")
+                    ]
+                    if words and not any(w in low for w in words[:5]):
+                        errors.append(f"GIB MCQ {qid} may be missing prose coverage for option {wo.get('letter')}: {wo.get('text')[:40]!r}")
+                        dist_errs += 1
+
+        # Verify exams[*].questions explanation parity with all_mcqs and pbqs
+        mcq_exp_map = {q["id"]: q.get("explanation", "") for q in mcqs}
+        pbq_exp_map = {p["id"]: p.get("explanation", "") for p in pbqs}
+        sync_errs = 0
+        for ek, ev in db.get("exams", {}).items():
+            for q in ev.get("questions", []):
+                qid = q.get("id")
+                if "items" in q:
+                    if qid in pbq_exp_map and q.get("explanation", "") != pbq_exp_map[qid]:
+                        errors.append(f"Exam {ek} PBQ {qid} explanation out of sync with db['pbqs']")
+                        sync_errs += 1
+                else:
+                    if qid in mcq_exp_map and q.get("explanation", "") != mcq_exp_map[qid]:
+                        errors.append(f"Exam {ek} MCQ {qid} explanation out of sync with db['all_mcqs']")
+                        sync_errs += 1
+        print(f"[{'OK' if dist_errs == 0 and sync_errs == 0 else 'FAIL'}] Distractor & exam-sync checks: {len(mcqs)} MCQs, dist_errors={dist_errs}, sync_errors={sync_errs}")
+
         for code in sorted(SY0_701_OFFICIAL.keys()):
             if obj_counts[code] < 12:
                 errors.append(f"Objective {code} has only {obj_counts[code]} MCQs (minimum 12 required)")
@@ -130,7 +185,7 @@ def verify():
         min_obj_mcqs = min(obj_counts[c] for c in SY0_701_OFFICIAL.keys())
         print(f"[{'OK' if mcq_errs == 0 else 'FAIL'}] questions_db.json MCQs: {len(mcqs)} checked (min/obj={min_obj_mcqs}), {mcq_errs} errors")
 
-        # PBQ checks (including objective tag verification)
+        # PBQ checks (including objective tag verification & trap/distractor notes)
         pbq_errs = 0
         pbq_ids = set()
         for p in pbqs:
@@ -145,7 +200,27 @@ def verify():
             if "\ufffe" in json.dumps(p, ensure_ascii=False):
                 errors.append(f"PBQ {pid} contains U+FFFE glyph")
                 pbq_errs += 1
-        print(f"[{'OK' if pbq_errs == 0 else 'FAIL'}] questions_db.json PBQs: {len(pbqs)} checked (all objective-tagged), {pbq_errs} errors")
+            p_exp = p.get("explanation", "")
+            if not re.search(r"why the wrong choices & common traps fail:", p_exp, re.I):
+                errors.append(f"PBQ {pid} missing 'Why the wrong choices & common traps fail:' section")
+                pbq_errs += 1
+            else:
+                low_traps = re.split(r"why the wrong choices & common traps fail:", p_exp, flags=re.I)[-1].lower()
+                used = set()
+                for it in p.get("items", []):
+                    a = it.get("answer")
+                    if isinstance(a, list):
+                        used.update(a)
+                    elif a is not None:
+                        used.add(a)
+                for o in p.get("options", []):
+                    if o not in used:
+                        if o == "TCP 3389 - Block" and "tcp 3389 - allow / block" in low_traps:
+                            continue
+                        if o.lower() not in low_traps:
+                            errors.append(f"PBQ {pid} unused distractor not explained: {o!r}")
+                            pbq_errs += 1
+        print(f"[{'OK' if pbq_errs == 0 else 'FAIL'}] questions_db.json PBQs: {len(pbqs)} checked (all objective-tagged + traps), {pbq_errs} errors")
 
         # Acronym checks
         acro_errs = 0

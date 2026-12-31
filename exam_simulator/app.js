@@ -3505,6 +3505,105 @@ class SecPlusSimulator {
       .replace(/'/g, "&#39;");
   }
 
+  formatExplanationHTML(explanation) {
+    const raw = String(explanation || "").replace(/\r\n/g, "\n").trim();
+    if (!raw) return "";
+
+    const joinSoftLines = (block) => {
+      return block
+        .split(/\n{2,}/)
+        .map(p => p.split("\n").map(l => l.trim()).filter(Boolean).join(" "))
+        .filter(Boolean);
+    };
+
+    const splitRe = /\n\s*(The incorrect answers:|Why the wrong choices & common traps fail:)\s*\n/i;
+    const match = raw.match(splitRe);
+
+    if (!match) {
+      const paras = joinSoftLines(raw);
+      return `<div class="exp-correct-block">${paras.map(p => `<p class="exp-correct-para">${this.escapeHTML(p)}</p>`).join("")}</div>`;
+    }
+
+    const correctRaw = raw.slice(0, match.index).trim();
+    const headingRaw = match[1].trim();
+    const distRaw = raw.slice(match.index + match[0].length).trim();
+    const isPbqTraps = /^why the wrong choices/i.test(headingRaw);
+
+    // Format correct answer section (bold leading "A. Label" line if present in A/B/C banks)
+    const cLines = correctRaw.split("\n").map(l => l.trim()).filter(Boolean);
+    let correctHTML = "";
+    if (cLines.length > 1 && /^[A-F](?:\s+and\s+[A-F])?\.\s+/.test(cLines[0])) {
+      correctHTML = `<div class="exp-correct-lead">${this.escapeHTML(cLines[0])}</div><p class="exp-correct-para">${this.escapeHTML(cLines.slice(1).join(" "))}</p>`;
+    } else {
+      const paras = joinSoftLines(correctRaw);
+      correctHTML = paras.map(p => `<p class="exp-correct-para">${this.escapeHTML(p)}</p>`).join("");
+    }
+
+    // Parse distractor / trap items
+    const items = [];
+    if (isPbqTraps) {
+      const lines = distRaw.split("\n").map(l => l.trim()).filter(Boolean);
+      let current = "";
+      for (const line of lines) {
+        if (/^[•\-]\s+/.test(line)) {
+          if (current) items.push({ type: "trap", text: current });
+          current = line.replace(/^[•\-]\s+/, "").trim();
+        } else {
+          current = current ? `${current} ${line}` : line;
+        }
+      }
+      if (current) items.push({ type: "trap", text: current });
+    } else {
+      const lines = distRaw.split("\n").map(l => l.trim()).filter(Boolean);
+      let current = null;
+      for (const line of lines) {
+        const optMatch = line.match(/^([A-F])\.\s+(.+)$/);
+        if (optMatch) {
+          if (current) items.push(current);
+          current = { type: "opt", letter: optMatch[1], title: optMatch[2].trim(), bodyLines: [] };
+        } else if (current) {
+          current.bodyLines.push(line);
+        } else {
+          items.push({ type: "trap", text: line });
+        }
+      }
+      if (current) items.push(current);
+    }
+
+    let listHTML = "";
+    if (items.length === 0) {
+      listHTML = `<p class="exp-correct-para">${this.escapeHTML(distRaw)}</p>`;
+    } else {
+      const liParts = items.map(it => {
+        if (it.type === "opt") {
+          const desc = it.bodyLines.join(" ").trim();
+          return `<li class="exp-distractor-item">
+            <span class="exp-distractor-head"><span class="exp-opt-badge">${this.escapeHTML(it.letter)}</span><span class="exp-distractor-label">${this.escapeHTML(it.title)}</span></span>
+            ${desc ? `<span class="exp-distractor-text">${this.escapeHTML(desc)}</span>` : ""}
+          </li>`;
+        }
+        const colonIdx = it.text.indexOf(": ");
+        if (colonIdx > 0 && colonIdx < 95) {
+          const lbl = it.text.slice(0, colonIdx);
+          const rest = it.text.slice(colonIdx + 2);
+          return `<li class="exp-distractor-item exp-trap-item"><span class="exp-distractor-label">${this.escapeHTML(lbl)}:</span> <span class="exp-distractor-text">${this.escapeHTML(rest)}</span></li>`;
+        }
+        return `<li class="exp-distractor-item exp-trap-item"><span class="exp-distractor-text">${this.escapeHTML(it.text)}</span></li>`;
+      });
+      listHTML = `<ul class="exp-distractor-list">${liParts.join("")}</ul>`;
+    }
+
+    const sectionTitle = isPbqTraps
+      ? "Why the wrong choices & common traps fail"
+      : "Why the wrong answers fail";
+
+    return `<div class="exp-correct-block">${correctHTML}</div>
+      <div class="exp-distractors-box${isPbqTraps ? " is-pbq-traps" : ""}">
+        <div class="exp-distractors-title">${this.escapeHTML(sectionTitle)}</div>
+        ${listHTML}
+      </div>`;
+  }
+
   formatStemHTML(stem) {
     if (!stem) return "";
 
@@ -3913,7 +4012,7 @@ class SecPlusSimulator {
     verdictBadge.innerText = isCorrect ? (isPBQ ? "✓ Correct — PBQ Recorded!" : "✓ Correct") : "✗ Incorrect";
     verdictBadge.className = `verdict-badge ${isCorrect ? 'correct' : 'incorrect'}`;
     objTag.innerText = q.objective || "CompTIA SY0-701";
-    expText.innerText = q.explanation;
+    expText.innerHTML = this.formatExplanationHTML(q.explanation);
     feedbackBox.classList.remove("hidden");
 
     this.markQuestionSeen(q.id);
@@ -4301,7 +4400,7 @@ class SecPlusSimulator {
 
         <div class="rc-exp-container">
           <div class="rc-exp-title">Official In-Depth Explanation & Rationale:</div>
-          <div class="rc-exp-body">${q.explanation}</div>
+          <div class="rc-exp-body">${this.formatExplanationHTML(q.explanation)}</div>
           <div class="rc-obj-link">Exam Blueprint Reference: <strong>${q.objective || `Domain ${q.domain}.0`}</strong></div>
         </div>
       `;
@@ -6232,7 +6331,7 @@ class SecPlusSimulator {
         <div class="rc-stem">${this.formatStemHTML(item.stem)}</div>
         <div class="rc-exp-container">
           <div class="rc-exp-title">Key Explanation:</div>
-          <div class="rc-exp-body">${item.explanation}</div>
+          <div class="rc-exp-body">${this.formatExplanationHTML(item.explanation)}</div>
         </div>
       `;
       list.appendChild(card);
