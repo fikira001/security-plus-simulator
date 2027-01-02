@@ -680,10 +680,19 @@ class SecPlusSimulator {
           const recallText = (obj.quick_recall || [])
             .map(qr => `${qr.q} ${qr.a}`)
             .join(" ");
+          const pillarText = (obj.mental_model_pillars || [])
+            .map(p => `${p.step} ${p.meaning}`)
+            .join(" ");
+          const diffText = (obj.key_differences || [])
+            .map(d => `${d.left} ${d.left_rule} ${d.right} ${d.right_rule}`)
+            .join(" ");
+          const memText = (obj.memory_sheet || [])
+            .map(m => `${m.keyword} ${m.remember}`)
+            .join(" ");
           const expText = (obj.concept_explainers || [])
             .map(ce => `${ce.topic} ${ce.plain_english} ${(ce.steps || []).join(" ")} ${ce.exam_rule}`)
             .join(" ");
-          const bodyRaw = [obj.overview, obj.mental_model, expText, subText, mnemText, tableText, scenText, recallText, obj.exam_takeaway, (obj.key_acronyms || []).join(" ")]
+          const bodyRaw = [obj.overview, obj.mental_model, pillarText, diffText, expText, subText, mnemText, tableText, scenText, recallText, memText, obj.exam_takeaway, (obj.key_acronyms || []).join(" ")]
             .filter(Boolean)
             .join(" ");
           records.push({
@@ -2877,6 +2886,41 @@ class SecPlusSimulator {
     }
   }
 
+  updateQuickRecallCounter(sectionEl) {
+    if (!sectionEl) return;
+    const cards = Array.from(sectionEl.querySelectorAll(".recall-card"));
+    const revealed = cards.filter(c => {
+      const wrap = c.querySelector(".recall-answer-wrap");
+      return wrap && !wrap.classList.contains("hidden");
+    }).length;
+    const counter = sectionEl.querySelector(".recall-progress-pill");
+    if (counter) counter.textContent = `${revealed}/${cards.length} revealed`;
+    const toggleAllBtn = sectionEl.querySelector(".recall-toggle-all-btn");
+    if (toggleAllBtn) {
+      toggleAllBtn.textContent = cards.length > 0 && revealed === cards.length ? "Hide All" : "Reveal All";
+    }
+  }
+
+  toggleAllQuickRecall(cardId, toggleBtn) {
+    const section = toggleBtn ? toggleBtn.closest(".note-recall-section") : document.querySelector(`.note-recall-section[data-card-id="${cardId}"]`);
+    if (!section) return;
+    const cards = Array.from(section.querySelectorAll(".recall-card"));
+    if (cards.length === 0) return;
+    const anyHidden = cards.some(c => {
+      const wrap = c.querySelector(".recall-answer-wrap");
+      return wrap && wrap.classList.contains("hidden");
+    });
+    cards.forEach(c => {
+      const wrap = c.querySelector(".recall-answer-wrap");
+      const btn = c.querySelector(".recall-reveal-btn");
+      if (!wrap || !btn) return;
+      wrap.classList.toggle("hidden", !anyHidden);
+      btn.setAttribute("aria-expanded", anyHidden ? "true" : "false");
+      btn.innerText = anyHidden ? "Hide Answer" : "Test Yourself → Reveal Answer";
+    });
+    this.updateQuickRecallCounter(section);
+  }
+
   toggleQuickRecall(btn) {
     if (!btn) return;
     const card = btn.closest(".recall-card");
@@ -2886,6 +2930,7 @@ class SecPlusSimulator {
     const isNowShown = ans.classList.toggle("hidden") === false;
     btn.setAttribute("aria-expanded", isNowShown ? "true" : "false");
     btn.innerText = isNowShown ? "Hide Answer" : "Test Yourself → Reveal Answer";
+    this.updateQuickRecallCounter(btn.closest(".note-recall-section"));
   }
 
   rateObjectiveRecall(objCode, quality, btnEl) {
@@ -4701,6 +4746,9 @@ class SecPlusSimulator {
     const subtopics = obj.subtopics || [];
     const scenarios = obj.exam_scenarios || [];
     const explainers = obj.concept_explainers || [];
+    const pillars = obj.mental_model_pillars || [];
+    const keyDiffs = obj.key_differences || [];
+    const memorySheet = obj.memory_sheet || [];
     const quickRecall = obj.quick_recall || [];
     const cmp = obj.compare_table;
     const srsObj = this.srsSchedule && this.srsSchedule.objectives ? this.srsSchedule.objectives[obj.code] : null;
@@ -4764,6 +4812,16 @@ class SecPlusSimulator {
             <div class="note-mental-model">
               <div class="nmm-label">💡 CORE MENTAL MODEL</div>
               <p class="nmm-text">${hl(obj.mental_model)}</p>
+              ${pillars.length > 0 ? `
+                <div class="nmm-pillars-grid">
+                  ${pillars.map(p => `
+                    <div class="nmm-pillar">
+                      <div class="nmm-pillar-step">${hl(p.step)}</div>
+                      <div class="nmm-pillar-meaning">${hl(p.meaning)}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
             </div>
           ` : ''}
 
@@ -4780,6 +4838,27 @@ class SecPlusSimulator {
                     </ol>
                     <div class="ce-exam-rule">
                       <span class="recall-blur-target" onclick="event.stopPropagation(); this.classList.toggle('revealed')">${hl(ce.exam_rule)}</span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${keyDiffs.length > 0 ? `
+            <div class="note-diffs-section">
+              <div class="note-diffs-header">⚖️ UNDERSTAND THE DIFFERENCE (MINIMAL-PAIR CONTRASTS)</div>
+              <div class="note-diffs-grid">
+                ${keyDiffs.map(kd => `
+                  <div class="note-diff-card">
+                    <div class="ndc-side">
+                      <div class="ndc-term">${hl(kd.left)}</div>
+                      <div class="ndc-rule"><span class="recall-blur-target" onclick="event.stopPropagation(); this.classList.toggle('revealed')">${hl(kd.left_rule)}</span></div>
+                    </div>
+                    <div class="ndc-vs" aria-hidden="true">VS</div>
+                    <div class="ndc-side">
+                      <div class="ndc-term">${hl(kd.right)}</div>
+                      <div class="ndc-rule"><span class="recall-blur-target" onclick="event.stopPropagation(); this.classList.toggle('revealed')">${hl(kd.right_rule)}</span></div>
                     </div>
                   </div>
                 `).join('')}
@@ -4871,9 +4950,13 @@ class SecPlusSimulator {
           ` : ''}
 
           ${quickRecall.length > 0 ? `
-            <div class="note-recall-section">
+            <div class="note-recall-section" data-card-id="${cardId}">
               <div class="note-recall-header">
-                <span>⚡ ACTIVE RECALL SELF-CHECK (Blurting Prompts — Test Before Quizzing)</span>
+                <span>⚡ ACTIVE RECALL SELF-CHECK (Test Before Peeking)</span>
+                <div class="recall-header-controls">
+                  <span class="recall-progress-pill" id="recall-counter-${cardId}">0/${quickRecall.length} revealed</span>
+                  <button type="button" class="btn-outline-sm recall-toggle-all-btn" onclick="app.toggleAllQuickRecall('${cardId}', this)">Reveal All</button>
+                </div>
               </div>
               <div class="note-recall-grid">
                 ${quickRecall.map((qr, qIdx) => `
@@ -4888,6 +4971,21 @@ class SecPlusSimulator {
                         <span class="recall-next-msg"></span>
                       </div>
                     </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${memorySheet.length > 0 ? `
+            <div class="note-memory-section">
+              <div class="note-memory-header">⚡ FINAL EXAM MEMORY SHEET (KEYWORD → REMEMBER)</div>
+              <div class="note-memory-grid">
+                ${memorySheet.map(ms => `
+                  <div class="note-memory-row">
+                    <span class="nm-key">${hl(ms.keyword)}</span>
+                    <span class="nm-arrow" aria-hidden="true">→</span>
+                    <span class="nm-val"><span class="recall-blur-target" onclick="event.stopPropagation(); this.classList.toggle('revealed')">${hl(ms.remember)}</span></span>
                   </div>
                 `).join('')}
               </div>
@@ -5165,10 +5263,13 @@ class SecPlusSimulator {
         const tblText = obj.compare_table ? `${obj.compare_table.caption || ""} ${(obj.compare_table.rows || []).map(r => r.join(" ")).join(" ")}` : "";
         const scenText = (obj.exam_scenarios || []).map(s => `${s.clue} ${s.answer} ${s.why}`).join(" ");
         const recallText = (obj.quick_recall || []).map(qr => `${qr.q} ${qr.a}`).join(" ");
+        const pillarText = (obj.mental_model_pillars || []).map(p => `${p.step} ${p.meaning}`).join(" ");
+        const diffText = (obj.key_differences || []).map(d => `${d.left} ${d.left_rule} ${d.right} ${d.right_rule}`).join(" ");
+        const memText = (obj.memory_sheet || []).map(m => `${m.keyword} ${m.remember}`).join(" ");
         const expText = (obj.concept_explainers || []).map(ce => `${ce.topic} ${ce.plain_english} ${(ce.steps || []).join(" ")} ${ce.exam_rule}`).join(" ");
         const titleLower = this.normalizeSearchText(`${obj.code} ${obj.title}`);
         const hayLower = this.normalizeSearchText(
-          `${obj.code} ${obj.title} ${obj.overview || ""} ${obj.mental_model || ""} ${expText} ${subText} ${mnemText} ${tblText} ${scenText} ${recallText} ${obj.exam_takeaway || ""} ${(obj.key_acronyms || []).join(" ")}`
+          `${obj.code} ${obj.title} ${obj.overview || ""} ${obj.mental_model || ""} ${pillarText} ${diffText} ${expText} ${subText} ${mnemText} ${tblText} ${scenText} ${recallText} ${memText} ${obj.exam_takeaway || ""} ${(obj.key_acronyms || []).join(" ")}`
         );
 
         if (tokens.every(t => hayLower.includes(t))) {

@@ -290,6 +290,21 @@ def verify():
                         if k.upper() not in acro_map:
                             errors.append(f"Guide {code} key_acronym missing in DB: {k}")
                             guide_errs += 1
+                    if len(obj.get("mental_model_pillars", [])) < 3:
+                        errors.append(f"Guide {code} mental_model_pillars < 3")
+                        guide_errs += 1
+                    if len(obj.get("key_differences", [])) < 4:
+                        errors.append(f"Guide {code} key_differences < 4")
+                        guide_errs += 1
+                    if len(obj.get("exam_scenarios", [])) < 6:
+                        errors.append(f"Guide {code} exam_scenarios < 6")
+                        guide_errs += 1
+                    if len(obj.get("quick_recall", [])) < 6:
+                        errors.append(f"Guide {code} quick_recall < 6")
+                        guide_errs += 1
+                    if len(obj.get("memory_sheet", [])) < 10:
+                        errors.append(f"Guide {code} memory_sheet < 10")
+                        guide_errs += 1
                     blob = json.dumps(obj, ensure_ascii=False).lower()
                     for term in SY0_701_OFFICIAL.get(code, []):
                         total_terms += 1

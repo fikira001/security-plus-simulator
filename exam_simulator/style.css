@@ -7047,3 +7047,220 @@ body.theme-dark .exp-opt-badge {
   color: var(--text-secondary);
 }
 
+
+/* ==========================================================
+   RESEARCH-BACKED STUDY GUIDE UPGRADES
+   (Mental-Model Pillars, Minimal-Pair Contrasts, Recall Counter, Memory Sheet)
+   ========================================================== */
+.nmm-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.nmm-pillar {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(37, 99, 235, 0.2);
+}
+
+.nmm-pillar-step {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #1d4ed8;
+  margin-bottom: 3px;
+}
+
+.nmm-pillar-meaning {
+  font-size: 0.8rem;
+  line-height: 1.42;
+  color: var(--text-secondary);
+}
+
+body.theme-dark .nmm-pillar {
+  background: rgba(15, 23, 42, 0.75);
+  border-color: rgba(96, 165, 250, 0.24);
+}
+
+body.theme-dark .nmm-pillar-step {
+  color: #60a5fa;
+}
+
+.note-diffs-section {
+  margin: 18px 0;
+}
+
+.note-diffs-header {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #7c3aed;
+  margin-bottom: 10px;
+}
+
+body.theme-dark .note-diffs-header {
+  color: #a78bfa;
+}
+
+.note-diffs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 10px;
+}
+
+.note-diff-card {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: stretch;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-left: 3px solid #7c3aed;
+}
+
+.ndc-side {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ndc-term {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.ndc-rule {
+  font-size: 0.8rem;
+  line-height: 1.42;
+  color: var(--text-secondary);
+}
+
+.ndc-vs {
+  align-self: center;
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: rgba(124, 58, 237, 0.12);
+  color: #7c3aed;
+}
+
+body.theme-dark .note-diff-card {
+  background-color: #10192b;
+  border-color: rgba(255, 255, 255, 0.09);
+  border-left-color: #a78bfa;
+}
+
+body.theme-dark .ndc-vs {
+  background: rgba(167, 139, 250, 0.18);
+  color: #c4b5fd;
+}
+
+.note-recall-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.recall-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.recall-progress-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.12);
+  border: 1px solid rgba(37, 99, 235, 0.25);
+  color: #1d4ed8;
+}
+
+body.theme-dark .recall-progress-pill {
+  background: rgba(59, 130, 246, 0.18);
+  color: #93c5fd;
+}
+
+.note-memory-section {
+  margin: 18px 0;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: rgba(16, 185, 129, 0.06);
+  border: 1px solid rgba(16, 185, 129, 0.26);
+}
+
+.note-memory-header {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #047857;
+  margin-bottom: 10px;
+}
+
+body.theme-dark .note-memory-section {
+  background: rgba(16, 185, 129, 0.08);
+  border-color: rgba(52, 211, 153, 0.26);
+}
+
+body.theme-dark .note-memory-header {
+  color: #34d399;
+}
+
+.note-memory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 6px 12px;
+}
+
+.note-memory-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.nm-key {
+  color: var(--text-secondary);
+  flex: 1;
+}
+
+.nm-arrow {
+  color: #10b981;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.nm-val {
+  font-weight: 700;
+  color: var(--text-primary);
+  text-align: right;
+}
+
+body.theme-dark .note-memory-row {
+  background: #0f172a;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+@media (max-width: 640px) {
+  .note-diff-card {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .ndc-vs {
+    align-self: flex-start;
+  }
+}
